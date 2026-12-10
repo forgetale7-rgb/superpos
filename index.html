@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%230b2b26%27/%3E%3Cpath%20d=%27M12%2018h7l5%2023h22l5-16H22%27%20fill=%27none%27%20stroke=%27%236ee7b7%27%20stroke-width=%275%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Ccircle%20cx=%2728%27%20cy=%2750%27%20r=%274%27%20fill=%27%236ee7b7%27/%3E%3Ccircle%20cx=%2744%27%20cy=%2750%27%20r=%274%27%20fill=%27%236ee7b7%27/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2714%27%20fill=%27%230b2b26%27/%3E%3Cpath%20d=%27M12%2018h7l5%2023h22l5-16H22%27%20fill=%27none%27%20stroke=%27%236ee7b7%27%20stroke-width=%275%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27/%3E%3Ccircle%20cx=%2728%27%20cy=%2750%27%20r=%274%27%20fill=%27%236ee7b7%27/%3E%3Ccircle%20cx=%2744%27%20cy=%2750%27%20r=%274%27%20fill=%27%236ee7b7%27/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b2b26">
   <title>SuperPOS · Enterprise Multi-Branch Point of Sale & Retail ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1044,16 +1047,29 @@
 .sa-tbl{width:100%;background:#fff;border-radius:16px;border-collapse:collapse;overflow:hidden;font-size:.86rem}.sa-tbl th,.sa-tbl td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid #f1f5f9}.sa-tbl th{background:#f8fafc;font-size:.75rem;text-transform:uppercase;color:#64748b}
 .sa-st{padding:.2rem .6rem;border-radius:99px;font-size:.72rem;font-weight:800}.sa-st.pending{background:#fef3c7;color:#92400e}.sa-st.approved{background:#d1fae5;color:#065f46}.sa-st.rejected,.sa-st.suspended{background:#fee2e2;color:#991b1b}
 .sa-b{padding:.35rem .7rem;border-radius:8px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:.78rem;font-weight:700;margin-right:.25rem;font-family:inherit}.sa-b.g{background:#10b981;border-color:#10b981;color:#fff}.sa-b.r{background:#ef4444;border-color:#ef4444;color:#fff}
-.sa-set{background:#fff;border-radius:16px;padding:1.2rem;border:1px solid #e2e8f0;max-width:640px}.sa-set label.t{display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;border-bottom:1px solid #f1f5f9;font-weight:600;font-size:.9rem}.sa-set input[type=text],.sa-set input[type=password],.sa-set textarea{width:100%;padding:.6rem;border:1px solid #cbd5e1;border-radius:8px;margin:.3rem 0 .8rem;font-family:inherit}
+.sa-set{max-width:860px;display:grid;gap:1rem}
+.sa-sec{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1.1rem 1.3rem}.sa-sec h4{margin:0 0 .9rem;font-size:.95rem}
+.sa-fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1.1rem}
+.sa-f label{display:block;font-size:.7rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem}
+.sa-f input,.sa-f select{width:100%;height:42px;padding:0 .8rem;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:.9rem;background:#fff;box-sizing:border-box;color:#0f172a}
+.sa-f input:focus,.sa-f select:focus{outline:none;border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.sa-f.wide,.sa-tg{grid-column:1/-1}
+.sa-tg{display:flex;justify-content:space-between;align-items:center;padding:.65rem 0;border-bottom:1px solid #f1f5f9;font-size:.9rem;font-weight:600;cursor:pointer;position:relative}
+.sa-tg input{position:absolute;opacity:0;width:0;height:0}.sa-tg i{width:44px;height:25px;border-radius:99px;background:#cbd5e1;position:relative;transition:.2s;flex:none}
+.sa-tg i:after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s}
+.sa-tg input:checked+i{background:#10b981}.sa-tg input:checked+i:after{left:22px}.sa-tg input:focus-visible+i{outline:2px solid #10b981;outline-offset:2px}
+.sa-bar{position:sticky;bottom:0;background:linear-gradient(transparent,#f1f5f9 40%);padding:1rem 0 .4rem}.sa-b.big{padding:.7rem 1.6rem;font-size:.9rem}
+@media(max-width:640px){.sa-fg{grid-template-columns:1fr}}
 .rp-h{margin:1.4rem 0 .6rem;font-size:1.05rem;padding-bottom:.3rem;border-bottom:1px solid #e2e8f0}
 .rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.6rem}
 .rp-item{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;background:#fff;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer;font:inherit;font-weight:600;font-size:.88rem;text-align:left;color:#0f172a}
 .rp-item i{color:#059669}.rp-item:hover{border-color:#10b981;background:#f0fdf4}
 .sa-ov{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:9500;padding:1rem}
 .sa-md{background:#fff;border-radius:18px;padding:1.4rem;width:min(680px,100%);max-height:92vh;overflow:auto}
-.sa-md label{display:block;font-size:.75rem;font-weight:700;color:#475569;margin:.7rem 0 .25rem}.sa-md input,.sa-md select,.sa-md textarea{width:100%;padding:.55rem .7rem;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-.sa-g{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}.sa-pay{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:.9rem}
-@media(max-width:600px){.sa-g{grid-template-columns:1fr}}
+
+.sa-pay{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:.9rem 1rem}.sa-pay b{display:block;margin-bottom:.7rem}.sa-payg{grid-template-columns:1fr 90px 1.3fr auto!important;align-items:end}.sa-pay small{display:block;margin-top:.7rem;color:#64748b}
+.sa-f textarea{width:100%;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:10px;font:inherit;box-sizing:border-box;resize:vertical}.sa-f textarea:focus{outline:none;border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.15)}.sa-md h3{margin-bottom:.2rem}
+@media(max-width:600px){.sa-payg{grid-template-columns:1fr!important}}
 #saToast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:.7rem 1.2rem;border-radius:10px;z-index:99999;display:none;font-size:.88rem}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1153,7 +1169,7 @@
 
         <div class="nav-section-label">Finance & Analytics</div>
         <button class="nav-item" data-module="expenses"><i class="fas fa-money-bill-wave"></i> Expenses</button>
-        <button class="nav-item" data-module="reports"><i class="fas fa-file-chart-column"></i> Reports</button>
+        <button class="nav-item" data-module="reports"><i class="fas fa-chart-column"></i> Reports</button>
 
         <div class="nav-section-label">Administration</div>
         <button class="nav-item" data-module="branches"><i class="fas fa-code-branch"></i> Branches</button>
@@ -1206,6 +1222,7 @@
     /* ============================================================
        AUTH & RBAC SERVICE
        ============================================================ */
+    function localISO(d = new Date()) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString(); }
     const CURRENCIES = [['UGX','USh','Ugandan Shilling','East Africa'],['KES','KSh','Kenyan Shilling','East Africa'],['TZS','TSh','Tanzanian Shilling','East Africa'],['RWF','FRw','Rwandan Franc','East Africa'],['BIF','FBu','Burundian Franc','East Africa'],['SSP','SSP','South Sudanese Pound','East Africa'],['ETB','Br','Ethiopian Birr','East Africa'],['SOS','Sh.So.','Somali Shilling','East Africa'],['DJF','Fdj','Djiboutian Franc','East Africa'],['ERN','Nfk','Eritrean Nakfa','East Africa'],['KMF','CF','Comorian Franc','East Africa'],['USD','$','US Dollar','Other'],['EUR','€','Euro','Other'],['GBP','£','British Pound','Other']];
     try { window.__cur = localStorage.getItem('spos_currency') || 'UGX'; } catch (e) { window.__cur = 'UGX'; }
     const CS = () => window.__cur === 'USD' ? '$' : window.__cur + ' ';
@@ -1367,7 +1384,7 @@
       };
 
       const branches = [
-        { id: 'BR-001', name: 'Main Branch', address: '', manager: '', phone: '', active: true, openedAt: new Date().toISOString().slice(0, 10) }
+        { id: 'BR-001', name: 'Main Branch', address: '', manager: '', phone: '', active: true, openedAt: localISO().slice(0, 10) }
       ];
 
       const terminals = [
@@ -1425,7 +1442,7 @@
         const u = AuthService.getCurrentUser();
         auditLogs.unshift({
           id: 'AUD-' + (1000 + auditLogs.length + 1),
-          timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          timestamp: localISO().slice(0, 19).replace('T', ' '),
           user: u ? u.name : 'System',
           role: u ? u.roleLabel : 'System',
           module,
@@ -1451,7 +1468,7 @@
         getBranches: () => branches,
         getBranch: (id) => branches.find(b => b.id === id),
         addBranch: (data) => {
-          const b = { id: 'BR-00' + (branches.length + 1), ...data, openedAt: new Date().toISOString().slice(0, 10) };
+          const b = { id: 'BR-00' + (branches.length + 1), ...data, openedAt: localISO().slice(0, 10) };
           branches.push(b);
           logAudit({ module: 'Branches', action: 'Branch Created', details: `Created branch ${b.name}` });
           return b;
@@ -1552,7 +1569,7 @@
           });
           syncHistory.unshift({
             id: 'SH-' + (900 + syncHistory.length + 1),
-            timestamp: new Date().toISOString().slice(0, 19).replace('T', ' '),
+            timestamp: localISO().slice(0, 19).replace('T', ' '),
             type: 'manual',
             salesSynced: synced,
             salesFailed: failed,
@@ -1649,7 +1666,7 @@
         recordSupplierPayment: (data) => {
           const sp = {
             id: 'SP-00' + (supplierPayments.length + 1),
-            date: new Date().toISOString().slice(0, 10),
+            date: localISO().slice(0, 10),
             shiftId: data.shiftId || null,
             ...data
           };
@@ -1718,7 +1735,7 @@
           const b = branches.find(x => x.id === branchId);
           stockMovements.unshift({
             id: 'MOV-' + (100 + stockMovements.length + 1),
-            date: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            date: localISO().slice(0, 16).replace('T', ' '),
             productId,
             branchId,
             branch: b ? b.name : branchId,
@@ -1784,7 +1801,7 @@
 
           const sale = {
             id: 'REC-' + (9000 + sales.length + 1),
-            date: new Date().toISOString(),
+            date: localISO(),
             cashier,
             branchId,
             branch: b ? b.name : branchId,
@@ -1837,7 +1854,7 @@
               reference: saleId
             });
           });
-          sale.refunds.push({ date: new Date().toISOString(), amount: refundTotal, reason, user });
+          sale.refunds.push({ date: localISO(), amount: refundTotal, reason, user });
           if (sale.paymentMethod === 'cash') {
             const targetShift = shifts.find(sh => sh.id === sale.shift) || shifts.find(sh => sh.status === 'open' && sh.branchId === sale.branchId);
             if (targetShift) {
@@ -1849,7 +1866,7 @@
         },
         getHeldSales: () => heldSales,
         holdSale: (items, cashier, branchId, terminal) => {
-          const h = { id: 'HLD-' + (100 + heldSales.length + 1), cashier, branchId, terminal, date: new Date().toISOString(), items };
+          const h = { id: 'HLD-' + (100 + heldSales.length + 1), cashier, branchId, terminal, date: localISO(), items };
           heldSales.unshift(h);
           return h;
         },
@@ -1968,7 +1985,7 @@
           expenseRows.forEach(row => {
             if (!row.amount || row.amount <= 0) return;
             LocalDataService.addExpense({
-              date: new Date().toISOString().slice(0, 10),
+              date: localISO().slice(0, 10),
               category: row.category || 'Store Supplies',
               amount: row.amount,
               paymentMethod: row.method || 'cash',
@@ -2036,7 +2053,7 @@
             branchId,
             branch: b ? b.name : branchId,
             terminal,
-            openedAt: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            openedAt: localISO().slice(0, 16).replace('T', ' '),
             closedAt: null,
             status: 'open',
             openingFloat,
@@ -2073,7 +2090,7 @@
           sh.expectedCash = LocalDataService.calculateExpectedCash(sh);
           sh.physicalCount = physicalCount;
           sh.variance = physicalCount - sh.expectedCash;
-          sh.closedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          sh.closedAt = localISO().slice(0, 16).replace('T', ' ');
           sh.status = 'closed';
           sh.reconciledStatus = 'pending';
           sh.notes = notes;
@@ -2084,7 +2101,7 @@
           if (!sh) return;
           sh.reconciledStatus = status;
           sh.reconciledBy = user;
-          sh.reconciledAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+          sh.reconciledAt = localISO().slice(0, 16).replace('T', ' ');
           sh.reconNotes = reconNotes;
           logAudit({ module: 'Shifts', action: 'Shift Reconciled', details: `${sh.id} marked "${status}" by ${user}: ${reconNotes}`, severity: status === 'flagged' ? 'critical' : 'info' });
         },
@@ -2126,70 +2143,54 @@
           if (type === 'addition') sh.cashAdditions += amount;
           else sh.cashWithdrawals += amount;
           sh.expectedCash = LocalDataService.calculateExpectedCash(sh);
-          cashMovements.unshift({ id: 'CM-' + (100 + cashMovements.length + 1), shiftId, type, amount, reason, user, date: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+          cashMovements.unshift({ id: 'CM-' + (100 + cashMovements.length + 1), shiftId, type, amount, reason, user, date: localISO().slice(0, 16).replace('T', ' ') });
           logAudit({ module: 'Shifts', action: 'Cash Movement', details: `${type} ${CS()}${amount.toFixed(2)} on ${shiftId}: ${reason}` });
         },
 
         // Dashboard & Reports
         getDashboardMetrics: () => {
-          const totalSales = sales.reduce((s, x) => s + x.total, 0);
-          const grossProfit = sales.reduce((s, x) => s + x.grossProfit, 0);
-          const totalExpenses = expenses.reduce((s, x) => s + x.amount, 0);
-          const refunds = sales.reduce((s, x) => s + x.refunds.reduce((rs, r) => rs + r.amount, 0), 0);
-          const discounts = sales.reduce((s, x) => s + x.discount, 0);
-          const stockValuation = LocalDataService.getConsolidatedStats().stockValue;
-          const lowStockItems = LocalDataService.getStockAlerts().lowStock.length + LocalDataService.getStockAlerts().outOfStock.length;
-          const supplierLiabilities = suppliers.reduce((s, sup) => s + LocalDataService.getSupplierBalance(sup.id), 0);
-
+          const td = localISO().slice(0, 10), mo = td.slice(0, 7);
+          const net = s => s.total - s.refunds.reduce((a, r) => a + r.amount, 0);
+          const sT = sales.filter(s => s.date.slice(0, 10) === td), sM = sales.filter(s => s.date.slice(0, 7) === mo);
+          const todaySales = sT.reduce((a, s) => a + net(s), 0), monthSales = sM.reduce((a, s) => a + net(s), 0);
+          const grossProfit = sM.reduce((a, s) => a + s.grossProfit, 0);
+          const expensesM = expenses.filter(e => String(e.date).slice(0, 7) === mo).reduce((a, e) => a + e.amount, 0);
+          const stockAlerts = LocalDataService.getStockAlerts();
           return {
-            todaySales: totalSales,
-            monthSales: totalSales + 14820.50,
-            grossProfit,
-            grossMargin: totalSales > 0 ? (grossProfit / totalSales) * 100 : 0,
-            estimatedOpProfit: grossProfit - (totalExpenses * 0.1),
-            transactions: sales.length,
-            avgTransaction: sales.length ? totalSales / sales.length : 0,
-            refunds,
-            discounts,
-            expenses: totalExpenses,
-            stockValuation,
-            lowStockItems,
-            supplierLiabilities
+            todaySales, monthSales, grossProfit,
+            grossMargin: monthSales > 0 ? (grossProfit / monthSales) * 100 : 0,
+            estimatedOpProfit: grossProfit - expensesM,
+            transactions: sT.length, avgTransaction: sT.length ? todaySales / sT.length : 0,
+            refunds: sM.reduce((a, s) => a + s.refunds.reduce((r, x) => r + x.amount, 0), 0),
+            discounts: sM.reduce((a, s) => a + (s.discount || 0), 0),
+            expenses: expensesM,
+            stockValuation: LocalDataService.getConsolidatedStats().stockValue,
+            lowStockItems: stockAlerts.lowStock.length + stockAlerts.outOfStock.length,
+            supplierLiabilities: suppliers.reduce((s, sup) => s + LocalDataService.getSupplierBalance(sup.id), 0),
+            cashVariance: shifts.filter(s => s.status === 'closed' && String(s.closedAt).slice(0, 7) === mo).reduce((a, s) => a + (s.variance || 0), 0)
           };
         },
-        getChartData: () => ({
-          dailySales: [
-            { label: 'Tue', value: 1420 }, { label: 'Wed', value: 1680 }, { label: 'Thu', value: 1510 },
-            { label: 'Fri', value: 2190 }, { label: 'Sat', value: 2640 }, { label: 'Sun', value: 1890 },
-            { label: 'Today', value: sales.reduce((s, x) => s + x.total, 0) + 1240 }
-          ],
-          byPayment: [
-            { label: 'Cash', value: 1850 }, { label: 'Card / POS', value: 2410 },
-            { label: 'Mobile Money', value: 1320 }, { label: 'Bank Transfer', value: 490 }
-          ],
-          monthlySales: [
-            { label: 'Jul', value: 38200 }, { label: 'Aug', value: 41500 }, { label: 'Sep', value: 39800 },
-            { label: 'Oct', value: 44100 }, { label: 'Nov', value: 47900 }, { label: 'Dec', value: 19450 }
-          ],
-          byBranch: branches.map(b => ({ label: b.name.split(' ')[0], value: LocalDataService.getBranchStats(b.id).totalSales + 850 })),
-          byCashier: [
-            { label: 'Chloe B.', value: 1940 }, { label: 'Liam C.', value: 1520 }, { label: 'Elena R.', value: 980 }
-          ],
-          topProducts: [
-            { label: 'Whole Milk', value: 142 }, { label: 'Sourdough', value: 98 }, { label: 'OJ 1L', value: 84 }, { label: 'Coffee 500g', value: 61 }
-          ],
-          slowProducts: [
-            { label: 'Olive Oil', value: 14 }, { label: 'Basmati 5kg', value: 19 }, { label: 'Avocados', value: 22 }
-          ],
-          profitTrend: [
-            { label: 'Tue', value: 410 }, { label: 'Wed', value: 490 }, { label: 'Thu', value: 430 },
-            { label: 'Fri', value: 650 }, { label: 'Sat', value: 780 }, { label: 'Sun', value: 540 }, { label: 'Today', value: 390 }
-          ],
-          expenseTrend: [
-            { label: 'Tue', value: 80 }, { label: 'Wed', value: 120 }, { label: 'Thu', value: 45 },
-            { label: 'Fri', value: 210 }, { label: 'Sat', value: 90 }, { label: 'Sun', value: 30 }, { label: 'Today', value: 28 }
-          ]
-        }),
+        getChartData: () => {
+          const net = s => s.total - s.refunds.reduce((a, r) => a + r.amount, 0);
+          const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return { k: localISO(d).slice(0, 10), l: i === 6 ? 'Today' : d.toLocaleDateString('en', { weekday: 'short' }) }; });
+          const months = [...Array(6)].map((_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (5 - i)); return { k: localISO(d).slice(0, 7), l: d.toLocaleDateString('en', { month: 'short' }) }; });
+          const mo = localISO().slice(0, 7), sM = sales.filter(s => s.date.slice(0, 7) === mo);
+          const lbl = { cash: 'Cash', card: 'Card / POS', mobile: 'Mobile Money', bank: 'Bank Transfer' };
+          const byKey = (arr, f) => { const m = {}; arr.forEach(x => { const k = f(x); m[k] = (m[k] || 0) + 1; }); return m; };
+          const qty = {}; sM.forEach(s => s.items.forEach(i => { qty[i.name] = (qty[i.name] || 0) + i.qty; }));
+          const ranked = Object.entries(qty).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ label: l.length > 14 ? l.slice(0, 13) + '…' : l, value: v }));
+          const pay = {}; sM.forEach(s => { pay[s.paymentMethod] = (pay[s.paymentMethod] || 0) + net(s); });
+          return {
+            dailySales: days.map(d => ({ label: d.l, value: sales.filter(s => s.date.slice(0, 10) === d.k).reduce((a, s) => a + net(s), 0) })),
+            byPayment: Object.entries(pay).map(([k, v]) => ({ label: lbl[k] || k, value: v })),
+            monthlySales: months.map(m => ({ label: m.l, value: sales.filter(s => s.date.slice(0, 7) === m.k).reduce((a, s) => a + net(s), 0) })),
+            byBranch: branches.map(b => ({ label: b.name, value: sM.filter(s => s.branchId === b.id).reduce((a, s) => a + net(s), 0) })),
+            topProducts: ranked.slice(0, 5),
+            slowProducts: ranked.slice(-3).reverse(),
+            profitTrend: days.map(d => ({ label: d.l, value: sales.filter(s => s.date.slice(0, 10) === d.k).reduce((a, s) => a + s.grossProfit, 0) })),
+            expenseTrend: days.map(d => ({ label: d.l, value: expenses.filter(e => String(e.date).slice(0, 10) === d.k).reduce((a, e) => a + e.amount, 0) }))
+          };
+        },
         getReportData: (type, start, end, filters = {}) => {
           const inDateRange = (dStr) => {
             const d = (dStr || '').slice(0, 10);
@@ -2561,7 +2562,7 @@
         const fi = document.getElementById('ioFile'); if (fi) fi.onchange = () => __ioRead(kind, fi.files[0]);
       };
       window.__ioTemplate = (kind) => { if (!window.XLSX) return showToast('Excel library not loaded. Check your internet connection.', 'error'); const d = IO[kind], wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet([d.cols, ...d.sample]); ws['!cols'] = d.cols.map(c => ({ wch: Math.max(14, c.length + 4) })); XLSX.utils.book_append_sheet(wb, ws, d.title); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Instructions'], ...d.notes.map(n => [n])]), 'Instructions'); XLSX.writeFile(wb, `${d.file}-template.xlsx`); };
-      window.__ioExport = (kind, fmt) => { const d = IO[kind], rows = d.rows, day = new Date().toISOString().slice(0, 10);
+      window.__ioExport = (kind, fmt) => { const d = IO[kind], rows = d.rows, day = localISO().slice(0, 10);
         if (fmt === 'xlsx') { if (!window.XLSX) return showToast('Excel library not loaded. Check your internet connection.', 'error'); const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([d.cols, ...rows]); ws['!cols'] = d.cols.map(c => ({ wch: Math.max(14, c.length + 4) })); XLSX.utils.book_append_sheet(wb, ws, d.title); XLSX.writeFile(wb, `${d.file}-${day}.xlsx`); }
         else { if (!window.jspdf) return showToast('PDF library not loaded. Check your internet connection.', 'error'); const doc = new window.jspdf.jsPDF({ orientation: 'landscape' }); doc.setFontSize(14); doc.text(`${LocalDataService.getSettings().storeName} · ${d.title} (${day})`, 14, 14); doc.autoTable({ head: [d.cols], body: rows.map(r => r.map(v => String(v ?? ''))), startY: 20, styles: { fontSize: 7 }, headStyles: { fillColor: [11, 43, 38] } }); doc.save(`${d.file}-${day}.pdf`); }
         showToast(`${d.title} exported.`, 'success'); };
@@ -2696,7 +2697,7 @@
           R('Purchase', 'p-payments', 'Supplier payments list', c => ({ h: ['Date', 'Supplier', 'Method', 'Reference', 'Recorded by', 'Shift', 'Amount'], rows: SP(c).map(p => [p.date, sup(p.supplierId), String(p.method).toUpperCase(), p.reference, p.user, p.shiftId || '', p.amount]), m: [6], sum: [6] })),
           R('Stock', 'st-valuation', 'Stock valuation', c => { const id = brId(c); return { h: ['Product', 'Group', 'Qty on hand', 'Unit cost', 'Cost value', 'Retail value'], rows: L.getProducts().map(p => { const q = sum(SR().filter(r => r.productId === p.id && (!c.branch || r.branchId === id)), r => r.quantity); return [p.name, C().get(p.categoryId) || '', q, p.purchaseCost, q * p.purchaseCost, q * p.sellingPrice]; }).filter(r => r[2]), m: [3, 4, 5], sum: [2, 4, 5] }; }, 'VIEW_PRODUCT_COSTS'),
           R('Stock', 'st-low', 'Low stock', c => { const id = brId(c); return { h: ['Product', 'Qty on hand', 'Minimum', 'Shortfall'], rows: L.getProducts().map(p => [p.name, sum(SR().filter(r => r.productId === p.id && (!c.branch || r.branchId === id)), r => r.quantity), p.minStock || 0]).filter(r => r[1] <= r[2]).map(r => [...r, r[2] - r[1]]), sum: [] }; }),
-          R('Stock', 'st-expiry', 'Expiring & expired stock', c => { const lim = new Date(); lim.setDate(lim.getDate() + (L.getSettings().expiryWarningDays || 7)); const t = new Date().toISOString().slice(0, 10), l = lim.toISOString().slice(0, 10), p = P(); return { h: ['Product', 'Branch', 'Qty', 'Expiry', 'Status'], rows: SR().filter(r => r.expiryDate && r.expiryDate <= l && r.quantity > 0).map(r => [(p.get(r.productId) || {}).name, (L.getBranches().find(b => b.id === r.branchId) || {}).name, r.quantity, r.expiryDate, r.expiryDate < t ? 'Expired' : 'Expiring soon']), sum: [] }; }),
+          R('Stock', 'st-expiry', 'Expiring & expired stock', c => { const lim = new Date(); lim.setDate(lim.getDate() + (L.getSettings().expiryWarningDays || 7)); const t = localISO().slice(0, 10), l = lim.toISOString().slice(0, 10), p = P(); return { h: ['Product', 'Branch', 'Qty', 'Expiry', 'Status'], rows: SR().filter(r => r.expiryDate && r.expiryDate <= l && r.quantity > 0).map(r => [(p.get(r.productId) || {}).name, (L.getBranches().find(b => b.id === r.branchId) || {}).name, r.quantity, r.expiryDate, r.expiryDate < t ? 'Expired' : 'Expiring soon']), sum: [] }; }),
           R('Stock', 'st-movement', 'Stock movement', c => { const p = P(); return { h: ['Date', 'Product', 'Branch', 'In', 'Out', 'Balance', 'Reason', 'User', 'Reference'], rows: L.getStockMovements().filter(m => inR(m.date, c) && (!c.branch || m.branch === c.branch)).map(m => [m.date, (p.get(m.productId) || {}).name, m.branch, m.qtyIn, m.qtyOut, m.newQty, m.reason, m.user, m.reference]), sum: [3, 4] }; }),
           R('Financial', 'f-pl', 'Profit & loss', c => { const l = lines(c), sales = sum(S(c), s => s.total - ref(s)), cogs = sum(l, x => x.cost), ex = sum(L.getExpenses().filter(e => inR(e.date, c) && (!c.branch || e.branch === c.branch)), e => e.amount); return { h: ['Item', 'Amount'], rows: [['Net sales (after discounts & refunds)', sales], ['Cost of goods sold', -cogs], ['Gross profit', sales - cogs], ['Operating expenses', -ex], ['Net profit', sales - cogs - ex]], m: [1], sum: [] }; }, 'VIEW_FINANCIAL_REPORTS'),
           R('Financial', 'f-expenses', 'Expenses by category', c => ({ h: ['Category', 'Entries', 'Amount'], rows: G(L.getExpenses().filter(e => inR(e.date, c) && (!c.branch || e.branch === c.branch)), e => e.category).map(([k, a]) => [k, a.length, sum(a, e => e.amount)]), m: [2], sum: [1, 2] }), 'VIEW_FINANCIAL_REPORTS'),
@@ -2706,7 +2707,7 @@
         ];
       })();
       window.__rpOpen = id => { window.__rp.id = id; renderReportsModule(); };
-      window.__rpExport = fmt => { const x = window.__rpLast; if (!x) return; const day = new Date().toISOString().slice(0, 10);
+      window.__rpExport = fmt => { const x = window.__rpLast; if (!x) return; const day = localISO().slice(0, 10);
         if (fmt === 'csv') return _csv(`${x.title}-${day}.csv`, x.h, x.raw);
         if (fmt === 'xlsx') { if (!window.XLSX) return showToast('Excel library not loaded. Check your internet connection.', 'error'); const wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([x.h, ...x.raw]); ws['!cols'] = x.h.map(h => ({ wch: Math.max(14, h.length + 4) })); XLSX.utils.book_append_sheet(wb, ws, x.title.slice(0, 30)); return XLSX.writeFile(wb, `${x.title}-${day}.xlsx`); }
         if (!window.jspdf) return showToast('PDF library not loaded. Check your internet connection.', 'error');
@@ -2715,7 +2716,7 @@
       function renderReportsModule() {
         const Pm = AuthService.PERMISSIONS;
         if (!AuthService.can(Pm.VIEW_REPORTS)) return _denied('You do not have permission to view reports.');
-        const now = new Date().toISOString().slice(0, 10), q = window.__rp = window.__rp || { id: null, from: now.slice(0, 8) + '01', to: now, branch: '' };
+        const now = localISO().slice(0, 10), q = window.__rp = window.__rp || { id: null, from: now.slice(0, 8) + '01', to: now, branch: '' };
         const list = REPORTS.filter(r => !r.p || AuthService.can(Pm[r.p]));
         if (!q.id || !list.some(r => r.id === q.id)) {
           pageContent.innerHTML = `<div class="page-header"><div><h2>Reports</h2><p class="sub">Select a report to view, export or print.</p></div></div>
@@ -2793,7 +2794,7 @@
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
           const link = document.createElement('a');
           link.href = URL.createObjectURL(blob);
-          link.download = `audit_logs_${new Date().toISOString().slice(0,10)}.csv`;
+          link.download = `audit_logs_${localISO().slice(0,10)}.csv`;
           link.click();
           showToast('Audit logs CSV exported.', 'success');
         });
@@ -3412,7 +3413,7 @@
             <div class="metric-card"><div class="metric-label"><i class="fas fa-exclamation-triangle"></i> Low Stock Items</div><div class="metric-value">${metrics.lowStockItems}</div></div>
             ${showSupplierBalances ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-truck"></i> Supplier Liabilities</div><div class="metric-value">${CS()}${metrics.supplierLiabilities.toFixed(2)}</div></div>` : ''}
             ${showClosingCash ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-vault"></i> Expected Closing Cash</div><div class="metric-value">${CS()}${LocalDataService.getShifts().filter(s => s.status === 'open').reduce((sum, s) => sum + LocalDataService.calculateExpectedCash(s), 0).toFixed(2)}</div></div>` : ''}
-            ${showVariance ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-scale-balanced"></i> Cash Variance</div><div class="metric-value">-$2.40</div></div>` : ''}
+            ${showVariance ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-scale-balanced"></i> Cash Variance</div><div class="metric-value">${CS()}${metrics.cashVariance.toFixed(2)}</div></div>` : ''}
           </div>
           <div class="chart-row">
             <div class="chart-card"><h3>Daily Sales <span>Last 7 days</span></h3>${renderBarChart(charts.dailySales)}</div>
@@ -3429,15 +3430,18 @@
       }
 
       function renderBarChart(data, unit = CS()) {
+        if (!data.length || data.every(d => !d.value)) return `<div class="empty-state" style="padding:2rem 1rem"><i class="fas fa-chart-simple"></i>No data yet</div>`;
         const max = Math.max(...data.map(d => d.value), 1);
-        return `<div class="chart-bar">${data.map(d => `<div class="bar" style="height:${Math.max(8, (d.value / max) * 100)}%;"><span class="bar-value">${unit === '$' ? '$'+d.value.toFixed(0) : d.value}</span><span class="bar-label">${d.label}</span></div>`).join('')}</div>`;
+        return `<div class="chart-bar">${data.map(d => `<div class="bar" style="height:${Math.max(8, (d.value / max) * 100)}%;"><span class="bar-value">${unit === 'units' ? d.value : CS() + d.value.toFixed(0)}</span><span class="bar-label">${d.label}</span></div>`).join('')}</div>`;
       }
       function renderPieChart(data) {
+        if (!data.length || data.every(d => !d.value)) return `<div class="empty-state" style="padding:2rem 1rem"><i class="fas fa-chart-simple"></i>No data yet</div>`;
         const colors = ['#0b2b26','#10b981','#e6b91e','#3b82f6'];
         const total = data.reduce((t,d) => t + d.value, 0) || 1;
         return `<div class="chart-pie">${data.map((d, i) => `<div class="pie-item"><span class="pie-dot" style="background:${colors[i % colors.length]};"></span><span>${d.label}: <strong>${CS()}${d.value.toFixed(0)}</strong> (${(d.value/total*100).toFixed(0)}%)</span></div>`).join('')}</div>`;
       }
       function renderLineChart(data) {
+        if (!data.length || data.every(d => !d.value)) return `<div class="empty-state" style="padding:2rem 1rem"><i class="fas fa-chart-simple"></i>No data yet</div>`;
         const max = Math.max(...data.map(d => d.value), 1);
         return `<div class="chart-line">${data.map(d => `<div class="line-segment"><div class="line-bar" style="height:${Math.max(8, (d.value / max) * 100)}%;"></div><div class="line-label">${d.label}</div></div>`).join('')}</div>`;
       }
@@ -3447,130 +3451,10 @@
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `dashboard_${new Date().toISOString().slice(0,10)}.csv`;
+        link.download = `dashboard_${localISO().slice(0,10)}.csv`;
         link.click();
         showToast('Dashboard CSV exported.', 'success');
       };
-
-      let activeReportTab = 'sales', activeReportType = 'sales-daily', reportStart = '2026-12-01', reportEnd = '2026-12-31', reportBranch = '', reportCashier = '', reportMethod = '';
-      function renderReportsModuleOld() {
-        if (!AuthService.can(AuthService.PERMISSIONS.VIEW_REPORTS)) {
-          pageContent.innerHTML = `<div class="page-header"><div><h2>Access restricted</h2><p class="sub">You do not have permission to view reports.</p></div></div>
-            <div class="empty-state" style="background:#fff;border-radius:24px;padding:4rem;"><i class="fas fa-lock"></i><span>This area is not available for your role.</span></div>`;
-          return;
-        }
-        const canExport = AuthService.can(AuthService.PERMISSIONS.EXPORT_DATA);
-        const canPrint = AuthService.can(AuthService.PERMISSIONS.PRINT_REPORTS);
-        const canFinancial = AuthService.can(AuthService.PERMISSIONS.VIEW_FINANCIAL_REPORTS);
-        const canViewProfit = AuthService.can(AuthService.PERMISSIONS.VIEW_PROFIT);
-
-        const reportCatalog = {
-          sales: [
-            { id:'sales-daily', label:'Sales Summary by Day' },
-            { id:'sales-transactions', label:'Itemized Receipt Ledger' },
-            { id:'sales-product', label:'Sales & Margin by Product' },
-            { id:'sales-branch', label:'Sales by Branch' },
-            { id:'sales-cashier', label:'Cashier Performance' }
-          ],
-          purchases: [{ id:'purchases-supplier', label:'Purchases by Supplier' }, { id:'supplier-payments', label:'Supplier Payment Report' }],
-          stock: [{ id:'stock-valuation', label:'Stock Valuation' }, { id:'stock-movement', label:'Stock Movement' }],
-          financial: [{ id:'expenses', label:'Expense Report' }, { id:'profitability', label:'Profitability Summary (P&L)' }]
-        };
-        const currentCatalog = reportCatalog[activeReportTab] || [];
-        if (!currentCatalog.some(c => c.id === activeReportType)) activeReportType = currentCatalog[0]?.id || 'sales-daily';
-
-        const data = LocalDataService.getReportData(activeReportType, reportStart, reportEnd, {
-          branchId: reportBranch || undefined,
-          cashier: reportCashier || undefined,
-          method: reportMethod || undefined,
-          includeProfit: canViewProfit
-        });
-
-        const branchOpts = LocalDataService.getBranches().map(b => `<option value="${b.id}" ${reportBranch === b.id ? 'selected' : ''}>${b.name}</option>`).join('');
-        const cashierNames = [...new Set(LocalDataService.getSales().map(s => s.cashier))];
-        const cashierOpts = cashierNames.map(c => `<option value="${c}" ${reportCashier === c ? 'selected' : ''}>${c}</option>`).join('');
-
-        const filteredSales = LocalDataService.getSales().filter(s => {
-          const d = s.date.slice(0, 10);
-          return (!reportBranch || s.branchId === reportBranch) && (!reportCashier || s.cashier === reportCashier) && (!reportMethod || s.paymentMethod === reportMethod) && (!reportStart || d >= reportStart) && (!reportEnd || d <= reportEnd);
-        });
-        const totalNetSales = filteredSales.reduce((sum, s) => sum + s.total - s.refunds.reduce((rs, r) => rs + r.amount, 0), 0);
-        const totalDiscounts = filteredSales.reduce((sum, s) => sum + s.discount, 0);
-        const totalGrossProfit = filteredSales.reduce((sum, s) => sum + s.grossProfit, 0);
-        const avgBasket = filteredSales.length ? totalNetSales / filteredSales.length : 0;
-
-        pageContent.innerHTML = `
-          <div class="page-header">
-            <div><h2>Reports & Analytics</h2><p class="sub">Filterable sales, inventory, purchasing, and financial statements</p></div>
-            <div style="display:flex;gap:0.5rem;">
-              ${canExport ? `<button class="btn-secondary btn-sm" id="exportCsvBtn"><i class="fas fa-file-csv"></i> Export CSV</button>` : ''}
-              ${canPrint ? `<button class="btn-primary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>` : ''}
-            </div>
-          </div>
-          <div class="sub-tabs" id="reportTabs">
-            <button class="sub-tab ${activeReportTab === 'sales' ? 'active' : ''}" data-rtab="sales"><i class="fas fa-receipt"></i> Sales Reports</button>
-            <button class="sub-tab ${activeReportTab === 'purchases' ? 'active' : ''}" data-rtab="purchases"><i class="fas fa-cart-shopping"></i> Purchase Reports</button>
-            <button class="sub-tab ${activeReportTab === 'stock' ? 'active' : ''}" data-rtab="stock"><i class="fas fa-warehouse"></i> Stock Reports</button>
-            ${canFinancial ? `<button class="sub-tab ${activeReportTab === 'financial' ? 'active' : ''}" data-rtab="financial"><i class="fas fa-sack-dollar"></i> Financial Reports</button>` : ''}
-          </div>
-          ${activeReportTab === 'sales' ? `
-            <div class="metrics-grid">
-              <div class="metric-card"><div class="metric-label"><i class="fas fa-sack-dollar"></i> Net Sales</div><div class="metric-value">${CS()}${totalNetSales.toFixed(2)}</div></div>
-              <div class="metric-card"><div class="metric-label"><i class="fas fa-receipt"></i> Transactions</div><div class="metric-value">${filteredSales.length}</div><div class="metric-trend">Avg Basket ${CS()}${avgBasket.toFixed(2)}</div></div>
-              <div class="metric-card"><div class="metric-label"><i class="fas fa-tags"></i> Discounts Granted</div><div class="metric-value">${CS()}${totalDiscounts.toFixed(2)}</div></div>
-              ${canViewProfit ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-chart-line"></i> Gross Profit</div><div class="metric-value">${CS()}${totalGrossProfit.toFixed(2)}</div><div class="metric-trend">${totalNetSales > 0 ? ((totalGrossProfit / totalNetSales) * 100).toFixed(1) : '0.0'}% margin</div></div>` : ''}
-            </div>
-          ` : ''}
-          <div class="report-date-filter">
-            <label style="font-size:0.8rem;font-weight:600;color:#475569;">From:</label><input type="date" id="repStartDate" value="${reportStart}">
-            <label style="font-size:0.8rem;font-weight:600;color:#475569;">To:</label><input type="date" id="repEndDate" value="${reportEnd}">
-            <select class="filter-select" id="repBranchFilter"><option value="">All Branches</option>${branchOpts}</select>
-            ${activeReportTab === 'sales' ? `
-              <select class="filter-select" id="repCashierFilter"><option value="">All Cashiers</option>${cashierOpts}</select>
-              <select class="filter-select" id="repMethodFilter">
-                <option value="">All Methods</option>
-                <option value="cash" ${reportMethod === 'cash' ? 'selected' : ''}>Cash</option>
-                <option value="card" ${reportMethod === 'card' ? 'selected' : ''}>Card</option>
-                <option value="mobile" ${reportMethod === 'mobile' ? 'selected' : ''}>Mobile Money</option>
-                <option value="bank" ${reportMethod === 'bank' ? 'selected' : ''}>Bank Transfer</option>
-              </select>
-            ` : ''}
-            <select class="filter-select" id="repTypeSelect">${currentCatalog.map(r => `<option value="${r.id}" ${r.id === activeReportType ? 'selected' : ''}>${r.label}</option>`).join('')}</select>
-            <button class="btn-primary btn-sm" id="runReportBtn"><i class="fas fa-play"></i> Run</button>
-          </div>
-          <div class="users-table-wrap">${renderReportTable(data)}</div>`;
-
-        document.querySelectorAll('#reportTabs .sub-tab').forEach(btn => btn.addEventListener('click', () => { activeReportTab = btn.dataset.rtab; renderReportsModule(); }));
-        document.getElementById('repTypeSelect')?.addEventListener('change', (e) => { activeReportType = e.target.value; renderReportsModule(); });
-        document.getElementById('repBranchFilter')?.addEventListener('change', (e) => { reportBranch = e.target.value; renderReportsModule(); });
-        document.getElementById('repCashierFilter')?.addEventListener('change', (e) => { reportCashier = e.target.value; renderReportsModule(); });
-        document.getElementById('repMethodFilter')?.addEventListener('change', (e) => { reportMethod = e.target.value; renderReportsModule(); });
-        document.getElementById('runReportBtn')?.addEventListener('click', () => { reportStart = document.getElementById('repStartDate').value; reportEnd = document.getElementById('repEndDate').value; renderReportsModule(); });
-        document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
-          if (!data.length) return;
-          const headers = Object.keys(data[0]);
-          const csv = [headers.join(','), ...data.map(r => headers.map(h => `"${r[h] ?? ''}"`).join(','))].join('\n');
-          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = `${activeReportType}_${reportStart}_to_${reportEnd}.csv`;
-          link.click();
-          showToast('Report exported to CSV.', 'success');
-        });
-      }
-
-      function renderReportTable(rows) {
-        if (!rows || !rows.length) return `<div class="empty-state"><i class="fas fa-file-alt"></i>No records match the selected date range and filters.</div>`;
-        const headers = Object.keys(rows[0]);
-        const moneyCols = ['subtotal', 'discount', 'refunded', 'netTotal', 'grossProfit', 'grossSales', 'discounts', 'refunds', 'netSales', 'revenue', 'estCost', 'avgBasket', 'cashSales', 'cardSales', 'mobileSales', 'totalSales', 'total', 'amount', 'retailPrice', 'retailValue', 'unitCost', 'costValuation', 'potentialProfit'];
-        return `<table class="data-table"><thead><tr>${headers.map(h => `<th>${h.replace(/([A-Z])/g,' $1').toUpperCase()}</th>`).join('')}</tr></thead><tbody>
-          ${rows.map(row => `<tr>${headers.map(h => {
-            const val = row[h];
-            if (typeof val === 'number' && moneyCols.includes(h)) return `<td class="price-cell">${CS()}${val.toFixed(2)}</td>`;
-            return `<td>${val ?? '—'}</td>`;
-          }).join('')}</tr>`).join('')}
-        </tbody></table>`;
-      }
 
       /* ============================================================
          EXPENSES & SHIFTS
@@ -3631,7 +3515,7 @@
         modalContent.innerHTML = `
           <h3><i class="fas fa-money-bill-wave"></i> Record Expense</h3>
           <div class="form-row">
-            <div class="form-group"><label>Date</label><input type="date" id="efDate" value="${new Date().toISOString().slice(0,10)}"></div>
+            <div class="form-group"><label>Date</label><input type="date" id="efDate" value="${localISO().slice(0,10)}"></div>
             <div class="form-group"><label>Category</label><select id="efCategory">${catOpts}</select></div>
           </div>
           <div class="form-row">
@@ -4191,7 +4075,7 @@
           </div>
           <div class="form-row">
             <div class="form-group"><label>Supplier Invoice #</label><input type="text" id="poInvoice" placeholder="INV-0000"></div>
-            <div class="form-group"><label>Date</label><input type="date" id="poDate" value="${new Date().toISOString().slice(0,10)}"></div>
+            <div class="form-group"><label>Date</label><input type="date" id="poDate" value="${localISO().slice(0,10)}"></div>
           </div>
           <div class="form-group"><label>Purchase Type</label><select id="poType"><option value="credit">Credit Purchase (Increases supplier balance)</option><option value="cash">Cash Purchase (Paid immediately)</option></select></div>
           <div class="form-group">
@@ -5104,7 +4988,7 @@
           const stock = LocalDataService.getStockForProduct(p.id, 'BR-001');
           const qty = stock ? stock.quantity : 0;
           return `<tr>
-            <td><div class="user-cell"><div class="product-thumb"><i class="fas fa-box"></i></div><div><div class="u-name">${p.name}</div><div class="u-email">${p.unit}${p.packagings.length > 1 ? ` · ${p.packagings.length} pack units` : ''}</div></div></div></td>
+            <td><div class="user-cell"><div class="product-thumb"><i class="fas fa-box"></i></div><div><div class="u-name">${p.name}</div><div class="u-email">${p.unit}${(p.packagings || []).length > 1 ? ` · ${p.packagings.length} pack units` : ''}</div></div></div></td>
             <td><div class="sku-mono">${p.sku}</div><div style="font-size:0.75rem;color:#94a3b8;">${p.barcode || '—'}</div></td>
             <td>${cat ? cat.name : '—'}</td>
             ${canViewCosts ? `<td class="cost-cell">${CS()}${p.purchaseCost.toFixed(2)}</td>` : ''}
@@ -5550,7 +5434,7 @@ window.hashPw=hashPw;
 window.FBP=window.FBP||new Promise(r=>window.__fbResolve=r);
 const fb=()=>Promise.race([window.FBP,new Promise(r=>setTimeout(()=>r(null),7000))]);
 const KEY=e=>encodeURIComponent(String(e).toLowerCase());
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>localISO().slice(0,10);
 const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const addMonths=(d,n)=>{const x=new Date(d);x.setMonth(x.getMonth()+n);return x.toISOString().slice(0,10)};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -5586,7 +5470,7 @@ let cfgC=null,D={accounts:[],logins:[]};
 async function getCfg(force){if(cfgC&&!force)return cfgC;const f=await fb();let c=null;try{c=f?await f.get('config/app'):null}catch(e){}
  if(!c){try{c=JSON.parse(localStorage.getItem('spos_cfg')||'null')}catch(e){}}cfgC=Object.assign(CFG_DEF(),c||{});return cfgC}
 async function saveCfg(patch){const c=Object.assign(await getCfg(),patch);cfgC=c;try{localStorage.setItem('spos_cfg',JSON.stringify(c))}catch(e){}const f=await fb();if(f)await f.set('config/app',c)}
-async function log(a){const f=await fb();if(!f)return;const d=(await f.get('config/audit'))||{items:[]};d.items.unshift({t:new Date().toISOString().replace('T',' ').slice(0,16),a});d.items=d.items.slice(0,200);await f.set('config/audit',d)}
+async function log(a){const f=await fb();if(!f)return;const d=(await f.get('config/audit'))||{items:[]};d.items.unshift({t:localISO().replace('T',' ').slice(0,16),a});d.items=d.items.slice(0,200);await f.set('config/audit',d)}
 async function banner(){const c=await getCfg();const a=c.announcement;$('lpBanner').innerHTML=a?`<div class="lp-banner"><i class="fas fa-bullhorn"></i> ${esc(a)}</div>`:'';const l=$('loginAnnounce');if(l)l.innerHTML=a?`<div class="lp-banner" style="border-radius:10px;margin-bottom:.8rem">${esc(a)}</div>`:'';
  const p=c.defaultPlan==='paid'&&c.defaultFee>0;$('lpPrice').textContent=p?`${c.trialDays>0?c.trialDays+'-day free trial, then ':''}${c.feeCurrency} ${Number(c.defaultFee).toLocaleString()} per month`:'Free to get started';
  $('lpContact').innerHTML=[c.supportEmail,c.supportPhone].filter(Boolean).map(esc).join(' · ')}
@@ -5645,23 +5529,23 @@ async function render(){const c=await getCfg(),A=D.accounts,n=s=>A.filter(a=>a.s
  if(tab==='settings'){const S=[['Access',[['registration','Allow new registrations','b'],['autoApprove','Auto-approve new registrations','b'],['maintenance','Maintenance mode (blocks all store logins)','b'],['maintenanceMsg','Maintenance message','t']]],
   ['Plans & billing',[['defaultPlan','Default plan for new accounts','s',['free','paid']],['defaultFee','Default monthly fee','n'],['feeCurrency','Billing currency (e.g. UGX)','t'],['trialDays','Free trial days (paid plan)','n'],['graceDays','Grace days after expiry','n'],['defaultMaxUsers','Default max staff users','n']]],
   ['Public info',[['announcement','Announcement banner','t'],['supportEmail','Support email','t'],['supportPhone','Support phone / WhatsApp','t']]]];
-  b+=`<div class="sa-set">${S.map(([h,fs])=>`<h4 style="margin:.8rem 0 .2rem">${h}</h4>${fs.map(([k,l,t,o])=>t==='b'?`<label class="t">${l}<input type="checkbox" data-k="${k}" ${c[k]?'checked':''}></label>`:`<label style="font-size:.82rem;font-weight:600;display:block;margin-top:.6rem">${l}</label>${t==='s'?`<select data-k="${k}" style="width:100%;padding:.55rem;border:1px solid #cbd5e1;border-radius:8px">${o.map(x=>`<option ${c[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input ${t==='n'?'type="number"':'type="text"'} data-k="${k}" value="${esc(c[k])}">`}`).join('')}`).join('')}
-  <button class="sa-b g" style="margin-top:1rem" onclick="SA.saveSettings()">Save settings</button>
-  <h4 style="margin:1.4rem 0 .2rem">Super admin password</h4><input type="password" id="saPw" placeholder="New password (min 6)"><button class="sa-b g" onclick="SA.pass()">Update password</button></div>`}
+  b+=`<div class="sa-set">${S.map(([h,fs])=>`<div class="sa-sec"><h4>${h}</h4><div class="sa-fg">${fs.map(([k,l,t,o])=>t==='b'?`<label class="sa-tg"><span>${l}</span><input type="checkbox" data-k="${k}" ${c[k]?'checked':''}><i></i></label>`:`<div class="sa-f${k==='announcement'||k==='maintenanceMsg'?' wide':''}"><label>${l}</label>${t==='s'?`<select data-k="${k}">${o.map(x=>`<option value="${x}" ${c[k]===x?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select>`:`<input ${t==='n'?'type="number" min="0"':'type="text"'} data-k="${k}" value="${esc(c[k])}">`}</div>`).join('')}</div></div>`).join('')}
+  <div class="sa-sec"><h4>Super admin password</h4><div class="sa-fg"><div class="sa-f"><label>New password</label><input type="password" id="saPw" placeholder="Min 6 characters" autocomplete="new-password"></div></div><button class="sa-b g" style="margin-top:.9rem" onclick="SA.pass()">Update password</button></div>
+  <div class="sa-bar"><button class="sa-b g big" onclick="SA.saveSettings()">Save settings</button></div></div>`}
  if(tab==='log'){const f=await fb(),d=f?await f.get('config/audit'):null;b+=tbl(['When','Action'],((d&&d.items)||[]).map(i=>[i.t,esc(i.a)]),'No activity yet.')}
  $('saShell').innerHTML=`<div class="sa-top"><b><i class="fas fa-shield-halved"></i> SuperPOS Super Admin</b><div><button class="sa-b" onclick="SA.reload()">Refresh</button><button class="sa-b" onclick="SA.showLanding()">Log out</button></div></div><div class="sa-tabs">${tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="SA.tab('${t[0]}')">${t[1]}</button>`).join('')}</div><div class="sa-body">${b}</div><div id="saModal"></div>`}
 const tbl=(h,rows,empty)=>`<div style="overflow-x:auto"><table class="sa-tbl"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}" style="text-align:center;color:#64748b;padding:2rem">${empty}</td></tr>`}</tbody></table></div>`;
 const acctTbl=(L,t)=>tbl(['Business','Owner','Plan','Paid until','Registered','Status','Actions'],L.map(a=>[`<b>${esc(a.business)}</b><br><small>${esc(a.email)}</small>`,esc(a.owner),planBadge(a),expiry(a),a.createdAt,`<span class="sa-st ${a.status}">${a.status}</span>`,
  (a.status==='pending'?`<button class="sa-b g" onclick="SA.set('${a.id}','approved')">Approve</button><button class="sa-b r" onclick="SA.set('${a.id}','rejected')">Reject</button>`:'')+(t==='accounts'?`<button class="sa-b" onclick="SA.manage('${a.id}')">Manage</button>`:'')]),'Nothing here yet.');
 async function patch(id,p,msg){const f=await fb();await f.set('accounts/'+id,p,true);if(msg)log(msg);await refresh();await render()}
-function manage(id){const a=D.accounts.find(x=>x.id===id),c=cfgC;if(!a)return;const inp=(k,l,t='text')=>`<label>${l}</label><input id="m_${k}" type="${t}" value="${esc(a[k])}">`;
+function manage(id){const a=D.accounts.find(x=>x.id===id),c=cfgC;if(!a)return;const inp=(k,l,t='text')=>`<div class="sa-f"><label>${l}</label><input id="m_${k}" type="${t}" value="${esc(a[k])}"></div>`;
  $('saModal').innerHTML=`<div class="sa-ov" onclick="if(event.target===this)SA.close()"><div class="sa-md"><h3>${esc(a.business)} <span class="sa-st ${a.status}">${a.status}</span></h3><small>${esc(a.email)} · registered ${a.createdAt}${a.lastLogin?' · last login '+a.lastLogin:''}</small>
- <div class="sa-g">${inp('business','Business name')}${inp('owner','Owner')}${inp('phone','Phone')}
- <div><label>Plan</label><select id="m_plan"><option value="free" ${a.plan==='free'?'selected':''}>Free</option><option value="paid" ${a.plan==='paid'?'selected':''}>Paid (monthly)</option></select></div>
+ <div class="sa-fg" style="margin-top:1rem">${inp('business','Business name')}${inp('owner','Owner')}${inp('phone','Phone')}
+ <div class="sa-f"><label>Plan</label><select id="m_plan"><option value="free" ${a.plan==='free'?'selected':''}>Free</option><option value="paid" ${a.plan==='paid'?'selected':''}>Paid (monthly)</option></select></div>
  ${inp('fee','Monthly fee','number')}${inp('currency','Fee currency')}${inp('paidUntil','Paid until','date')}${inp('maxUsers','Max staff users','number')}</div>
- <label>Internal notes</label><textarea id="m_notes" rows="2">${esc(a.notes)}</textarea>
+ <div class="sa-f" style="margin-top:.9rem"><label>Internal notes</label><textarea id="m_notes" rows="2">${esc(a.notes)}</textarea></div>
  <div style="margin:.9rem 0"><button class="sa-b g" onclick="SA.saveAcct('${id}')">Save changes</button><button class="sa-b" onclick="SA.resetOwner('${id}')">Reset password</button>${a.status==='approved'?`<button class="sa-b" onclick="SA.set('${id}','suspended')">Suspend</button>`:`<button class="sa-b g" onclick="SA.set('${id}','approved')">Activate</button>`}<button class="sa-b r" onclick="SA.del('${id}')">Delete account</button></div>
- <div class="sa-pay"><b>Record payment</b><div style="display:flex;gap:.5rem;margin:.4rem 0;flex-wrap:wrap"><input id="p_amt" type="number" placeholder="Amount" value="${a.fee||''}"><input id="p_mon" type="number" value="1" min="1" style="width:80px" title="Months"><input id="p_ref" placeholder="Reference (e.g. MoMo ID)"><button class="sa-b g" onclick="SA.pay('${id}')">Add payment & extend</button></div>
+ <div class="sa-pay"><b>Record payment</b><div class="sa-fg sa-payg"><div class="sa-f"><label>Amount</label><input id="p_amt" type="number" min="0" value="${a.fee||''}"></div><div class="sa-f"><label>Months</label><input id="p_mon" type="number" value="1" min="1"></div><div class="sa-f"><label>Reference</label><input id="p_ref" placeholder="e.g. MoMo ID"></div><button class="sa-b g big" onclick="SA.pay('${id}')">Add payment</button></div>
  <small>${(a.payments||[]).length?(a.payments||[]).slice().reverse().map(p=>`${p.date}: ${a.currency} ${Number(p.amount).toLocaleString()} for ${p.months} mo ${esc(p.ref||'')}`).join('<br>'):'No payments yet.'}</small></div>
  <div style="text-align:right;margin-top:.8rem"><button class="sa-b" onclick="SA.close()">Close</button></div></div></div>`}
 return{register,showLanding,showLogin,tryLogin,manage,close:()=>{$('saModal').innerHTML=''},
