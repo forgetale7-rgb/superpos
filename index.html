@@ -1010,6 +1010,52 @@
 .io-import{border:1px dashed #cbd5e1;border-radius:14px;padding:1rem;background:#f8fafc}.io-import h4{font-size:.9rem;margin-bottom:.6rem}
 .io-warn{background:#fef3c7;color:#92400e;font-size:.68rem;padding:.15rem .5rem;border-radius:99px;margin-left:.4rem;font-weight:700}
 @media(max-width:560px){.io-grid{grid-template-columns:1fr}}
+
+/* ===== POS layout: checkout always visible ===== */
+.pos-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,33vw,420px);gap:1.1rem;height:calc(100vh - 255px);min-height:500px;align-items:stretch}
+.pos-left{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
+.pos-categories{flex:none;scrollbar-width:thin}
+.pos-product-grid{flex:1;min-height:0;max-height:none;overflow-y:auto;align-content:start;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pos-right{display:flex;flex-direction:column;min-height:0;min-width:0;position:static;overflow:hidden}
+.pos-right .cart-header,.pos-right .cart-summary,.pos-right .cart-actions{flex:none}
+.pos-right .cart-items{flex:1;min-height:0;max-height:none}
+.cart-actions{grid-template-columns:1fr 2fr}.cart-actions #checkoutBtn{font-size:1.05rem;padding:.95rem;font-weight:800}
+.pos-mobilebar,.pos-sheet-close{display:none}
+@media(max-width:1024px){.pos-layout{grid-template-columns:minmax(0,1fr) 320px;height:calc(100vh - 252px)}}
+@media(max-width:767px){
+ .pos-layout{display:block;height:auto;min-height:0}
+ .pos-left{overflow:visible}
+ .pos-product-grid{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+ .pos-right{position:fixed;left:0;right:0;bottom:0;z-index:90;max-height:86vh;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -12px 40px rgba(0,0,0,.3);padding:1rem}
+ .pos-right.open{transform:none}
+ .pos-sheet-close{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:#f1f5f9;font-size:1rem}
+ .pos-mobilebar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:#0b2b26;padding:.65rem .8rem;gap:.6rem;align-items:center;padding-bottom:calc(.65rem + env(safe-area-inset-bottom,0px))}
+ .pm-cart{flex:1;display:flex;align-items:center;gap:.6rem;background:rgba(255,255,255,.1);color:#fff;border:0;border-radius:12px;padding:.8rem 1rem;font:inherit;font-size:.95rem;cursor:pointer}
+ .pm-pay{background:#10b981;color:#052e22;border:0;border-radius:12px;padding:.8rem 1.6rem;font:inherit;font-weight:800;font-size:1rem;cursor:pointer}.pm-pay:disabled{opacity:.45}
+ #pageContent{padding-bottom:5.5rem}
+}
+/* ===== Backup page ===== */
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.2rem}
+.bk-card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:1.4rem}.bk-card>i{font-size:1.6rem;color:#059669;margin-bottom:.6rem}.bk-card h3{margin-bottom:.4rem}.bk-card p{color:#64748b;font-size:.86rem;line-height:1.55}
+.bk-card ul{list-style:none;margin:.8rem 0 1rem;padding:0;font-size:.85rem;color:#334155;line-height:1.8}.bk-note{font-size:.76rem;color:#64748b;margin-top:.7rem}
+/* ===== Tablet & phone ===== */
+@media(max-width:1024px){
+ .page-content{padding:1.2rem}.topbar{padding:0 1rem}.chart-row{grid-template-columns:1fr!important}.settings-grid{grid-template-columns:1fr!important}
+ .sidebar{z-index:120}.sidebar.open{box-shadow:0 0 40px rgba(0,0,0,.35)}.sub-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.sub-tab{white-space:nowrap;flex:none}
+}
+@media(max-width:767px){
+ .page-content{padding:.85rem .75rem 1.5rem}.topbar{height:58px;padding:0 .6rem}.global-search{min-width:0;flex:1}.global-search input{min-width:0;font-size:16px}
+ #networkStatusText{display:none}.page-header{flex-direction:column;align-items:stretch;gap:.7rem}.page-header h2{font-size:1.3rem}.page-header>div:last-child:not(:first-child){display:flex;flex-wrap:wrap;gap:.5rem}
+ .metrics-grid{grid-template-columns:1fr 1fr!important;gap:.6rem}.metric-value{font-size:1.15rem!important}.branch-card-grid,.terminal-grid,.supplier-card-grid,.bk-grid{grid-template-columns:1fr!important}
+ .users-toolbar{flex-direction:column;align-items:stretch}.users-toolbar>*{width:100%}.form-row{grid-template-columns:1fr}.payment-method-grid{grid-template-columns:1fr 1fr}
+ .data-table{min-width:560px}.users-table-wrap{-webkit-overflow-scrolling:touch}
+ input,select,textarea{font-size:16px!important}
+ .modal-overlay{align-items:flex-end;padding:0}.modal-box{max-width:100%!important;border-radius:22px 22px 0 0;max-height:92vh;padding:1.2rem}.modal-actions{position:sticky;bottom:-1.2rem;background:#fff;padding-bottom:.4rem}
+ .flt-bar{padding:.8rem}.flt-f{flex:1 1 140px}.flt-f input,.flt-f select{min-width:0;width:100%}.sync-dashboard{grid-template-columns:1fr 1fr!important}.rp-grid{grid-template-columns:1fr}
+ .login-card{width:calc(100% - 1.5rem);padding:1.4rem}
+}
+@media(max-width:767px){.toast-container{bottom:auto;top:.7rem;left:.7rem;right:.7rem}}
+@media(pointer:coarse){.btn-primary,.btn-secondary,.nav-item,.pos-cat-btn,.sub-tab{min-height:44px}.qty-control button{width:34px;height:34px}.ci-remove{padding:.5rem}}
 /* ===== Landing + Super admin ===== */
 #landing{font-family:inherit;background:#fff;color:#0f172a}
 #landing .wrap{max-width:1120px;margin:0 auto;padding:0 1.25rem}
@@ -1178,6 +1224,7 @@
         <button class="nav-item" data-module="users"><i class="fas fa-users-gear"></i> Users & Security</button>
         <button class="nav-item" data-module="audit"><i class="fas fa-clipboard-list"></i> Audit Logs</button>
         <button class="nav-item" data-module="settings"><i class="fas fa-sliders"></i> Settings</button>
+        <button class="nav-item" data-module="backup"><i class="fas fa-database"></i> Backup & Restore</button>
       </nav>
 
       <div class="sidebar-footer">
@@ -1418,7 +1465,7 @@
       const heldSales = [
       ];
 
-      const expenseCategories = ['Rent', 'Utilities', 'Staff Welfare', 'Store Supplies', 'Maintenance', 'Logistics'];
+      const expenseCategories = ['Rent', 'Utilities', 'Electricity', 'Water', 'Internet & Airtime', 'Transport', 'Fuel', 'Shopping / Market Purchases', 'Staff Salaries', 'Staff Welfare', 'Casual Labour', 'Store Supplies', 'Packaging', 'Cleaning', 'Maintenance & Repairs', 'Logistics & Delivery', 'Licenses & Taxes', 'Insurance', 'Security', 'Bank & Mobile Money Charges', 'Marketing & Advertising', 'Stationery', 'Loan Repayment', 'Owner Drawings', 'Others'];
       const expenses = [
       ];
 
@@ -1436,7 +1483,7 @@
 
       const auditLogs = [
       ];
-      window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
+      window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, expenseCategories, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
 
       function logAudit({ module, action, details, severity = 'info' }) {
         const u = AuthService.getCurrentUser();
@@ -1947,6 +1994,7 @@
 
         // Expenses & Shifts
         getExpenseCategories: () => expenseCategories,
+        addExpenseCategory: (n) => { n = String(n || '').trim(); if (!n || expenseCategories.some(c => c.toLowerCase() === n.toLowerCase())) return false; expenseCategories.push(n); return true; },
         getExpenses: () => expenses,
         addExpense: (data) => {
           const b = branches.find(x => x.id === data.branchId);
@@ -2476,6 +2524,7 @@
           dashboard: AuthService.PERMISSIONS.VIEW_DASHBOARD,
           shifts: AuthService.PERMISSIONS.VIEW_SHIFTS,
           closures: AuthService.PERMISSIONS.VIEW_CLOSING_SALES,
+          backup: AuthService.PERMISSIONS.VIEW_SETTINGS,
           cashbook: AuthService.PERMISSIONS.VIEW_CASH_BOOK,
           products: AuthService.PERMISSIONS.VIEW_PRODUCTS,
           categories: AuthService.PERMISSIONS.VIEW_CATEGORIES,
@@ -2505,6 +2554,7 @@
           dashboard: renderDashboard,
           shifts: renderShiftsModule,
           closures: renderClosuresModule,
+          backup: renderBackupModule,
           cashbook: renderCashBookModule,
           products: renderProductsModule,
           categories: renderCategoriesModule,
@@ -2532,14 +2582,17 @@
          ============================================================ */
       const IO = {
         products: { title: 'Products', file: 'products',
-          cols: ['SKU', 'Name', 'Barcode', 'Alt Barcode', 'Category', 'Supplier', 'Unit', 'Cost Price', 'Selling Price', 'Min Selling Price', 'Min Stock', 'Tax Category', 'Status'],
-          sample: [['DAI-OM-1L', 'Organic Whole Milk 1L', '5449000000996', '', 'Dairy & Eggs', 'Meadowbrook Dairy Co.', 'bottle', 1.4, 2.49, 2, 15, 'Zero-Rated', 'active'], ['BAK-SD-01', 'Sourdough Country Loaf', '5449000001023', '', 'Bakery', 'Golden Crust Wholesale', 'piece', 1.9, 3.99, 3, 10, 'Standard', 'active']],
-          notes: ['Required: SKU, Name, Selling Price.', 'Category and Supplier are matched by name (new categories are created automatically).', 'Products are matched by SKU so stock, sales history and packaging units are kept.', 'Status: active or inactive.', 'Importing REPLACES the whole product list. Products not in the file are removed.'],
-          get rows() { const costs = AuthService.can(AuthService.PERMISSIONS.VIEW_PRODUCT_COSTS); return LocalDataService.getProducts().map(p => { const c = LocalDataService.getCategories().find(x => x.id === p.categoryId), s = LocalDataService.getSupplier(p.supplierId); return [p.sku, p.name, p.barcode, p.altBarcode || '', c ? c.name : '', s ? s.name : '', p.unit, costs ? p.purchaseCost : '', p.sellingPrice, p.minSellingPrice, p.minStock, p.taxCategory, p.status]; }); },
+          cols: ['SKU', 'Name', 'Barcode', 'Alt Barcode', 'Category', 'Supplier', 'Unit', 'Cost Price', 'Selling Price', 'Min Selling Price', 'Min Stock', 'Stock Qty', 'Tax Category', 'Status'],
+          alias: { 'item name': 'Name', 'product name': 'Name', 'product': 'Name', 'description': 'Name', 'item': 'Name', 'code': 'SKU', 'item code': 'SKU', 'product code': 'SKU', 'ean': 'Barcode', 'upc': 'Barcode', 'price': 'Selling Price', 'retail price': 'Selling Price', 'sale price': 'Selling Price', 'selling': 'Selling Price', 'cost': 'Cost Price', 'buying price': 'Cost Price', 'purchase price': 'Cost Price', 'purchase cost': 'Cost Price', 'qty': 'Stock Qty', 'quantity': 'Stock Qty', 'stock': 'Stock Qty', 'on hand': 'Stock Qty', 'stock on hand': 'Stock Qty', 'opening stock': 'Stock Qty', 'group': 'Category', 'product group': 'Category', 'category name': 'Category', 'uom': 'Unit', 'reorder level': 'Min Stock', 'reorder': 'Min Stock', 'vendor': 'Supplier', 'tax': 'Tax Category' },
+          key: r => r.sku.toLowerCase(),
+          sample: [['DAI-OM-1L', 'Organic Whole Milk 1L', '5449000000996', '', 'Dairy & Eggs', 'Meadowbrook Dairy Co.', 'bottle', 1.4, 2.49, 2, 15, 48, 'Zero-Rated', 'active'], ['BAK-SD-01', 'Sourdough Country Loaf', '5449000001023', '', 'Bakery', 'Golden Crust Wholesale', 'piece', 1.9, 3.99, 3, 10, 25, 'Standard', 'active']],
+          notes: ['Required: SKU, Name, Selling Price.', 'Category and Supplier are matched by name (new categories are created automatically).', 'Stock Qty sets the stock on hand for the branch chosen below (leave blank to keep current stock).', 'Other apps: common column names such as Item Name, Code, Price, Cost, Qty and Group are recognised. If SKU is empty, the barcode or a generated code is used.', 'Products are matched by SKU so sales history and packaging units are kept.', 'Status: active or inactive.', 'Importing REPLACES the whole product list. Products not in the file are removed.'],
+          get rows() { const costs = AuthService.can(AuthService.PERMISSIONS.VIEW_PRODUCT_COSTS); return LocalDataService.getProducts().map(p => { const c = LocalDataService.getCategories().find(x => x.id === p.categoryId), s = LocalDataService.getSupplier(p.supplierId); return [p.sku, p.name, p.barcode, p.altBarcode || '', c ? c.name : '', s ? s.name : '', p.unit, costs ? p.purchaseCost : '', p.sellingPrice, p.minSellingPrice, p.minStock, window.__DB.arrays.stockRecords.filter(r => r.productId === p.id && r.branchId === (LocalDataService.getBranches().find(b => b.name === window.__ioBranch) || LocalDataService.getBranches()[0]).id).reduce((a, r) => a + r.quantity, 0), p.taxCategory, p.status]; }); },
           parse(o, i) { const e = []; const n = k => parseFloat(o[k]); const num = k => (o[k] === '' || o[k] === undefined) ? undefined : n(k);
-            if (!o['SKU']) e.push(`Row ${i}: SKU missing`); if (!o['Name']) e.push(`Row ${i}: Name missing`); if (isNaN(n('Selling Price'))) e.push(`Row ${i}: Selling Price must be a number`);
-            return { e, r: { sku: String(o['SKU']), name: String(o['Name']), barcode: String(o['Barcode'] || ''), altBarcode: String(o['Alt Barcode'] || ''), category: String(o['Category'] || ''), supplier: String(o['Supplier'] || ''), unit: String(o['Unit'] || ''), purchaseCost: num('Cost Price'), sellingPrice: n('Selling Price'), minSellingPrice: num('Min Selling Price'), minStock: num('Min Stock'), taxCategory: String(o['Tax Category'] || ''), status: String(o['Status'] || 'active').toLowerCase() } }; },
-          apply: r => LocalDataService.replaceProducts(r), count: () => LocalDataService.getProducts().length, perm: 'MANAGE_PRODUCTS', refresh: () => navigateTo('products') },
+            if (!o['SKU']) o['SKU'] = o['Barcode'] || 'ITM-' + String(i).padStart(5, '0'); const st = num('Stock Qty'); if (st !== undefined && (isNaN(st) || st < 0)) e.push(`Row ${i}: Stock Qty must be 0 or more`); if (!o['Name']) e.push(`Row ${i}: Name missing`); if (isNaN(n('Selling Price'))) e.push(`Row ${i}: Selling Price must be a number`);
+            return { e, r: { sku: String(o['SKU']), name: String(o['Name']), barcode: String(o['Barcode'] || ''), altBarcode: String(o['Alt Barcode'] || ''), category: String(o['Category'] || ''), supplier: String(o['Supplier'] || ''), unit: String(o['Unit'] || ''), purchaseCost: num('Cost Price'), sellingPrice: n('Selling Price'), minSellingPrice: num('Min Selling Price'), minStock: num('Min Stock'), stock: st, taxCategory: String(o['Tax Category'] || ''), status: String(o['Status'] || 'active').toLowerCase() } }; },
+          apply: (r, brName) => { const L = LocalDataService; L.replaceProducts(r); const br = L.getBranches().find(b => b.name === brName) || L.getBranches()[0], SR = window.__DB.arrays.stockRecords, ids = new Set(L.getProducts().map(p => p.id)); for (let k = SR.length - 1; k >= 0; k--) if (!ids.has(SR[k].productId)) SR.splice(k, 1);
+            r.forEach(x => { if (x.stock === undefined) return; const p = L.getProducts().find(q => q.sku === x.sku), cur = SR.filter(s => s.productId === p.id && s.branchId === br.id).reduce((a, s) => a + s.quantity, 0), d = x.stock - cur; if (d) L.addStockMovement({ productId: p.id, branchId: br.id, qtyIn: d > 0 ? d : 0, qtyOut: d < 0 ? -d : 0, reason: 'Bulk import', user: AuthService.getCurrentUser()?.name || 'Staff', reference: 'IMPORT' }); }); }, count: () => LocalDataService.getProducts().length, perm: 'MANAGE_PRODUCTS', refresh: () => navigateTo('products') },
         suppliers: { title: 'Suppliers', file: 'suppliers',
           cols: ['Name', 'Contact', 'Phone', 'Email', 'Address', 'Opening Balance', 'Payment Terms', 'Status', 'Notes'],
           sample: [['Meadowbrook Dairy Co.', 'Sarah Jenkins', '+256 700 000001', 'orders@meadowbrook.com', '12 Dairy Lane', 1200, 'Net 15', 'Active', 'Morning deliveries'], ['Golden Crust Wholesale', 'Marco Rossi', '+256 700 000002', 'supply@goldencrust.com', '88 Baker St', 450, 'Net 7', 'Active', '']],
@@ -2547,7 +2600,7 @@
           get rows() { return LocalDataService.getSuppliers().map(s => [s.name, s.contact, s.phone, s.email, s.address, s.openingBalance, s.paymentTerms, s.active ? 'Active' : 'Inactive', s.notes || '']); },
           parse(o, i) { const e = []; if (!o['Name']) e.push(`Row ${i}: Name missing`); const ob = o['Opening Balance'] === '' || o['Opening Balance'] === undefined ? 0 : parseFloat(o['Opening Balance']); if (isNaN(ob)) e.push(`Row ${i}: Opening Balance must be a number`);
             return { e, r: { name: String(o['Name']), contact: String(o['Contact'] || ''), phone: String(o['Phone'] || ''), email: String(o['Email'] || ''), address: String(o['Address'] || ''), openingBalance: ob, paymentTerms: String(o['Payment Terms'] || ''), active: String(o['Status'] || 'Active').toLowerCase() !== 'inactive', notes: String(o['Notes'] || '') } }; },
-          apply: r => LocalDataService.replaceSuppliers(r), count: () => LocalDataService.getSuppliers().length, perm: 'MANAGE_SUPPLIERS', refresh: () => navigateTo('suppliers') }
+          key: r => r.name.toLowerCase(), apply: r => LocalDataService.replaceSuppliers(r), count: () => LocalDataService.getSuppliers().length, perm: 'MANAGE_SUPPLIERS', refresh: () => navigateTo('suppliers') }
       };
       window.__ioModal = (kind) => {
         const d = IO[kind], canImport = AuthService.can(AuthService.PERMISSIONS[d.perm]), canExport = AuthService.can(AuthService.PERMISSIONS.EXPORT_DATA);
@@ -2555,10 +2608,12 @@
         modalContent.innerHTML = `<h3><i class="fas fa-file-arrow-up"></i> Import / Export ${d.title}</h3>
           <div class="io-grid">${card('fa-file-lines', 'Excel template', 'Blank sheet with examples', `__ioTemplate('${kind}')`, false)}${card('fa-file-excel', 'Export Excel', `${d.count()} records`, `__ioExport('${kind}','xlsx')`, !canExport)}${card('fa-file-pdf', 'Export PDF', 'Printable list', `__ioExport('${kind}','pdf')`, !canExport)}</div>
           <div class="io-import"><h4><i class="fas fa-upload"></i> Import from Excel / CSV <span class="io-warn">replaces current data</span></h4>
+            ${kind === 'products' ? `<div class="flt-f" style="margin-bottom:0.7rem"><label>Stock branch (for Stock Qty column)</label><select id="ioBranch" style="width:100%">${LocalDataService.getBranches().map(b => `<option ${b.name === window.__ioBranch ? 'selected' : ''}>${b.name}</option>`).join('')}</select></div>` : ''}
             ${canImport ? `<input type="file" id="ioFile" accept=".xlsx,.xls,.csv"><div id="ioPreview" style="margin-top:0.8rem;font-size:0.85rem;"></div>` : '<p style="color:#64748b;font-size:0.85rem;">You do not have permission to import.</p>'}
             <ul style="margin:0.7rem 0 0 1.1rem;font-size:0.78rem;color:#64748b;">${d.notes.map(n => `<li>${n}</li>`).join('')}</ul></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button></div>`;
         modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        window.__ioBranch = window.__ioBranch || AuthService.getCurrentUser()?.branch; const ib = document.getElementById('ioBranch'); if (ib) { if (![...ib.options].some(o => o.value === window.__ioBranch)) window.__ioBranch = ib.value; ib.value = window.__ioBranch; ib.onchange = () => { window.__ioBranch = ib.value; }; }
         const fi = document.getElementById('ioFile'); if (fi) fi.onchange = () => __ioRead(kind, fi.files[0]);
       };
       window.__ioTemplate = (kind) => { if (!window.XLSX) return showToast('Excel library not loaded. Check your internet connection.', 'error'); const d = IO[kind], wb = XLSX.utils.book_new(); const ws = XLSX.utils.aoa_to_sheet([d.cols, ...d.sample]); ws['!cols'] = d.cols.map(c => ({ wch: Math.max(14, c.length + 4) })); XLSX.utils.book_append_sheet(wb, ws, d.title); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Instructions'], ...d.notes.map(n => [n])]), 'Instructions'); XLSX.writeFile(wb, `${d.file}-template.xlsx`); };
@@ -2569,12 +2624,13 @@
       window.__ioRead = (kind, file) => { const d = IO[kind], box = document.getElementById('ioPreview'); if (!file) return; if (!window.XLSX) { box.innerHTML = '<span style="color:#dc2626;">Excel library not loaded. Check your internet connection.</span>'; return; }
         const fr = new FileReader(); fr.onload = ev => { try {
           const wb = XLSX.read(ev.target.result, { type: 'array' }), raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-          const norm = o => { const m = {}; Object.keys(o).forEach(k => { const h = d.cols.find(c => c.toLowerCase() === String(k).trim().toLowerCase()); if (h) m[h] = typeof o[k] === 'string' ? o[k].trim() : o[k]; }); return m; };
+          const norm = o => { const m = {}; Object.keys(o).forEach(k => { const lk = String(k).trim().toLowerCase(); const h = d.cols.find(c => c.toLowerCase() === lk) || (d.alias && d.alias[lk]); if (h) m[h] = typeof o[k] === 'string' ? o[k].trim() : o[k]; }); return m; };
           const errs = [], rows = []; raw.forEach((o, i) => { const r = d.parse(norm(o), i + 2); errs.push(...r.e); if (!r.e.length) rows.push(r.r); });
           if (!raw.length) errs.push('The file has no data rows.');
+          const seen = new Set(); rows.forEach(r => { const k = d.key(r); if (seen.has(k)) errs.push(`Duplicate entry: ${k}`); seen.add(k); });
           if (errs.length) { box.innerHTML = `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:0.7rem;color:#991b1b;"><b>${errs.length} problem(s). Nothing was imported.</b><br>${errs.slice(0, 6).join('<br>')}${errs.length > 6 ? '<br>…' : ''}</div>`; return; }
-          box.innerHTML = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:0.8rem;"><b>${rows.length} valid rows found.</b> This will replace all <b>${d.count()}</b> current ${d.title.toLowerCase()}.<br><button class="btn-primary" style="margin-top:0.6rem;" id="ioConfirm"><i class="fas fa-check"></i> Replace current ${d.title.toLowerCase()}</button></div>`;
-          document.getElementById('ioConfirm').onclick = () => { d.apply(rows); showToast(`${rows.length} ${d.title.toLowerCase()} imported.`, 'success'); closeModal(); d.refresh(); };
+          box.innerHTML = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:0.8rem;"><b>${rows.length} valid rows found${kind === 'products' ? ` (${rows.filter(r => r.stock !== undefined).length} with stock quantities)` : ''}.</b> This will replace all <b>${d.count()}</b> current ${d.title.toLowerCase()}.<br><button class="btn-primary" style="margin-top:0.6rem;" id="ioConfirm"><i class="fas fa-check"></i> Replace current ${d.title.toLowerCase()}</button></div>`;
+          document.getElementById('ioConfirm').onclick = () => { d.apply(rows, window.__ioBranch); showToast(`${rows.length} ${d.title.toLowerCase()} imported.`, 'success'); closeModal(); d.refresh(); };
         } catch (err) { box.innerHTML = '<span style="color:#dc2626;">Could not read this file. Use the template.</span>'; } }; fr.readAsArrayBuffer(file); };
 
       const _f = n => CS() + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2737,6 +2793,29 @@
         document.getElementById('rpBack').onclick = () => { q.id = null; renderReportsModule(); };
         document.getElementById('rpRun').onclick = () => { q.from = document.getElementById('rpFrom').value; q.to = document.getElementById('rpTo').value; q.branch = document.getElementById('rpBr').value; renderReportsModule(); };
       }
+
+      function renderBackupModule() {
+        if (!AuthService.can(AuthService.PERMISSIONS.VIEW_SETTINGS)) return _denied('Only administrators can back up or restore data.');
+        const A = window.__DB.arrays, last = (() => { try { return localStorage.getItem('spos_last_backup'); } catch (e) { return null; } })();
+        pageContent.innerHTML = `<div class="page-header"><div><h2>Backup & Restore</h2><p class="sub">Keep a copy of all your data on this computer and restore it whenever you need.</p></div></div>
+          <div class="bk-grid">
+            <div class="bk-card"><i class="fas fa-download"></i><h3>Download backup</h3><p>Saves products, stock, suppliers, sales, shifts, expenses, staff list, role permissions and settings into one file.</p>
+              <ul><li>${A.products.length} products · ${A.suppliers.length} suppliers</li><li>${A.sales.length} sales · ${A.shifts.length} shifts</li><li>${A.expenses.length} expenses · ${A.purchases.length} purchase orders</li></ul>
+              <button class="btn-primary" id="bkDownload"><i class="fas fa-file-arrow-down"></i> Download backup file</button>
+              <div class="bk-note">${last ? 'Last backup on this computer: ' + last : 'No backup has been downloaded from this computer yet.'}</div></div>
+            <div class="bk-card"><i class="fas fa-upload"></i><h3>Restore from backup</h3><p>Choose a backup file you downloaded earlier. <b>This replaces all current data.</b> A safety copy of the current data is downloaded first.</p>
+              <input type="file" id="bkFile" accept=".json,application/json"><div id="bkPreview" style="margin-top:.8rem;font-size:.85rem"></div></div>
+          </div>
+          <div class="bk-card" style="margin-top:1.2rem"><h3 style="font-size:.95rem"><i class="fas fa-circle-info" style="color:#059669"></i> Good to know</h3><ul style="margin:.4rem 0 0 1.1rem;font-size:.84rem;color:#475569;line-height:1.7"><li>Your data is also saved to the cloud automatically. A backup file is your own independent copy.</li><li>Back up at least once a week and before big changes such as bulk imports.</li><li>Staff passwords are not stored in the backup. If you restore into a different account, staff must be given new passwords.</li></ul></div>`;
+        const stamp = () => new Date().toISOString().slice(0, 10), save = (tag) => { const o = Sync.exportAll(), n = (o.store || 'store').replace(/[^\w-]+/g, '-'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = `superpos-${tag}-${n}-${stamp()}.json`; a.click(); };
+        document.getElementById('bkDownload').onclick = () => { save('backup'); try { localStorage.setItem('spos_last_backup', new Date().toLocaleString()); } catch (e) {} showToast('Backup downloaded.', 'success'); renderBackupModule(); };
+        document.getElementById('bkFile').onchange = ev => { const f = ev.target.files[0]; if (!f) return; const box = document.getElementById('bkPreview'); const fr = new FileReader();
+          fr.onload = () => { try { const o = JSON.parse(fr.result); if (o.app !== 'superpos' || !o.data) throw 0; const c = k => (o.data[k] || []).length;
+            box.innerHTML = `<div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:.8rem"><b>${esc2(o.store || 'Backup')}</b> · saved ${esc2(String(o.exportedAt || '').slice(0, 16).replace('T', ' '))}<br>${c('products')} products, ${c('suppliers')} suppliers, ${c('sales')} sales, ${c('shifts')} shifts, ${c('expenses')} expenses<br><button class="btn-primary" id="bkRestore" style="margin-top:.6rem"><i class="fas fa-rotate-left"></i> Replace current data with this backup</button></div>`;
+            document.getElementById('bkRestore').onclick = () => { if (!confirm('Replace ALL current data with this backup? A safety copy of the current data will be downloaded first.')) return; save('before-restore'); try { Sync.importAll(o); } catch (e) { return showToast(e.message, 'error'); } showToast('Backup restored.', 'success'); navigateTo('dashboard'); };
+          } catch (e) { box.innerHTML = '<span style="color:#dc2626">This is not a valid SuperPOS backup file.</span>'; } }; fr.readAsText(f); };
+      }
+      const esc2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
       function renderAuditModule() {
         if (!AuthService.can(AuthService.PERMISSIONS.VIEW_AUDIT)) {
@@ -3516,7 +3595,7 @@
           <h3><i class="fas fa-money-bill-wave"></i> Record Expense</h3>
           <div class="form-row">
             <div class="form-group"><label>Date</label><input type="date" id="efDate" value="${localISO().slice(0,10)}"></div>
-            <div class="form-group"><label>Category</label><select id="efCategory">${catOpts}</select></div>
+            <div class="form-group"><label>Category</label><div style="display:flex;gap:0.5rem;"><select id="efCategory" style="flex:1">${catOpts}</select><button type="button" class="btn-secondary" id="efNewCat" title="Add a new expense category">+ New</button></div></div>
           </div>
           <div class="form-row">
             <div class="form-group"><label>Amount (${CS()})</label><input type="number" step="0.01" id="efAmount" placeholder="0.00"></div>
@@ -4623,6 +4702,7 @@
         else renderSalesHistory();
       }
 
+      window.__brId = () => { const u = AuthService.getCurrentUser(), bs = LocalDataService.getBranches(); return (bs.find(b => b.name === u?.branch) || bs[0]).id; };
       function renderPOSCheckout() {
         const container = document.getElementById('salesSubContent');
         const cats = LocalDataService.getCategories().filter(c => c.active);
@@ -4643,24 +4723,36 @@
             <div class="pos-right">
               <div class="cart-header">
                 <h3 style="font-size:1rem;font-weight:700;"><i class="fas fa-shopping-basket"></i> Current Sale</h3>
+                <button type="button" class="pos-sheet-close" id="posSheetClose"><i class="fas fa-chevron-down"></i></button>
                 <button class="btn-secondary btn-sm" id="clearCartBtn" ${posCart.length ? '' : 'disabled'}><i class="fas fa-trash"></i> Clear</button>
               </div>
               <div class="cart-items" id="cartItemsContainer"></div>
               <div class="cart-summary">
-                <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+                <div class="summary-row"><span>Subtotal</span><span id="cartSubtotal">${CS()}0.00</span></div>
                 <div class="summary-row">
                   <span>Discount ${canDiscount ? '<a href="#" id="applyDiscountLink" style="font-size:0.75rem;color:#0b2b26;text-decoration:underline;margin-left:0.3rem;">Apply</a>' : ''}</span>
-                  <span id="cartDiscount">-$0.00</span>
+                  <span id="cartDiscount">-${CS()}0.00</span>
                 </div>
-                <div class="summary-row total"><span>Total Due</span><span id="cartTotal">$0.00</span></div>
+                <div class="summary-row total"><span>Total Due</span><span id="cartTotal">${CS()}0.00</span></div>
               </div>
               <div class="cart-actions">
                 <button class="btn-secondary" id="holdSaleBtn" ${posCart.length ? '' : 'disabled'}><i class="fas fa-pause"></i> Hold</button>
                 <button class="btn-primary" id="checkoutBtn" ${posCart.length ? '' : 'disabled'}><i class="fas fa-credit-card"></i> Pay</button>
               </div>
             </div>
+            <div class="pos-mobilebar">
+              <button type="button" class="pm-cart" id="posViewCart"><i class="fas fa-shopping-basket"></i><span><b id="pmCount">0</b> items</span><b id="pmTotal" style="margin-left:auto">${CS()}0.00</b></button>
+              <button type="button" class="pm-pay" id="posMobilePay" disabled>Pay</button>
+            </div>
           </div>`;
-
+        window.__posMini = () => {
+          const n = posCart.reduce((s, i) => s + i.qty, 0), t = Math.max(0, posCart.reduce((s, i) => s + i.sellingPrice * i.qty, 0) - posDiscount);
+          const c = document.getElementById('pmCount'); if (!c) return;
+          c.textContent = n; document.getElementById('pmTotal').textContent = CS() + t.toFixed(2); document.getElementById('posMobilePay').disabled = !n;
+        };
+        document.getElementById('posViewCart').onclick = () => document.querySelector('.pos-right').classList.add('open');
+        document.getElementById('posSheetClose').onclick = () => document.querySelector('.pos-right').classList.remove('open');
+        document.getElementById('posMobilePay').onclick = () => document.getElementById('checkoutBtn').click();
         renderPOSProducts(); renderPOSCart();
 
         const searchInput = document.getElementById('posBarcodeInput');
@@ -4682,7 +4774,7 @@
         document.getElementById('holdSaleBtn')?.addEventListener('click', () => {
           if (!posCart.length) return;
           const u = AuthService.getCurrentUser();
-          const held = LocalDataService.holdSale(posCart, u?.name || 'Cashier', 'BR-001', u?.terminal || 'T-01');
+          const held = LocalDataService.holdSale(posCart, u?.name || 'Cashier', __brId(), u?.terminal || 'T-01');
           posCart = []; posDiscount = 0;
           showToast(`Sale ${held.id} placed on hold.`, 'success'); renderSalesModule();
         });
@@ -4702,7 +4794,7 @@
           list = list.filter(p => matches.some(m => m.id === p.id));
         }
         grid.innerHTML = list.map(p => {
-          const stockQty = online ? (LocalDataService.getStockForProduct(p.id, 'BR-001')?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', p.id);
+          const stockQty = online ? (LocalDataService.getStockForProduct(p.id, __brId())?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', p.id);
           return `<div class="pos-product-card" onclick="window.__addToCart(${p.id})">
             <div class="pp-sku">${p.sku}</div>
             <div class="pp-name">${p.name}</div>
@@ -4717,7 +4809,7 @@
       function addProductToCart(product) {
         const online = LocalDataService.getIsOnline();
         const currentUser = AuthService.getCurrentUser();
-        const avail = online ? (LocalDataService.getStockForProduct(product.id, 'BR-001')?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', product.id);
+        const avail = online ? (LocalDataService.getStockForProduct(product.id, __brId())?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', product.id);
         const existing = posCart.find(i => i.productId === product.id);
         const currentQty = existing ? existing.qty : 0;
 
@@ -4742,9 +4834,10 @@
         if (!container) return;
         if (!posCart.length) {
           container.innerHTML = `<div class="cart-empty"><i class="fas fa-shopping-basket"></i><span>Scan a barcode or tap a product to start</span></div>`;
-          document.getElementById('cartSubtotal').textContent = '$0.00';
-          document.getElementById('cartDiscount').textContent = '-$0.00';
-          document.getElementById('cartTotal').textContent = '$0.00';
+          document.getElementById('cartSubtotal').textContent = CS() + '0.00';
+          document.getElementById('cartDiscount').textContent = '-' + CS() + '0.00';
+          document.getElementById('cartTotal').textContent = CS() + '0.00';
+          window.__posMini && window.__posMini();
           return;
         }
         container.innerHTML = posCart.map((item, idx) => `
@@ -4764,6 +4857,7 @@
         document.getElementById('cartSubtotal').textContent = `${CS()}${subtotal.toFixed(2)}`;
         document.getElementById('cartDiscount').textContent = `-${CS()}${posDiscount.toFixed(2)}`;
         document.getElementById('cartTotal').textContent = `${CS()}${total.toFixed(2)}`;
+        window.__posMini && window.__posMini();
       }
 
       window.__cartQty = (idx, delta) => {
@@ -4772,7 +4866,7 @@
         if (delta > 0) {
           const online = LocalDataService.getIsOnline();
           const currentUser = AuthService.getCurrentUser();
-          const avail = online ? (LocalDataService.getStockForProduct(item.productId, 'BR-001')?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', item.productId);
+          const avail = online ? (LocalDataService.getStockForProduct(item.productId, __brId())?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', item.productId);
           if (item.qty + delta > avail && !AuthService.can(AuthService.PERMISSIONS.ALLOW_NEGATIVE_SALE)) {
             showToast('Insufficient stock. Negative sale not allowed.', 'error');
             return;
@@ -4985,7 +5079,7 @@
         });
         tbody.innerHTML = filtered.map(p => {
           const cat = LocalDataService.getCategory(p.categoryId);
-          const stock = LocalDataService.getStockForProduct(p.id, 'BR-001');
+          const stock = LocalDataService.getStockForProduct(p.id, __brId());
           const qty = stock ? stock.quantity : 0;
           return `<tr>
             <td><div class="user-cell"><div class="product-thumb"><i class="fas fa-box"></i></div><div><div class="u-name">${p.name}</div><div class="u-email">${p.unit}${(p.packagings || []).length > 1 ? ` · ${p.packagings.length} pack units` : ''}</div></div></div></td>
@@ -5461,7 +5555,9 @@ window.Sync=(function(){
   if(oldEmail&&oldEmail.toLowerCase()!==u.email.toLowerCase())await f.del('logins/'+KEY(oldEmail));
   await f.set('logins/'+KEY(u.email),{email:u.email.toLowerCase(),name:u.name,role:u.roleLabel,storeId:window.__acct.id,hash})}
  window.addEventListener('beforeunload',()=>{flush()});
- return{load,stop,flush,saveLogin}})();
+ function exportAll(){const d={};Object.keys(A()).forEach(k=>d[k]=JSON.parse(JSON.stringify(A()[k])));return{app:'superpos',version:1,exportedAt:new Date().toISOString(),store:__DB.cfg().storeName,data:d,settings:JSON.parse(cur('settings')),roles:JSON.parse(cur('roles'))}}
+ function importAll(o){if(!o||o.app!=='superpos'||!o.data)throw new Error('This is not a SuperPOS backup file.');Object.keys(A()).forEach(k=>{if(Array.isArray(o.data[k]))A()[k].splice(0,A()[k].length,...o.data[k])});if(o.settings)Object.assign(__DB.cfg(),o.settings);if(o.roles)Object.keys(o.roles).forEach(r=>__ROLES[r]=o.roles[r]);window.__cur=__DB.cfg().currencyCode||window.__cur}
+ return{load,stop,flush,saveLogin,exportAll,importAll}})();
 
 /* ===== Landing, login and Super Admin ===== */
 window.SA=(function(){
@@ -5560,11 +5656,12 @@ return{register,showLanding,showLogin,tryLogin,manage,close:()=>{$('saModal').in
  resetLogin:async id=>{const l=D.logins.find(x=>x.id===id),p=prompt('New password for '+l.email+' (min 6 chars):');if(!p||p.length<6)return;const f=await fb();await f.set('logins/'+id,{hash:hashPw(p,l.email)},true);log('Reset password for staff '+l.email);toast('Password updated')},
  delLogin:async id=>{if(!confirm('Remove this login? They will no longer be able to sign in.'))return;const f=await fb();await f.del('logins/'+id);log('Removed login '+id);await refresh();render()},
  del:async id=>{const a=D.accounts.find(x=>x.id===id);if(!confirm(`Delete ${a.business} and ALL its data permanently?`))return;const f=await fb();
-  for(const k of ['branches','terminals','categories','suppliers','supplierPayments','products','stockRecords','stockMovements','purchases','sales','heldSales','expenses','shifts','cashMovements','auditLogs','users','settings','roles'])await f.del(`stores/${id}/data/${k}`);
+  for(const k of ['branches','terminals','categories','suppliers','supplierPayments','products','stockRecords','stockMovements','purchases','sales','heldSales','expenses','shifts','cashMovements','auditLogs','expenseCategories','users','settings','roles'])await f.del(`stores/${id}/data/${k}`);
   for(const l of D.logins.filter(x=>x.storeId===id))await f.del('logins/'+l.id);await f.del('accounts/'+id);log('Deleted account '+a.business);await refresh();SA.close();render()},
  saveSettings:async()=>{const p={};document.querySelectorAll('.sa-set [data-k]').forEach(e=>{const k=e.dataset.k;p[k]=e.type==='checkbox'?e.checked:e.type==='number'?+e.value||0:e.value});await saveCfg(p);log('Changed app settings');toast('Settings saved')},
  pass:async()=>{const p=$('saPw').value;if(p.length<6)return toast('Min 6 characters','error');await saveCfg({saHash:hashPw(p,'superadmin')});log('Changed super admin password');toast('Password updated')},
  csv:()=>{const r=[['Business','Owner','Email','Phone','Plan','Fee','Currency','Paid until','Status','Registered','Max users']].concat(D.accounts.map(a=>[a.business,a.owner,a.email,a.phone,a.plan,a.fee,a.currency,a.paidUntil,a.status,a.createdAt,a.maxUsers]));const b=new Blob([r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='accounts.csv';l.click()}}})();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#efNewCat');if(!b)return;const n=prompt('New expense category name:');if(!n)return;if(!LocalDataService.addExpenseCategory(n))return alert('That category already exists.');const s=document.getElementById('efCategory');s.innerHTML=LocalDataService.getExpenseCategories().map(c=>`<option>${c}</option>`).join('');s.value=n.trim()});
 Sync.stop();SA.showLanding();
 
 </script>
