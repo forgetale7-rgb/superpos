@@ -1056,6 +1056,47 @@
 }
 @media(max-width:767px){.toast-container{bottom:auto;top:.7rem;left:.7rem;right:.7rem}}
 @media(pointer:coarse){.btn-primary,.btn-secondary,.nav-item,.pos-cat-btn,.sub-tab{min-height:44px}.qty-control button{width:34px;height:34px}.ci-remove{padding:.5rem}}
+
+/* ===== v8 additions ===== */
+.rng-chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:-.4rem 0 1rem}
+.rng-chip{border:1px solid #e2e8f0;background:#fff;border-radius:99px;padding:.35rem .8rem;font:inherit;font-size:.78rem;font-weight:600;color:#475569;cursor:pointer}
+.rng-chip:hover{border-color:#10b981}.rng-chip.on{background:#0b2b26;border-color:#0b2b26;color:#fff}
+.sh-sum{font-size:.85rem;color:#475569;margin:.2rem 0 .7rem}
+.sh-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:.5rem;overflow:hidden}.sh-card.open{border-color:#10b981;box-shadow:0 6px 20px rgba(16,185,129,.1)}
+.sh-row{display:grid;grid-template-columns:18px 105px 1.2fr 1.4fr 70px 80px 130px;gap:.7rem;align-items:center;padding:.8rem 1rem;cursor:pointer;font-size:.85rem}
+.sh-row:hover{background:#f8fffb}.sh-chev{font-size:.7rem;color:#94a3b8;transition:.2s}.sh-card.open .sh-chev{transform:rotate(90deg);color:#059669}
+.sh-id{font-weight:700}.sh-date{color:#64748b;font-size:.78rem}.sh-n{color:#64748b}.sh-total{text-align:right;font-weight:800}.sh-total small{display:block;color:#ef4444;font-weight:600;font-size:.7rem}
+.sh-detail{border-top:1px dashed #cbd5e1;padding:1rem;background:#fafcfb}.sh-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:.9rem;align-items:flex-end}
+.sh-tot{display:grid;grid-template-columns:auto auto;gap:.2rem 1.2rem;font-size:.85rem}.sh-tot span{color:#64748b}.sh-tot b:last-child{font-size:1.05rem}.sh-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+@media(max-width:820px){.sh-row{grid-template-columns:18px 1fr auto;gap:.3rem .6rem}.sh-date,.sh-who,.sh-n{grid-column:2/-1;font-size:.76rem}.sh-row .role-badge{justify-self:start}.sh-total{grid-column:3;grid-row:1}}
+.stk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin-bottom:.8rem}
+.stk-card{display:flex;align-items:center;gap:.9rem;border-radius:16px;padding:1rem 1.1rem;color:#fff;box-shadow:0 8px 20px rgba(15,23,42,.12)}
+.stk-card i{font-size:1.4rem;opacity:.85;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.stk-card span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;opacity:.9}.stk-card b{display:block;font-size:1.2rem;font-weight:800;margin-top:.1rem}
+.stk-card.blue{background:linear-gradient(135deg,#2563eb,#60a5fa)}.stk-card.amber{background:linear-gradient(135deg,#d97706,#fbbf24)}.stk-card.violet{background:linear-gradient(135deg,#7c3aed,#a78bfa)}.stk-card.green{background:linear-gradient(135deg,#059669,#34d399)}.stk-card.teal{background:linear-gradient(135deg,#0f766e,#2dd4bf)}
+.stk-hint{font-size:.78rem;color:#64748b;margin-bottom:.8rem}
+.ctx-menu{position:fixed;z-index:500;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 18px 40px rgba(15,23,42,.25);padding:.35rem;min-width:220px}
+.ctx-menu button{display:flex;gap:.6rem;align-items:center;width:100%;border:0;background:none;padding:.65rem .8rem;border-radius:8px;font:inherit;font-size:.86rem;cursor:pointer;text-align:left}.ctx-menu button:hover{background:#f0fdf4}.ctx-menu i{color:#059669;width:16px}
+#stockTableBody tr[data-pid]{cursor:context-menu}
+.rr-card{background:linear-gradient(180deg,#f4f9ff,#eef5fb);border:1px solid #d6e4f0;border-radius:18px;padding:1.1rem 1.2rem}
+.rr-head{display:flex;flex-direction:column;gap:.1rem;font-size:.78rem;color:#64748b;padding-bottom:.8rem;margin-bottom:.8rem;border-bottom:1px solid #d6e4f0}.rr-head b{font-size:.95rem;color:#0b2b26;text-transform:uppercase}
+.rr-title{font-size:.78rem;font-weight:800;letter-spacing:.05em;color:#0b2b26;margin-bottom:.4rem}.rr-title i{color:#059669;margin-right:.3rem}
+.rr-row{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-bottom:1px dashed #cbd5e1;font-size:.9rem;color:#475569}.rr-row b{color:#0f172a;white-space:nowrap}.rr-row.strong{font-weight:700}.rr-row.strong span{color:#0f172a}
+.rr-verdict{margin-top:1rem;border-radius:12px;padding:.9rem;text-align:center;border:1px solid}.rr-verdict b{display:block;font-size:1.2rem}.rr-verdict span{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;margin-top:.15rem}
+.rr-verdict.ok{background:#e2f0ea;border-color:#b6dcc9;color:#14613f}.rr-verdict.over{background:#e0f2fe;border-color:#bae6fd;color:#075985}.rr-verdict.short{background:#fee2e2;border-color:#fecaca;color:#991b1b}.rr-verdict.info{background:#fef9c3;border-color:#fde68a;color:#854d0e}
+.rr-more{margin-top:.8rem;font-size:.82rem}.rr-more summary{cursor:pointer;font-weight:700;color:#0b2b26}.rr-sub{display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0 .35rem .8rem;color:#64748b;border-bottom:1px dotted #d6e4f0}
+.rr-tag{font-size:.65rem;padding:.2rem .55rem;border-radius:99px;font-weight:800;letter-spacing:.05em;vertical-align:middle}.rr-tag.live{background:#dcfce7;color:#166534}.rr-tag.closed{background:#e2e8f0;color:#334155}
+.pill-in,.pill-out,.pill-live{display:inline-flex;align-items:center;gap:.35rem;padding:.25rem .65rem;border-radius:99px;font-size:.76rem;font-weight:700;white-space:nowrap}
+.pill-in{background:#dcfce7;color:#166534}.pill-out{background:#fee2e2;color:#991b1b}.pill-live{background:#fef3c7;color:#92400e}
+.age-badge{display:inline-block;padding:.15rem .55rem;border-radius:99px;font-size:.72rem;font-weight:700;background:#fef3c7;color:#92400e}.age-badge.late{background:#fee2e2;color:#991b1b}.age-badge.ok{background:#dcfce7;color:#166534}
+.pp-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}.pp-nav2{display:flex;gap:.5rem;align-items:center}
+.pp-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.6rem}.pp-day,.pp-wk{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:.7rem;min-height:140px;display:flex;flex-direction:column;gap:.5rem}.pp-day.today{border-color:#10b981;box-shadow:0 0 0 2px rgba(16,185,129,.15)}
+.pp-dh{display:flex;justify-content:space-between;gap:.5rem;font-size:.8rem}.pp-dh span{font-weight:800;color:#b45309}
+.pp-item{border:1px solid #e2e8f0;border-left:4px solid #f59e0b;border-radius:10px;padding:.55rem .6rem;background:#fffdf7;font-size:.8rem}.pp-item.paid{border-left-color:#10b981;background:#f0fdf4}.pp-item.skipped{opacity:.55;border-left-color:#94a3b8}
+.pp-top{display:flex;justify-content:space-between;gap:.4rem}.pp-meta{display:flex;gap:.4rem;flex-wrap:wrap;color:#64748b;font-size:.72rem;margin:.25rem 0}.pp-m{text-transform:uppercase;font-weight:700}.pp-ok{color:#059669;font-weight:700}.pp-late{color:#dc2626;font-weight:700}
+.pp-act{display:flex;gap:.3rem;flex-wrap:wrap}.pp-add{margin-top:auto;border:1px dashed #cbd5e1;background:none;border-radius:10px;padding:.4rem;color:#64748b;cursor:pointer;font:inherit;font-size:.78rem}.pp-add:hover{border-color:#10b981;color:#059669}
+.pp-wk{margin-bottom:.8rem;min-height:0}.pp-wkitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.6rem}.pp-wkitems small{display:block;color:#64748b;font-size:.7rem;margin-bottom:.15rem}.pp-empty{color:#94a3b8;font-size:.82rem}
+@media(max-width:1100px){.pp-week{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.pp-week{grid-template-columns:1fr}}
 /* ===== Landing + Super admin ===== */
 #landing{font-family:inherit;background:#fff;color:#0f172a}
 #landing .wrap{max-width:1120px;margin:0 auto;padding:0 1.25rem}
@@ -1215,6 +1256,7 @@
 
         <div class="nav-section-label">Finance & Analytics</div>
         <button class="nav-item" data-module="expenses"><i class="fas fa-money-bill-wave"></i> Expenses</button>
+        <button class="nav-item" data-module="paymentplan"><i class="fas fa-calendar-days"></i> Payment Plan</button>
         <button class="nav-item" data-module="reports"><i class="fas fa-chart-column"></i> Reports</button>
 
         <div class="nav-section-label">Administration</div>
@@ -1309,6 +1351,9 @@
         VIEW_CASH_VARIANCE: 'view_cash_variance',
         VIEW_CLOSING_SALES: 'view_closing_sales',
         VIEW_CASH_BOOK: 'view_cash_book',
+        EDIT_SALE: 'edit_sale',
+        DELETE_SALE: 'delete_sale',
+        MANAGE_PAYMENT_PLAN: 'manage_payment_plan',
         RECONCILE_SHIFTS: 'reconcile_shifts',
         VIEW_EXPENSES: 'view_expenses',
         MANAGE_EXPENSES: 'manage_expenses',
@@ -1365,7 +1410,7 @@
       };
 
       window.__ROLES = roleMatrix;
-      roleMatrix[ROLES.ACCOUNTANT].push(PERMISSIONS.VIEW_CLOSING_SALES, PERMISSIONS.VIEW_CASH_BOOK);
+      roleMatrix[ROLES.ACCOUNTANT].push(PERMISSIONS.VIEW_CLOSING_SALES, PERMISSIONS.VIEW_CASH_BOOK, PERMISSIONS.MANAGE_PAYMENT_PLAN);
       let currentUser = null;
 
       return {
@@ -1483,7 +1528,9 @@
 
       const auditLogs = [
       ];
-      window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, expenseCategories, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
+      const paymentPlans = [];
+      const sessions = [];
+      window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, expenseCategories, paymentPlans, sessions, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
 
       function logAudit({ module, action, details, severity = 'info' }) {
         const u = AuthService.getCurrentUser();
@@ -1847,7 +1894,7 @@
           const activeShift = shifts.find(sh => sh.status === 'open' && (sh.terminal === terminal || sh.branchId === branchId));
 
           const sale = {
-            id: 'REC-' + (9000 + sales.length + 1),
+            id: 'REC-' + (Math.max(9000, ...sales.map(s => parseInt(String(s.id).slice(4)) || 0)) + 1),
             date: localISO(),
             cashier,
             branchId,
@@ -1901,7 +1948,7 @@
               reference: saleId
             });
           });
-          sale.refunds.push({ date: localISO(), amount: refundTotal, reason, user });
+          sale.refunds.push({ date: localISO(), amount: refundTotal, reason, user, items: itemsToRefund.map(i => ({ productId: i.productId, qty: i.qty })) });
           if (sale.paymentMethod === 'cash') {
             const targetShift = shifts.find(sh => sh.id === sale.shift) || shifts.find(sh => sh.status === 'open' && sh.branchId === sale.branchId);
             if (targetShift) {
@@ -2175,6 +2222,39 @@
           const out = rows.map(r => { const prev = old.get(r.name.toLowerCase()); return { ...(prev || { notes: '' }), id: prev ? prev.id : nid++, name: r.name, contact: r.contact, phone: r.phone, email: r.email, address: r.address, openingBalance: r.openingBalance, paymentTerms: r.paymentTerms || 'Net 30', active: r.active, notes: r.notes }; });
           suppliers.splice(0, suppliers.length, ...out);
           logAudit({ module: 'Suppliers', action: 'Bulk Import', details: `Supplier list replaced with ${out.length} suppliers from file`, severity: 'warning' });
+        },
+        getPaymentPlans: () => paymentPlans,
+        addPaymentPlan: (d) => { const p = { id: 'PP-' + (Math.max(0, ...paymentPlans.map(x => parseInt(String(x.id).slice(3)) || 0)) + 1), status: 'planned', createdAt: localISO().slice(0, 10), ...d }; paymentPlans.push(p); logAudit({ module: 'Suppliers', action: 'Payment Planned', details: `${CS()}${Number(p.amount).toFixed(2)} for supplier #${p.supplierId} on ${p.dueDate}` }); return p; },
+        updatePaymentPlan: (id, patch) => { const p = paymentPlans.find(x => x.id === id); if (p) Object.assign(p, patch); return p; },
+        deletePaymentPlan: (id) => { const i = paymentPlans.findIndex(x => x.id === id); if (i > -1) paymentPlans.splice(i, 1); },
+        _shiftApply: (sh, method, amt) => {
+          if (!sh) return;
+          if (method === 'cash') sh.cashSales += amt; else if (method === 'card') sh.cardSales = (sh.cardSales || 0) + amt; else if (method === 'mobile') sh.mobileSales = (sh.mobileSales || 0) + amt;
+          sh.expectedCash = LocalDataService.calculateExpectedCash(sh);
+          if (sh.status === 'closed') sh.variance = (sh.physicalCount || 0) - sh.expectedCash;
+        },
+        updateSale: (saleId, upd, user) => {
+          const sale = sales.find(s => s.id === saleId); if (!sale) throw new Error('Sale not found.');
+          if (sale.refunds.length) throw new Error('Sales with refunds cannot be edited.');
+          const oldTotal = sale.total, oldMethod = sale.paymentMethod, items = [];
+          sale.items.forEach((it, k) => { const q = upd.qtys[k]; if (q > 0) items.push({ ...it, qty: q }); const d = q - it.qty;
+            if (d !== 0 && settings.autoDeductStockOnSale && isOnline) LocalDataService.addStockMovement({ productId: it.productId, branchId: sale.branchId, qtyIn: d < 0 ? -d : 0, qtyOut: d > 0 ? d : 0, reason: `Sale edited (${saleId})`, user, reference: saleId }); });
+          if (!items.length) throw new Error('A sale needs at least one item. Delete the sale instead.');
+          const subtotal = items.reduce((a, i) => a + i.sellingPrice * i.qty, 0), discount = Math.min(upd.discount || 0, subtotal), total = subtotal - discount;
+          const cost = items.reduce((a, i) => a + ((products.find(p => p.id === i.productId) || {}).purchaseCost || 0) * i.qty, 0);
+          Object.assign(sale, { items, subtotal, discount, total, grossProfit: total - cost, customerName: upd.customerName || sale.customerName, paymentMethod: upd.paymentMethod });
+          const sh = shifts.find(x => x.id === sale.shift); LocalDataService._shiftApply(sh, oldMethod, -oldTotal); LocalDataService._shiftApply(sh, sale.paymentMethod, total);
+          logAudit({ module: 'Sales', action: 'Sale Updated', details: `${saleId} edited by ${user}: ${CS()}${oldTotal.toFixed(2)} -> ${CS()}${total.toFixed(2)}`, severity: 'warning' });
+        },
+        deleteSale: (saleId, reason, user) => {
+          const i = sales.findIndex(s => s.id === saleId); if (i < 0) return; const sale = sales[i], rq = {};
+          sale.refunds.forEach(r => (r.items || []).forEach(x => { rq[x.productId] = (rq[x.productId] || 0) + x.qty; }));
+          sale.items.forEach(it => { const q = it.qty - (rq[it.productId] || 0); if (q > 0 && settings.autoDeductStockOnSale && isOnline) LocalDataService.addStockMovement({ productId: it.productId, branchId: sale.branchId, qtyIn: q, qtyOut: 0, reason: `Sale deleted (${saleId}): ${reason}`, user, reference: saleId }); });
+          const sh = shifts.find(x => x.id === sale.shift), rf = sale.refunds.reduce((a, r) => a + r.amount, 0);
+          if (sh && sale.paymentMethod === 'cash' && rf) sh.cashRefunds -= rf;
+          LocalDataService._shiftApply(sh, sale.paymentMethod, -sale.total);
+          sales.splice(i, 1); for (let k = syncQueue.length - 1; k >= 0; k--) if (syncQueue[k].saleId === saleId) syncQueue.splice(k, 1);
+          logAudit({ module: 'Sales', action: 'Sale Deleted', details: `${saleId} (${CS()}${sale.total.toFixed(2)}) deleted by ${user}: ${reason}`, severity: 'critical' });
         },
         getClosures: () => shifts.filter(s => s.status === 'closed').map(s => {
           const mob = s.mobileSales || 0, card = s.cardSales || 0;
@@ -2470,6 +2550,7 @@
         if (!found.active) { showToast('This user account is deactivated.', 'error'); return; }
 
         AuthService.login(found);
+        { const ss = window.__DB.arrays.sessions, ses = { id: 'SES-' + (Math.max(0, ...ss.map(x => parseInt(String(x.id).slice(4)) || 0)) + 1), user: found.name, email: found.email, role: found.roleLabel, branch: found.branch, terminal: found.terminal || '', loginAt: localISO().slice(0, 19).replace('T', ' '), logoutAt: null }; ss.unshift(ses); if (ss.length > 1500) ss.length = 1500; window.__sessId = ses.id; }
         loginScreen.style.display = 'none';
         appShell.classList.add('active');
 
@@ -2485,12 +2566,15 @@
       });
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
-        await window.Sync.stop(); window.__acct = null;
+        window.__endSession(); await window.Sync.stop(); window.__acct = null;
         AuthService.logout();
         appShell.classList.remove('active');
         loginScreen.style.display = 'none';
         if (window.SA) SA.showLanding();
       });
+
+      window.__endSession = () => { const s = window.__DB.arrays.sessions.find(x => x.id === window.__sessId); if (s && !s.logoutAt) s.logoutAt = localISO().slice(0, 19).replace('T', ' '); window.__sessId = null; };
+      window.addEventListener('beforeunload', () => window.__endSession());
 
       // Network Online/Offline Simulator
       document.getElementById('networkToggleBtn').addEventListener('click', () => {
@@ -2525,6 +2609,7 @@
           shifts: AuthService.PERMISSIONS.VIEW_SHIFTS,
           closures: AuthService.PERMISSIONS.VIEW_CLOSING_SALES,
           backup: AuthService.PERMISSIONS.VIEW_SETTINGS,
+          paymentplan: AuthService.PERMISSIONS.MANAGE_PAYMENT_PLAN,
           cashbook: AuthService.PERMISSIONS.VIEW_CASH_BOOK,
           products: AuthService.PERMISSIONS.VIEW_PRODUCTS,
           categories: AuthService.PERMISSIONS.VIEW_CATEGORIES,
@@ -2555,6 +2640,7 @@
           shifts: renderShiftsModule,
           closures: renderClosuresModule,
           backup: renderBackupModule,
+          paymentplan: renderPaymentPlanModule,
           cashbook: renderCashBookModule,
           products: renderProductsModule,
           categories: renderCategoriesModule,
@@ -2640,9 +2726,9 @@
         const q = window[k] = window[k] || { from: '', to: '', branch: '' };
         const br = [...new Set(LocalDataService.getShifts().map(s => s.branch))];
         if (withBranch && !q.branch) q.branch = br[0] || '';
-        return `<div class="flt-bar"><div class="flt-f"><label>From</label><input type="date" id="fFrom" value="${q.from}"></div><div class="flt-f"><label>To</label><input type="date" id="fTo" value="${q.to}"></div><div class="flt-f"><label>Branch</label><select id="fBranch">${withBranch ? '' : '<option value="">All branches</option>'}${br.map(b => `<option ${q.branch === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div><button type="button" class="btn-secondary" id="fClear"><i class="fas fa-rotate-left"></i> Clear</button></div>`;
+        return `<div class="flt-bar"><div class="flt-f"><label>From</label><input type="date" id="fFrom" value="${q.from}"></div><div class="flt-f"><label>To</label><input type="date" id="fTo" value="${q.to}"></div><div class="flt-f"><label>Branch</label><select id="fBranch">${withBranch ? '' : '<option value="">All branches</option>'}${br.map(b => `<option ${q.branch === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div><button type="button" class="btn-secondary" id="fClear"><i class="fas fa-rotate-left"></i> Clear</button></div>${_chipsHtml(q)}`;
       };
-      const _bindFilters = (k, fn) => { document.getElementById('fClear').onclick = () => { const q = window[k]; q.from = ''; q.to = ''; if (!document.querySelector('#fBranch option[value=""]')) {} else q.branch = ''; fn(); }; ['fFrom', 'fTo', 'fBranch'].forEach(id => document.getElementById(id).onchange = e => { const q = window[k]; q.from = document.getElementById('fFrom').value; q.to = document.getElementById('fTo').value; q.branch = document.getElementById('fBranch').value; fn(); }); };
+      const _bindFilters = (k, fn) => { _bindChips(window[k], fn); document.getElementById('fClear').onclick = () => { const q = window[k]; q.from = ''; q.to = ''; if (!document.querySelector('#fBranch option[value=""]')) {} else q.branch = ''; fn(); }; ['fFrom', 'fTo', 'fBranch'].forEach(id => document.getElementById(id).onchange = e => { const q = window[k]; q.from = document.getElementById('fFrom').value; q.to = document.getElementById('fTo').value; q.branch = document.getElementById('fBranch').value; fn(); }); };
 
       function renderClosuresModule() {
         if (!AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_SALES)) return _denied('Daily closing sales are visible to managers and accountants only.');
@@ -2786,10 +2872,12 @@
         pageContent.innerHTML = `<div class="page-header"><div><button class="btn-secondary btn-sm" id="rpBack"><i class="fas fa-arrow-left"></i> All reports</button><h2 style="margin-top:.6rem">${rep.g}: ${rep.t}</h2></div>
           <div style="display:flex;gap:.5rem;flex-wrap:wrap">${canExp ? `<button class="btn-secondary" onclick="__rpExport('xlsx')"><i class="fas fa-file-excel"></i> Excel</button><button class="btn-secondary" onclick="__rpExport('pdf')"><i class="fas fa-file-pdf"></i> PDF</button><button class="btn-secondary" onclick="__rpExport('csv')"><i class="fas fa-file-csv"></i> CSV</button>` : ''}${AuthService.can(Pm.PRINT_REPORTS) ? `<button class="btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print</button>` : ''}</div></div>
           <div class="flt-bar"><div class="flt-f"><label>From</label><input type="date" id="rpFrom" value="${q.from}"></div><div class="flt-f"><label>To</label><input type="date" id="rpTo" value="${q.to}"></div><div class="flt-f"><label>Branch</label><select id="rpBr"><option value="">All branches</option>${branches.map(b => `<option ${q.branch === b ? 'selected' : ''}>${b}</option>`).join('')}</select></div><button class="btn-primary" id="rpRun">Run report</button></div>
+          ${_chipsHtml(q)}
           <div class="users-table-wrap"><table class="data-table"><thead><tr>${res.h.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>
           ${res.rows.map(r => `<tr>${r.map((v, i) => `<td${res.m && res.m.includes(i) ? ' class="price-cell"' : ''}>${fm(v, i)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${res.h.length}" class="empty-state">No records for this period.</td></tr>`}
           ${tot && res.rows.length ? `<tr style="font-weight:800;background:#f1f5f9">${tot.map((v, i) => `<td>${v === '' ? '' : (typeof v === 'number' ? fm(v, i) : v)}</td>`).join('')}</tr>` : ''}</tbody></table></div>
           <p style="font-size:.76rem;color:#64748b;margin-top:.6rem">${res.rows.length} rows · ${window.__rpLast.range}</p>`;
+        _bindChips(q, renderReportsModule);
         document.getElementById('rpBack').onclick = () => { q.id = null; renderReportsModule(); };
         document.getElementById('rpRun').onclick = () => { q.from = document.getElementById('rpFrom').value; q.to = document.getElementById('rpTo').value; q.branch = document.getElementById('rpBr').value; renderReportsModule(); };
       }
@@ -2823,6 +2911,7 @@
             <div class="empty-state" style="background:#fff;border-radius:24px;padding:4rem;"><i class="fas fa-lock"></i><span>This area is not available for your role.</span></div>`;
           return;
         }
+        if (window.__auditTab === 'sessions') return renderSessions();
         const logs = LocalDataService.getAuditLogs();
         const infoCount = logs.filter(l => l.severity === 'info').length;
         const warnCount = logs.filter(l => l.severity === 'warning').length;
@@ -2834,6 +2923,7 @@
             <div><h2>Audit Logs</h2><p class="sub">Immutable security & operational trail across all branches and terminals</p></div>
             <button class="btn-secondary btn-sm" id="exportAuditCsvBtn"><i class="fas fa-file-csv"></i> Export Audit CSV</button>
           </div>
+          <div class="sub-tabs"><button class="sub-tab active"><i class="fas fa-clipboard-list"></i> Activity Log</button><button class="sub-tab" onclick="window.__auditTab='sessions';renderAuditModule()"><i class="fas fa-right-to-bracket"></i> Staff Sign-ins</button></div>
           <div class="metrics-grid">
             <div class="metric-card"><div class="metric-label"><i class="fas fa-clipboard-list"></i> Total Events</div><div class="metric-value">${logs.length}</div></div>
             <div class="metric-card"><div class="metric-label"><i class="fas fa-circle-info"></i> Standard Info</div><div class="metric-value">${infoCount}</div></div>
@@ -3640,7 +3730,7 @@
         const canViewExpected = AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_CASH);
         const canViewVariance = AuthService.can(AuthService.PERMISSIONS.VIEW_CASH_VARIANCE);
         const currentUser = AuthService.getCurrentUser();
-        const allShifts = LocalDataService.getShifts();
+        const allShifts = LocalDataService.getShifts().filter(s => currentUser?.roleKey !== AuthService.ROLES.CASHIER || s.cashier === currentUser.name);
         const openShifts = allShifts.filter(s => s.status === 'open');
         const myOpenShift = LocalDataService.getOpenShift(currentUser?.name || '', currentUser?.terminal || 'T-03') || openShifts[0];
         const closedShifts = allShifts.filter(s => s.status === 'closed');
@@ -4050,55 +4140,34 @@
       window.__viewShiftDetails = (id) => {
         const s = LocalDataService.getShift(id);
         if (!s) return;
-        const canViewExpected = AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_CASH);
-        const expected = LocalDataService.calculateExpectedCash(s);
-        const moves = LocalDataService.getShiftCashMovements(id);
-        const mobAuto = LocalDataService.getShiftMobileSalesBreakdown(id);
-        const autoMobileSales = s.status === 'open' ? mobAuto.total : (s.mobileSales || mobAuto.total);
-        const itemExp = s.itemisedExpenses || [];
-        const itemSup = s.itemisedPurchasePayments || [];
-        const cashSupPaid = s.cashSupplierPayments || 0;
-        const mobSupPaid = s.mobileSupplierPayments || 0;
-        const totalGrossTender = s.cashSales + autoMobileSales + (s.cardSales || 0);
-        const totalNetAccounted = (s.status === 'closed' ? (s.physicalCount || 0) : expected) + autoMobileSales + (s.cardSales || 0) + s.cashExpenses + cashSupPaid + mobSupPaid + s.cashRefunds + s.cashWithdrawals - s.openingFloat - s.cashAdditions;
-
-        modalContent.innerHTML = `
-          <h3><i class="fas fa-file-invoice"></i> ${s.status === 'open' ? 'X-Report (Mid-Shift)' : 'Z-Report (Final Shift Reconciliation)'} — ${s.id}</h3>
-          <div class="z-report-box">
-            <div class="r-center"><strong>${LocalDataService.getSettings().storeName.toUpperCase()}</strong><br>${s.branch} · Terminal ${s.terminal}<br>Cashier: ${s.cashier}<br>Opened: ${s.openedAt}${s.closedAt ? `<br>Closed: ${s.closedAt}` : ''}</div>
-            <div class="r-line"></div>
-            <div><strong>1. CASH DRAWER RECONCILIATION</strong></div>
-            <div class="r-row"><span>Opening Float</span><span>${CS()}${s.openingFloat.toFixed(2)}</span></div>
-            <div class="r-row"><span>(+) Cash Sales</span><span>${CS()}${s.cashSales.toFixed(2)}</span></div>
-            <div class="r-row"><span>(+) Cash Additions</span><span>${CS()}${s.cashAdditions.toFixed(2)}</span></div>
-            <div class="r-row"><span>(-) Cash Refunds</span><span>-${CS()}${s.cashRefunds.toFixed(2)}</span></div>
-            <div class="r-row"><span>(-) Itemised Cash Expenses (${itemExp.length})</span><span>-${CS()}${s.cashExpenses.toFixed(2)}</span></div>
-            ${itemExp.length ? `<div class="z-sub-list">${itemExp.map(e => `<div class="r-row"><span>• ${e.category}: ${e.description}</span><span>-${CS()}${e.amount.toFixed(2)}</span></div>`).join('')}</div>` : ''}
-            <div class="r-row"><span>(-) Itemised Supplier Payments [Cash] (${itemSup.filter(p => p.method === 'cash').length})</span><span>-${CS()}${cashSupPaid.toFixed(2)}</span></div>
-            ${itemSup.length ? `<div class="z-sub-list">${itemSup.map(p => `<div class="r-row"><span>• ${p.supplierName} [${p.method.toUpperCase()}] (${p.reference})</span><span>-${CS()}${p.amount.toFixed(2)}</span></div>`).join('')}</div>` : ''}
-            <div class="r-row"><span>(-) Safe Drops / Withdrawals</span><span>-${CS()}${s.cashWithdrawals.toFixed(2)}</span></div>
-            <div class="r-line"></div>
-            ${canViewExpected ? `<div class="r-row r-total"><span>EXPECTED DRAWER CASH</span><span>${CS()}${expected.toFixed(2)}</span></div>` : ''}
-            ${s.status === 'closed' ? `
-              <div class="r-row"><span>DECLARED PHYSICAL COUNT</span><span>${CS()}${(s.physicalCount || 0).toFixed(2)}</span></div>
-              ${canViewExpected ? `<div class="r-row r-total" style="color:${s.variance >= 0 ? '#059669' : '#dc2626'};"><span>CASH OVER / SHORT VARIANCE</span><span>${s.variance >= 0 ? '+' : ''}${CS()}${(s.variance || 0).toFixed(2)}</span></div>` : ''}
-            ` : ''}
-
-            <div class="r-line"></div>
-            <div><strong>2. AUTO-UPDATED DIGITAL & MOBILE TENDERS</strong></div>
-            <div class="r-row"><span>Mobile Money Sales (Auto-Synced from POS)</span><span>${CS()}${autoMobileSales.toFixed(2)}</span></div>
-            ${mobAuto.receipts.length ? `<div class="z-sub-list">${mobAuto.receipts.map(r => `<div class="r-row"><span>• ${r.id} (${r.customerName})</span><span>${CS()}${r.total.toFixed(2)}</span></div>`).join('')}</div>` : ''}
-            ${mobSupPaid > 0 ? `<div class="r-row"><span>(-) Supplier Payments via Mobile Money</span><span>-${CS()}${mobSupPaid.toFixed(2)}</span></div>` : ''}
-            <div class="r-row"><span>Card / POS Terminal Tender</span><span>${CS()}${(s.cardSales || 0).toFixed(2)}</span></div>
-
-            <div class="r-line"></div>
-            <div><strong>3. FINAL SHIFT TOTAL RECONCILIATION</strong></div>
-            ${AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_SALES) ? `<div class="r-row"><span>Total Gross Shift Sales (Cash + Mobile + Card)</span><span>${CS()}${totalGrossTender.toFixed(2)}</span></div>` : ''}
-            <div class="r-row"><span>Total Itemised Expenses & Supplier Payouts</span><span>${CS()}${(s.cashExpenses + cashSupPaid + mobSupPaid).toFixed(2)}</span></div>
-            ${canViewExpected ? `<div class="r-row r-total"><span>TOTAL ACCOUNTED SHIFT VALUE</span><span>${CS()}${totalNetAccounted.toFixed(2)}</span></div>` : ''}
-            ${moves.length ? `<div class="r-line"></div><div><strong>Drawer Cash Movements (${moves.length}):</strong></div>${moves.map(m => `<div class="r-row"><span>${m.type === 'addition' ? '+' : '-'}${CS()}${m.amount.toFixed(2)} (${m.reason})</span><span>${m.date.slice(11)}</span></div>`).join('')}` : ''}
-          </div>
-          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button><button class="btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print Z-Report</button></div>`;
+        const me = AuthService.getCurrentUser(), P = AuthService.PERMISSIONS;
+        if (me?.roleKey === AuthService.ROLES.CASHIER && s.cashier !== me.name) { showToast('You can only view your own shifts.', 'error'); return; }
+        const canExp = AuthService.can(P.VIEW_CLOSING_CASH), canSales = AuthService.can(P.VIEW_CLOSING_SALES), open = s.status === 'open';
+        const expected = LocalDataService.calculateExpectedCash(s), mobAuto = LocalDataService.getShiftMobileSalesBreakdown(id), mob = open ? mobAuto.total : (s.mobileSales || mobAuto.total), card = s.cardSales || 0;
+        const ss = LocalDataService.getSales().filter(x => x.shift === id), refunds = ss.reduce((a, x) => a + x.refunds.reduce((r, y) => r + y.amount, 0), 0), disc = ss.reduce((a, x) => a + (x.discount || 0), 0);
+        const itemExp = s.itemisedExpenses || [], itemSup = s.itemisedPurchasePayments || [], cashSup = s.cashSupplierPayments || 0, mobSup = s.mobileSupplierPayments || 0, moves = LocalDataService.getShiftCashMovements(id);
+        const m = n => `${CS()}${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, neg = n => n ? `−${m(n)}` : m(0);
+        const row = (l, v, c = '') => `<div class="rr-row ${c}"><span>${l}</span><b>${v}</b></div>`;
+        let rows = '';
+        if (canSales) rows += row('Sales (system)', m(s.cashSales + mob + card)) + row('Mobile Money', m(mob)) + row('Card / Bank', m(card)) + row('Refunds', neg(refunds)) + row('Discounts given', neg(disc));
+        rows += row('Cash portion of sales', m(s.cashSales)) + row('Opening float', m(s.openingFloat));
+        if (s.cashAdditions) rows += row('Cash added to drawer', m(s.cashAdditions));
+        if (s.cashRefunds) rows += row('Cash refunds paid out', neg(s.cashRefunds));
+        rows += row(`Expenses paid (${itemExp.length})`, neg(s.cashExpenses)) + row(`Purchases paid from till (${itemSup.filter(p => p.method === 'cash').length})`, neg(cashSup));
+        if (mobSup) rows += row('Supplier payments by mobile money', neg(mobSup));
+        if (s.cashWithdrawals) rows += row('Safe drops / withdrawals', neg(s.cashWithdrawals));
+        if (canExp) rows += row('Cash expected', m(expected), 'strong');
+        if (!open) rows += row('Cash counted', m(s.physicalCount || 0), 'strong');
+        let verdict = '';
+        if (open) verdict = `<div class="rr-verdict info"><b>Shift in progress</b><span>Figures update live until the shift is closed</span></div>`;
+        else if (canExp) { const v = s.variance || 0, ok = Math.abs(v) < 0.005; verdict = `<div class="rr-verdict ${ok ? 'ok' : v > 0 ? 'over' : 'short'}"><b>${ok ? 'Balanced' : v > 0 ? 'Cash over' : 'Cash short'}</b><span>${ok ? 'Perfect count — nothing extra or missing' : `${m(Math.abs(v))} ${v > 0 ? 'extra in the drawer' : 'missing from the drawer'}`}</span></div>`; }
+        const lines = [...itemExp.map(e => `<div class="rr-sub"><span>${e.category}${e.description ? ': ' + e.description : ''}</span><span>−${m(e.amount)}</span></div>`), ...itemSup.map(p => `<div class="rr-sub"><span>${p.supplierName} [${String(p.method).toUpperCase()}] ${p.reference || ''}</span><span>−${m(p.amount)}</span></div>`), ...moves.map(x => `<div class="rr-sub"><span>${x.type === 'addition' ? 'Cash added' : 'Withdrawal'}: ${x.reason || ''}</span><span>${x.type === 'addition' ? '+' : '−'}${m(x.amount)}</span></div>`)].join('');
+        modalContent.innerHTML = `<h3><i class="fas fa-file-invoice"></i> ${open ? 'X-Report' : 'Z-Report'} <span class="rr-tag ${open ? 'live' : 'closed'}">${open ? 'Live' : 'Closed'}</span></h3>
+          <div class="rr-card"><div class="rr-head"><b>${LocalDataService.getSettings().storeName}</b><span>${s.id} · ${s.branch} · Terminal ${s.terminal}</span><span>Cashier: ${s.cashier}</span><span>Opened ${s.openedAt}${s.closedAt ? ' · Closed ' + s.closedAt : ''}</span></div>
+            <div class="rr-title"><i class="fas fa-calculator"></i> ${open ? 'LIVE RESULTS' : 'FINAL RESULTS'}</div>${rows}${verdict}
+            ${lines ? `<details class="rr-more"><summary>Show itemised expenses, payments & cash movements</summary>${lines}</details>` : ''}
+            ${mobAuto.receipts.length && canSales ? `<details class="rr-more"><summary>Show mobile money receipts (${mobAuto.receipts.length})</summary>${mobAuto.receipts.map(r => `<div class="rr-sub"><span>${r.id} · ${r.customerName}</span><span>${m(r.total)}</span></div>`).join('')}</details>` : ''}</div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button><button class="btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button></div>`;
         modalOverlay.classList.add('active');
         document.getElementById('modalCancel').onclick = closeModal;
       };
@@ -4394,26 +4463,28 @@
             const credit = LocalDataService.getPurchases().filter(p => p.supplierId === s.id && p.type === 'credit').reduce((a, p) => a + p.total, 0);
             const atPurchase = LocalDataService.getPurchases().filter(p => p.supplierId === s.id && p.type !== 'credit').reduce((a, p) => a + p.total, 0);
             const paid = LocalDataService.getSupplierPayments().filter(p => p.supplierId === s.id).reduce((a, p) => a + p.amount, 0);
-            return { s, credit, atPurchase, paid, bal: st.closingBalance };
+            return { s, credit, atPurchase, paid, bal: st.closingBalance, ag: window.__aging(s.id) };
           });
           window.__ledOpen = id => { window.__ledSup = id; renderSuppliersModule(); };
           const owed = rows.reduce((a, r) => a + Math.max(0, r.bal), 0);
           const st = sel ? LocalDataService.getSupplierStatement(Number(sel)) : null;
+          const ag = st ? window.__aging(st.supplier.id) : null;
           container.innerHTML = `
             <div class="metrics-grid" style="margin-bottom:1rem;">
               <div class="metric-card"><div class="metric-label">Total You Owe</div><div class="metric-value" style="color:#dc2626;">${f(owed)}</div></div>
               <div class="metric-card"><div class="metric-label">Suppliers Owed</div><div class="metric-value">${rows.filter(r => r.bal > 0.5).length}</div></div>
               <div class="metric-card"><div class="metric-label">Total Paid (all time)</div><div class="metric-value" style="color:#059669;">${f(rows.reduce((a, r) => a + r.paid, 0))}</div></div>
             </div>
-            <div class="users-table-wrap" style="margin-bottom:1.2rem;"><table class="data-table"><thead><tr><th>Supplier</th><th>Opening</th><th>Credit purchases</th><th>Paid at purchase</th><th>Payments</th><th>Balance owed</th><th></th></tr></thead><tbody>
-              ${rows.map(r => `<tr><td style="font-weight:600;">${r.s.name}</td><td>${f(r.s.openingBalance)}</td><td>${f(r.credit)}</td><td>${f(r.atPurchase)}</td><td style="color:#059669;">${f(r.paid)}</td><td class="price-cell" style="color:${r.bal > 0 ? '#dc2626' : '#059669'};">${f(r.bal)}</td><td><div class="table-actions"><button class="btn-secondary btn-sm" onclick="window.__ledOpen(${r.s.id})">Open ledger</button>${canManage ? `<button class="btn-primary btn-sm" onclick="window.__paySupplier(${r.s.id})">Pay</button>` : ''}</div></td></tr>`).join('')}
+            <div class="users-table-wrap" style="margin-bottom:1.2rem;"><table class="data-table"><thead><tr><th>Supplier</th><th>Opening</th><th>Credit purchases</th><th>Paid at purchase</th><th>Payments</th><th>Balance owed</th><th>Pending since</th><th></th></tr></thead><tbody>
+              ${rows.map(r => `<tr><td style="font-weight:600;">${r.s.name}</td><td>${f(r.s.openingBalance)}</td><td>${f(r.credit)}</td><td>${f(r.atPurchase)}</td><td style="color:#059669;">${f(r.paid)}</td><td class="price-cell" style="color:${r.bal > 0 ? '#dc2626' : '#059669'};">${f(r.bal)}</td><td>${r.ag.oldest ? `<span class="age-badge ${r.ag.overdue ? 'late' : ''}">${r.ag.oldest} days</span>${r.ag.overdue ? `<div style="font-size:.72rem;color:#dc2626">${f(r.ag.overdue)} overdue</div>` : ''}` : '<span class="age-badge ok">Clear</span>'}</td><td><div class="table-actions"><button class="btn-secondary btn-sm" onclick="window.__ledOpen(${r.s.id})">Open ledger</button>${canManage ? `<button class="btn-primary btn-sm" onclick="window.__paySupplier(${r.s.id})">Pay</button>` : ''}</div></td></tr>`).join('')}
             </tbody></table></div>
             ${st ? `<h3 style="margin:0 0 0.6rem;font-size:1rem;"><i class="fas fa-book"></i> Ledger statement: ${st.supplier.name}</h3>
             <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Details</th><th>Bought on credit</th><th>Paid</th><th>Balance</th></tr></thead><tbody>
               <tr style="background:#f8fafc;"><td></td><td><em>Opening balance</em></td><td></td><td></td><td class="price-cell">${f(st.supplier.openingBalance)}</td></tr>
-              ${st.transactions.map(t => `<tr><td>${t.date}</td><td>${t.description} <span class="sku-mono">${t.ref}</span></td><td>${t.debit ? f(t.debit) : ''}</td><td style="color:#059669;">${t.credit ? f(t.credit) : ''}</td><td class="price-cell" style="color:${t.balance > 0 ? '#dc2626' : '#059669'};">${f(t.balance)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty-state">No transactions yet.</td></tr>'}
+              ${st.transactions.map(t => `<tr><td>${t.date}</td><td>${t.description} <span class="sku-mono">${t.ref}</span>${(() => { const i = ag.items.find(x => x.ref === t.ref); return i ? (i.remaining > 0.005 ? ` <span class="age-badge ${i.overdue ? 'late' : ''}">Pending ${i.age} day${i.age === 1 ? '' : 's'}</span>` : ' <span class="age-badge ok">Paid</span>') : ''; })()}</td><td>${t.debit ? f(t.debit) : ''}</td><td style="color:#059669;">${t.credit ? f(t.credit) : ''}</td><td class="price-cell" style="color:${t.balance > 0 ? '#dc2626' : '#059669'};">${f(t.balance)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty-state">No transactions yet.</td></tr>'}
               <tr style="font-weight:800;background:#f1f5f9;"><td colspan="4">Closing balance owed</td><td class="price-cell">${f(st.closingBalance)}</td></tr>
             </tbody></table></div>
+            ${ag.open.length ? `<h3 style="margin:1.2rem 0 .5rem;font-size:1rem"><i class="fas fa-hourglass-half" style="color:#d97706"></i> Pending invoices: how long unpaid</h3><div class="users-table-wrap"><table class="data-table"><thead><tr><th>Invoice</th><th>Date</th><th>Amount</th><th>Paid</th><th>Remaining</th><th>Days pending</th><th>Due date</th><th>Status</th></tr></thead><tbody>${ag.open.map(i => `<tr><td style="font-weight:600">${i.label}</td><td>${i.date || '—'}</td><td>${f(i.total)}</td><td>${f(i.paid)}</td><td class="price-cell" style="color:#dc2626">${f(i.remaining)}</td><td>${i.age === null ? '—' : `<span class="age-badge ${i.overdue ? 'late' : ''}">${i.age} days</span>`}</td><td>${i.due || '—'}</td><td>${i.overdue ? `<span class="pill-out">Overdue ${i.overdue}d</span>` : i.due ? '<span class="pill-in">Within terms</span>' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
             <div style="font-size:0.76rem;color:#64748b;margin-top:0.5rem;"><i class="fas fa-link"></i> Payments recorded by cashiers during a shift appear here automatically.</div>` : ''}`;
         } else if (activeSupplierSubTab === 'payments' && canBalances) {
           const payments = LocalDataService.getSupplierPayments();
@@ -4580,13 +4651,15 @@
           const branchOpts = LocalDataService.getBranches().map(b => `<option value="${b.id}" ${stockBranchFilter === b.id ? 'selected' : ''}>${b.name}</option>`).join('');
           const overview = LocalDataService.getStockOverview(stockBranchFilter === 'all' ? null : stockBranchFilter);
           container.innerHTML = `
+            <div class="stk-cards" id="stockCards"></div>
+            ${canManage ? '<div class="stk-hint"><i class="fas fa-hand-pointer"></i> Tip: right-click a product row (long-press on touch screens) to update its physical stock.</div>' : ''}
             <div class="users-toolbar">
               <div class="users-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="stockSearch" placeholder="Search product or SKU…"></div>
               <select class="filter-select" id="stockBranchSelect"><option value="all">All Branches</option>${branchOpts}</select>
             </div>
             <div class="users-table-wrap">
               <table class="data-table"><thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Branch</th><th>Qty</th>${canViewCost ? '<th>Avg Cost</th><th>Total Cost</th>' : ''}<th>Total Retail</th>${canViewCost ? '<th>Est. Profit</th>' : ''}<th>Expiry</th><th>Status</th></tr></thead><tbody id="stockTableBody">
-                ${overview.map(item => `<tr>
+                ${overview.map(item => `<tr data-pid="${item.productId}" data-bid="${item.branchId}">
                   <td style="font-weight:600;">${item.productName}</td><td class="sku-mono">${item.sku}</td><td>${item.category}</td><td>${item.branch}</td>
                   <td style="font-weight:700;color:${item.outOfStock ? '#ef4444' : (item.lowStock ? '#d97706' : '#0f172a')};">${item.quantity}</td>
                   ${canViewCost ? `<td class="cost-cell">${CS()}${item.avgCost.toFixed(2)}</td><td class="cost-cell">${CS()}${item.totalCost.toFixed(2)}</td>` : ''}
@@ -4601,7 +4674,10 @@
           document.getElementById('stockSearch').addEventListener('input', (e) => {
             const q = e.target.value.toLowerCase();
             document.querySelectorAll('#stockTableBody tr').forEach(tr => { tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+            __drawStockCards(overview.filter(i => (i.productName + i.sku + i.category).toLowerCase().includes(q)), canViewCost);
           });
+          __drawStockCards(overview, canViewCost);
+          if (canManage) __bindStockCtx();
         } else if (activeStockSubTab === 'movements') {
           const moves = LocalDataService.getStockMovements();
           container.innerHTML = `<div class="users-table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Date</th><th>Product</th><th>Branch</th><th>Prev</th><th>In</th><th>Out</th><th>New</th><th>Reason</th><th>User</th></tr></thead><tbody>
@@ -4983,28 +5059,175 @@
       window.__retrieveHeld = (id) => { const h = LocalDataService.retrieveHeldSale(id); if (h) { posCart = h.items; activeSalesSubTab = 'pos'; renderSalesModule(); showToast(`Retrieved ${id}`, 'success'); } };
       window.__cancelHeld = (id) => { LocalDataService.cancelHeldSale(id); renderSalesModule(); showToast(`Held sale ${id} discarded.`, 'success'); };
 
+      /* ===== date shortcuts ===== */
+      const _isoD = d => localISO(d).slice(0, 10), _addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+      const _rng = key => { const t = new Date(), mon = _addD(t, -((t.getDay() + 6) % 7)), f = new Date(t.getFullYear(), t.getMonth(), 1);
+        switch (key) { case 'today': return [_isoD(t), _isoD(t)]; case 'yesterday': return [_isoD(_addD(t, -1)), _isoD(_addD(t, -1))]; case 'week': return [_isoD(mon), _isoD(t)]; case 'lastweek': return [_isoD(_addD(mon, -7)), _isoD(_addD(mon, -1))];
+          case 'last7': return [_isoD(_addD(t, -6)), _isoD(t)]; case 'month': return [_isoD(f), _isoD(t)]; case 'lastmonth': return [_isoD(new Date(t.getFullYear(), t.getMonth() - 1, 1)), _isoD(new Date(t.getFullYear(), t.getMonth(), 0))];
+          case 'last30': return [_isoD(_addD(t, -29)), _isoD(t)]; case 'year': return [_isoD(new Date(t.getFullYear(), 0, 1)), _isoD(t)]; default: return ['', '']; } };
+      const _CHIPS = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'This week'], ['lastweek', 'Last week'], ['last7', 'Last 7 days'], ['month', 'This month'], ['lastmonth', 'Last month'], ['last30', 'Last 30 days'], ['year', 'This year'], ['all', 'All time']];
+      const _chipsHtml = q => `<div class="rng-chips">${_CHIPS.map(c => { const r = _rng(c[0]); return `<button type="button" class="rng-chip ${r[0] === (q.from || '') && r[1] === (q.to || '') ? 'on' : ''}" data-r="${c[0]}">${c[1]}</button>`; }).join('')}</div>`;
+      const _bindChips = (q, fn) => document.querySelectorAll('.rng-chip').forEach(b => b.onclick = () => { [q.from, q.to] = _rng(b.dataset.r); fn(); });
+
+      /* ===== supplier aging ===== */
+      const _termDays = t => { const m = String(t || '').match(/(\d+)/); return m ? +m[1] : (/cod|cash|immediate/i.test(t || '') ? 0 : 30); };
+      const _daysB = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5);
+      const _aging = supId => {
+        const L = LocalDataService, s = L.getSupplier(supId); if (!s) return { items: [], open: [], pending: 0, oldest: 0, overdue: 0 };
+        let pay = L.getSupplierPayments().filter(p => p.supplierId === supId).reduce((a, p) => a + p.amount, 0); const today = _isoD(new Date()), items = [], terms = _termDays(s.paymentTerms);
+        if (s.openingBalance > 0) { const pd = Math.min(pay, s.openingBalance); pay -= pd; items.push({ ref: 'OPENING', label: 'Opening balance', date: '', total: s.openingBalance, paid: pd, remaining: s.openingBalance - pd, age: null, due: '', overdue: 0 }); }
+        L.getPurchases().filter(p => p.supplierId === supId && p.type === 'credit').sort((a, b) => String(a.date).localeCompare(String(b.date))).forEach(p => { const d = String(p.date).slice(0, 10), pd = Math.min(pay, p.total), due = _isoD(_addD(new Date(d + 'T00:00:00'), terms)); pay -= pd; items.push({ ref: p.id, label: p.invoiceNumber, date: d, total: p.total, paid: pd, remaining: p.total - pd, age: _daysB(d, today), due, overdue: Math.max(0, _daysB(due, today)) }); });
+        const open = items.filter(i => i.remaining > 0.005);
+        return { items, open, pending: open.reduce((a, i) => a + i.remaining, 0), oldest: Math.max(0, ...open.map(i => i.age || 0)), overdue: open.filter(i => i.overdue > 0).reduce((a, i) => a + i.remaining, 0) };
+      };
+      window.__aging = _aging;
+
+      /* ===== Sales history (grouped per transaction) ===== */
+      window.__sh = window.__sh || { q: '', from: '', to: '', open: null, limit: 60 };
       function renderSalesHistory() {
-        const container = document.getElementById('salesSubContent');
-        const sales = LocalDataService.getSales();
-        const canRefund = AuthService.can(AuthService.PERMISSIONS.AUTHORIZE_REFUND);
-        container.innerHTML = `<div class="users-table-wrap"><table class="data-table"><thead><tr><th>Receipt #</th><th>Date</th><th>Cashier</th><th>Branch</th><th>Items</th><th>Total</th><th>Method</th><th>Sync</th><th style="text-align:right;">Actions</th></tr></thead><tbody>
-          ${sales.map(s => {
-            const refunded = s.refunds.reduce((sum,r) => sum + r.amount, 0);
-            return `<tr>
-              <td class="sku-mono" style="font-weight:600;">${s.id}</td>
-              <td style="font-size:0.8rem;color:#64748b;">${new Date(s.date).toLocaleString()}</td>
-              <td>${s.cashier}</td><td>${s.branch}</td><td>${s.items.length}</td>
-              <td class="price-cell">${CS()}${s.total.toFixed(2)}${refunded > 0 ? `<br><span style="color:#ef4444;font-size:0.75rem;">Refunded: -${CS()}${refunded.toFixed(2)}</span>` : ''}</td>
-              <td><span class="role-badge cashier">${s.paymentMethod}</span></td>
-              <td><span class="sync-indicator ${s.syncStatus}">${s.syncStatus}</span></td>
-              <td><div class="table-actions">
-                <button class="btn-icon" onclick="window.__reprintReceipt('${s.id}')" title="Reprint"><i class="fas fa-print"></i></button>
-                ${canRefund && refunded < s.total ? `<button class="btn-icon" onclick="window.__refundSale('${s.id}')" title="Refund"><i class="fas fa-undo"></i></button>` : ''}
-              </div></td>
-            </tr>`;
-          }).join('')}
-        </tbody></table></div>`;
+        const c = document.getElementById('salesSubContent'), q = window.__sh;
+        c.innerHTML = `<div class="users-toolbar"><div class="users-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="shSearch" value="${esc2(q.q)}" placeholder="Search receipt, cashier, customer or product…"></div></div>${_chipsHtml(q)}<div id="shList"></div>`;
+        document.getElementById('shSearch').oninput = e => { q.q = e.target.value; q.limit = 60; drawSalesList(); };
+        _bindChips(q, renderSalesHistory); drawSalesList();
       }
+      function drawSalesList() {
+        const q = window.__sh, P = AuthService.PERMISSIONS, canRefund = AuthService.can(P.AUTHORIZE_REFUND), canEdit = AuthService.can(P.EDIT_SALE), canDel = AuthService.can(P.DELETE_SALE), term = q.q.toLowerCase();
+        const all = LocalDataService.getSales().filter(s => (!q.from || s.date.slice(0, 10) >= q.from) && (!q.to || s.date.slice(0, 10) <= q.to) && (!term || (s.id + s.cashier + (s.customerName || '') + s.items.map(i => i.name).join(' ')).toLowerCase().includes(term)));
+        const list = all.slice(0, q.limit), tot = all.reduce((a, s) => a + s.total, 0), box = document.getElementById('shList');
+        const rf = s => s.refunds.reduce((a, r) => a + r.amount, 0);
+        box.innerHTML = `<div class="sh-sum"><b>${all.length}</b> transactions · <b>${_f(tot)}</b> total</div>` + (list.map(s => { const r = rf(s), open = q.open === s.id; return `<div class="sh-card ${open ? 'open' : ''}">
+          <div class="sh-row" onclick="__shToggle('${s.id}')"><i class="fas fa-chevron-right sh-chev"></i><span class="sku-mono sh-id">${s.id}</span><span class="sh-date">${new Date(s.date).toLocaleString()}</span><span class="sh-who">${esc2(s.cashier)}${s.customerName && s.customerName !== 'Walk-in' ? ' · ' + esc2(s.customerName) : ''}</span><span class="sh-n">${s.items.length} item${s.items.length === 1 ? '' : 's'}</span><span class="role-badge cashier">${s.paymentMethod}</span><span class="sh-total">${_f(s.total)}${r > 0 ? `<small>refunded -${_f(r)}</small>` : ''}</span></div>
+          ${open ? `<div class="sh-detail"><div class="users-table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>${s.items.map(i => `<tr><td style="font-weight:600">${esc2(i.name)}</td><td>${i.qty}</td><td>${_f(i.sellingPrice)}</td><td class="price-cell">${_f(i.qty * i.sellingPrice)}</td></tr>`).join('')}</tbody></table></div>
+            <div class="sh-foot"><div class="sh-tot"><span>Subtotal</span><b>${_f(s.subtotal)}</b><span>Discount</span><b>-${_f(s.discount || 0)}</b><span>Total</span><b>${_f(s.total)}</b></div>
+            <div class="sh-actions"><button class="btn-secondary btn-sm" onclick="__reprintReceipt('${s.id}')"><i class="fas fa-print"></i> Reprint</button>${canRefund && r < s.total ? `<button class="btn-secondary btn-sm" onclick="__refundSale('${s.id}')"><i class="fas fa-undo"></i> Refund</button>` : ''}${canEdit ? `<button class="btn-secondary btn-sm" onclick="__editSale('${s.id}')"><i class="fas fa-pen"></i> Update</button>` : ''}${canDel ? `<button class="btn-danger btn-sm" style="background:#ef4444;color:#fff;border:0;border-radius:10px;padding:.45rem .8rem;cursor:pointer" onclick="__delSale('${s.id}')"><i class="fas fa-trash"></i> Delete</button>` : ''}</div></div></div>` : ''}</div>`; }).join('') || '<div class="empty-state" style="background:#fff;border-radius:18px;padding:2.5rem"><i class="fas fa-receipt"></i><span>No transactions found.</span></div>') + (all.length > q.limit ? `<button class="btn-secondary" style="margin:1rem auto;display:block" onclick="window.__sh.limit+=60;drawSalesList()">Show more (${all.length - q.limit} left)</button>` : '');
+      }
+      window.drawSalesList = drawSalesList;
+      window.__shToggle = id => { window.__sh.open = window.__sh.open === id ? null : id; drawSalesList(); };
+      window.__editSale = id => {
+        const s = LocalDataService.getSale(id); if (!s) return;
+        if (s.refunds.length) return showToast('This sale has refunds and cannot be edited. Use Delete instead.', 'error');
+        modalContent.innerHTML = `<h3><i class="fas fa-pen"></i> Update Sale ${s.id}</h3>
+          <div class="form-row"><div class="form-group"><label>Customer name</label><input id="esCust" value="${esc2(s.customerName || '')}"></div><div class="form-group"><label>Payment method</label><select id="esPay">${['cash', 'mobile', 'card'].map(m => `<option value="${m}" ${s.paymentMethod === m ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select></div></div>
+          <table class="data-table"><thead><tr><th>Item</th><th>Unit price</th><th>Qty</th></tr></thead><tbody>${s.items.map((i, k) => `<tr><td>${esc2(i.name)}</td><td>${_f(i.sellingPrice)}</td><td><input type="number" class="es-qty" data-k="${k}" min="0" step="any" value="${i.qty}" style="width:80px;padding:.4rem;border:1px solid #cbd5e1;border-radius:8px"></td></tr>`).join('')}</tbody></table>
+          <div class="form-group" style="margin-top:.8rem"><label>Discount (${CS()})</label><input type="number" id="esDisc" min="0" value="${s.discount || 0}"></div>
+          <p style="font-size:.78rem;color:#64748b">Set a quantity to 0 to remove an item. Stock, shift totals and profit are adjusted automatically and the change is written to the audit log.</p>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Save changes</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => { try {
+          const qtys = [...document.querySelectorAll('.es-qty')].map(x => Math.max(0, parseFloat(x.value) || 0));
+          if (!AuthService.can(AuthService.PERMISSIONS.ALLOW_NEGATIVE_SALE)) s.items.forEach((i, k) => { if (qtys[k] > i.qty) { const av = LocalDataService.getStockForProduct(i.productId, s.branchId).quantity || 0; if (qtys[k] - i.qty > av) throw new Error(`Not enough stock for ${i.name}.`); } });
+          LocalDataService.updateSale(id, { qtys, customerName: document.getElementById('esCust').value.trim(), paymentMethod: document.getElementById('esPay').value, discount: parseFloat(document.getElementById('esDisc').value) || 0 }, AuthService.getCurrentUser()?.name || 'Manager');
+          showToast('Sale updated.', 'success'); closeModal(); drawSalesList(); } catch (e) { showToast(e.message, 'error'); } };
+      };
+      window.__delSale = id => {
+        const s = LocalDataService.getSale(id); if (!s) return;
+        modalContent.innerHTML = `<h3 style="color:#b91c1c"><i class="fas fa-trash"></i> Delete Sale ${s.id}</h3><p style="font-size:.88rem;color:#475569;line-height:1.6">This removes the transaction of <b>${_f(s.total)}</b>, returns the items to stock and takes the amount out of the shift totals. This cannot be undone and is recorded in the audit log.</p>
+          <div class="form-group"><label>Reason (required)</label><input id="dsReason" placeholder="e.g. Entered by mistake"></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave" style="background:#dc2626">Delete sale</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => { const r = document.getElementById('dsReason').value.trim(); if (!r) return showToast('Please give a reason.', 'error'); LocalDataService.deleteSale(id, r, AuthService.getCurrentUser()?.name || 'Manager'); window.__sh.open = null; showToast('Sale deleted.', 'success'); closeModal(); drawSalesList(); };
+      };
+
+      /* ===== Stock: colour cards + right-click physical stock ===== */
+      const _stockCards = (items, canCost) => {
+        const q = items.reduce((a, i) => a + i.quantity, 0), cost = items.reduce((a, i) => a + i.totalCost, 0), price = items.reduce((a, i) => a + i.totalSelling, 0), profit = price - cost, mg = price ? profit / price * 100 : 0;
+        const k = (cls, ic, l, v) => `<div class="stk-card ${cls}"><i class="fas ${ic}"></i><div><span>${l}</span><b>${v}</b></div></div>`;
+        return k('blue', 'fa-boxes-stacked', 'Total Qty', q.toLocaleString(undefined, { maximumFractionDigits: 2 })) + (canCost ? k('amber', 'fa-coins', 'Total Cost', _f(cost)) : '') + k('violet', 'fa-tags', 'Total Selling Value', _f(price)) + (canCost ? k('green', 'fa-arrow-trend-up', 'Total Profit', _f(profit)) + k('teal', 'fa-percent', 'Avg Margin', mg.toFixed(1) + '%') : '');
+      };
+      window.__drawStockCards = (items, canCost) => { const e = document.getElementById('stockCards'); if (e) e.innerHTML = _stockCards(items, canCost); };
+      window.__physStock = (pid, bid) => {
+        const p = LocalDataService.getProduct(pid), b = LocalDataService.getBranches().find(x => x.id === bid), cur = LocalDataService.getStockForProduct(pid, bid).quantity || 0;
+        modalContent.innerHTML = `<h3><i class="fas fa-clipboard-check"></i> Update Physical Stock</h3><div style="background:#f8fafc;border-radius:12px;padding:.8rem 1rem;margin-bottom:1rem"><b>${esc2(p.name)}</b><div style="font-size:.8rem;color:#64748b">${esc2(p.sku)} · ${esc2(b ? b.name : bid)}</div></div>
+          <div class="form-row"><div class="form-group"><label>System quantity</label><input value="${cur}" disabled></div><div class="form-group"><label>Physical count (counted on shelf)</label><input type="number" id="psQty" min="0" step="any" value="${cur}"></div></div>
+          <div id="psDiff" style="font-weight:800;margin:.2rem 0 .6rem"></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Update stock</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const inp = document.getElementById('psQty'), diff = () => { const d = (parseFloat(inp.value) || 0) - cur, e = document.getElementById('psDiff'); e.style.color = d === 0 ? '#64748b' : d > 0 ? '#059669' : '#dc2626'; e.textContent = d === 0 ? 'No difference' : `Difference: ${d > 0 ? '+' : ''}${d} (${d > 0 ? 'surplus' : 'shortage'})`; };
+        inp.oninput = diff; diff(); inp.focus(); inp.select();
+        document.getElementById('modalSave').onclick = () => { const v = parseFloat(inp.value); if (isNaN(v) || v < 0) return showToast('Enter a valid count.', 'error'); LocalDataService.performStocktake(pid, bid, v, AuthService.getCurrentUser()?.name || 'Staff'); showToast('Physical stock updated.', 'success'); closeModal(); renderStockModule(); };
+      };
+      const _ctx = (x, y, pid, bid) => { document.getElementById('ctxMenu')?.remove(); const m = document.createElement('div'); m.id = 'ctxMenu'; m.className = 'ctx-menu';
+        m.innerHTML = `<button data-a="phys"><i class="fas fa-clipboard-check"></i> Update physical stock</button><button data-a="adj"><i class="fas fa-sliders"></i> Adjust stock (+ / −)</button><button data-a="mov"><i class="fas fa-clock-rotate-left"></i> View movement history</button>`;
+        document.body.appendChild(m); m.style.left = Math.min(x, innerWidth - 240) + 'px'; m.style.top = Math.min(y, innerHeight - 140) + 'px';
+        m.onclick = e => { const a = e.target.closest('button')?.dataset.a; m.remove(); if (a === 'phys') __physStock(pid, bid); if (a === 'adj') openStockAdjustModal(); if (a === 'mov') { activeStockSubTab = 'movements'; renderStockModule(); } };
+        setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }), 0); };
+      window.__bindStockCtx = () => { const tb = document.getElementById('stockTableBody'); if (!tb) return; let t;
+        tb.addEventListener('contextmenu', e => { const tr = e.target.closest('tr[data-pid]'); if (!tr) return; e.preventDefault(); _ctx(e.clientX, e.clientY, Number(tr.dataset.pid), tr.dataset.bid); });
+        tb.addEventListener('touchstart', e => { const tr = e.target.closest('tr[data-pid]'); if (!tr) return; const tc = e.touches[0]; t = setTimeout(() => _ctx(tc.clientX, tc.clientY, Number(tr.dataset.pid), tr.dataset.bid), 550); }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach(ev => tb.addEventListener(ev, () => clearTimeout(t), { passive: true })); };
+
+      /* ===== Staff sessions (audit) ===== */
+      window.__sess = window.__sess || { q: '', from: '', to: '' };
+      function renderSessions() {
+        const q = window.__sess, now = _isoD(new Date()), all = window.__DB.arrays.sessions.filter(s => (!q.from || s.loginAt.slice(0, 10) >= q.from) && (!q.to || s.loginAt.slice(0, 10) <= q.to) && (!q.q || (s.user + s.email + s.role).toLowerCase().includes(q.q.toLowerCase())));
+        const dur = s => { const a = new Date(s.loginAt.replace(' ', 'T')), b = s.logoutAt ? new Date(s.logoutAt.replace(' ', 'T')) : new Date(), m = Math.max(0, Math.round((b - a) / 6e4)); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+        pageContent.innerHTML = `<div class="page-header"><div><h2>Audit Logs</h2><p class="sub">Immutable security & operational trail across all branches and terminals</p></div><button class="btn-secondary btn-sm" id="sessCsv"><i class="fas fa-file-csv"></i> Export CSV</button></div>
+          <div class="sub-tabs"><button class="sub-tab" onclick="window.__auditTab='log';renderAuditModule()"><i class="fas fa-clipboard-list"></i> Activity Log</button><button class="sub-tab active"><i class="fas fa-right-to-bracket"></i> Staff Sign-ins</button></div>
+          <div class="metrics-grid"><div class="metric-card"><div class="metric-label">Sign-ins today</div><div class="metric-value" style="color:#059669">${all.filter(s => s.loginAt.slice(0, 10) === now).length}</div></div><div class="metric-card"><div class="metric-label">Signed in now</div><div class="metric-value">${window.__DB.arrays.sessions.filter(s => !s.logoutAt).length}</div></div><div class="metric-card"><div class="metric-label">Staff (in range)</div><div class="metric-value">${new Set(all.map(s => s.email)).size}</div></div></div>
+          <div class="users-toolbar"><div class="users-search"><i class="fas fa-magnifying-glass"></i><input id="sessSearch" value="${esc2(q.q)}" placeholder="Search staff name, email or role…"></div></div>${_chipsHtml(q)}
+          <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Staff</th><th>Role</th><th>Branch</th><th>Signed in</th><th>Signed out</th><th>Duration</th></tr></thead><tbody>
+          ${all.slice(0, 300).map(s => `<tr><td style="font-weight:600">${esc2(s.user)}<div class="u-email">${esc2(s.email)}</div></td><td>${esc2(s.role)}</td><td>${esc2(s.branch || '')}</td><td><span class="pill-in"><i class="fas fa-arrow-right-to-bracket"></i> ${s.loginAt}</span></td><td>${s.logoutAt ? `<span class="pill-out"><i class="fas fa-arrow-right-from-bracket"></i> ${s.logoutAt}</span>` : '<span class="pill-live">Still signed in</span>'}</td><td>${dur(s)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">No sign-ins recorded for this range.</td></tr>'}</tbody></table></div>`;
+        document.getElementById('sessSearch').oninput = e => { q.q = e.target.value; renderSessions(); document.getElementById('sessSearch').focus(); };
+        _bindChips(q, renderSessions);
+        document.getElementById('sessCsv').onclick = () => _csv('staff-sessions.csv', ['Staff', 'Email', 'Role', 'Branch', 'Signed in', 'Signed out', 'Duration'], all.map(s => [s.user, s.email, s.role, s.branch, s.loginAt, s.logoutAt || '', dur(s)]));
+      }
+
+      /* ===== Payment plan ===== */
+      window.__pp = window.__pp || { view: 'week', anchor: _isoD(new Date()) };
+      const _ppRange = () => { const q = window.__pp, a = new Date(q.anchor + 'T00:00:00'); if (q.view === 'week') { const m = _addD(a, -((a.getDay() + 6) % 7)); return [_isoD(m), _isoD(_addD(m, 6))]; } return [_isoD(new Date(a.getFullYear(), a.getMonth(), 1)), _isoD(new Date(a.getFullYear(), a.getMonth() + 1, 0))]; };
+      const _dl = (iso, o) => new Date(iso + 'T00:00:00').toLocaleDateString('en', o || { weekday: 'short', day: 'numeric', month: 'short' });
+      function renderPaymentPlanModule() {
+        if (!AuthService.can(AuthService.PERMISSIONS.MANAGE_PAYMENT_PLAN)) return _denied('Payment planning is available to managers and accountants.');
+        const L = LocalDataService, q = window.__pp, [from, to] = _ppRange(), sup = id => (L.getSupplier(id) || {}).name || '—';
+        const items = L.getPaymentPlans().filter(p => p.dueDate >= from && p.dueDate <= to).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+        const sum = f => items.filter(f).reduce((a, p) => a + p.amount, 0), planned = sum(p => p.status === 'planned'), paid = items.filter(p => p.status === 'paid').reduce((a, p) => a + (p.paidAmount || p.amount), 0);
+        const owed = L.getSuppliers().reduce((a, s) => a + Math.max(0, L.getSupplierStatement(s.id).closingBalance), 0), today = _isoD(new Date());
+        const card = p => `<div class="pp-item ${p.status}"><div class="pp-top"><b>${esc2(sup(p.supplierId))}</b><span>${_f(p.amount)}</span></div><div class="pp-meta"><span class="pp-m">${esc2(p.method)}</span>${p.note ? `<span>${esc2(p.note)}</span>` : ''}${p.status === 'paid' ? `<span class="pp-ok">Paid ${p.paidOn}</span>` : p.status === 'skipped' ? '<span>Skipped</span>' : p.dueDate < today ? '<span class="pp-late">Overdue</span>' : ''}</div>
+          <div class="pp-act">${p.status === 'planned' ? `<button class="sa-b g" onclick="__ppPay('${p.id}')">Pay now</button>` : ''}${p.status !== 'paid' ? `<button class="sa-b" onclick="__ppEdit('${p.id}')">Edit</button><button class="sa-b" onclick="__ppSkip('${p.id}')">${p.status === 'skipped' ? 'Restore' : 'Skip'}</button>` : ''}<button class="sa-b r" onclick="__ppDel('${p.id}')">✕</button></div></div>`;
+        let body = '';
+        if (q.view === 'week') { const days = [...Array(7)].map((_, i) => _isoD(_addD(new Date(from + 'T00:00:00'), i))); body = `<div class="pp-week">${days.map(d => { const it = items.filter(p => p.dueDate === d), t = it.filter(p => p.status !== 'skipped').reduce((a, p) => a + p.amount, 0); return `<div class="pp-day ${d === today ? 'today' : ''}"><div class="pp-dh"><b>${_dl(d)}</b><span>${t ? _f(t) : ''}</span></div>${it.map(card).join('')}<button class="pp-add" onclick="__ppEdit(null,'${d}')">+ Add</button></div>`; }).join('')}</div>`; }
+        else { const weeks = []; let m = _addD(new Date(from + 'T00:00:00'), -((new Date(from + 'T00:00:00').getDay() + 6) % 7)); let n = 1; while (_isoD(m) <= to) { const a = _isoD(m) < from ? from : _isoD(m), e = _isoD(_addD(m, 6)) > to ? to : _isoD(_addD(m, 6)), it = items.filter(p => p.dueDate >= a && p.dueDate <= e), t = it.filter(p => p.status !== 'skipped').reduce((x, p) => x + p.amount, 0); weeks.push(`<div class="pp-wk"><div class="pp-dh"><b>Week ${n++} · ${_dl(a, { day: 'numeric', month: 'short' })} – ${_dl(e, { day: 'numeric', month: 'short' })}</b><span>${_f(t)}</span></div><div class="pp-wkitems">${it.map(p => `<div><small>${_dl(p.dueDate)}</small>${card(p)}</div>`).join('') || '<div class="pp-empty">Nothing planned</div>'}</div><button class="pp-add" onclick="__ppEdit(null,'${a}')">+ Add payment</button></div>`); m = _addD(m, 7); } body = weeks.join(''); }
+        const sups = L.getSuppliers().map(s => ({ s, bal: L.getSupplierStatement(s.id).closingBalance, ag: _aging(s.id), pl: items.filter(p => p.supplierId === s.id && p.status === 'planned').reduce((a, p) => a + p.amount, 0) })).filter(x => x.bal > 0.005);
+        pageContent.innerHTML = `<div class="page-header"><div><h2>Payment Plan</h2><p class="sub">Plan which suppliers you will pay, how much and when. Paying from here updates the supplier ledger.</p></div><div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn-secondary" onclick="__ppSuggest()"><i class="fas fa-wand-magic-sparkles"></i> Suggest from due invoices</button><button class="btn-primary" onclick="__ppEdit(null,'${from > today || to < today ? from : today}')"><i class="fas fa-plus"></i> Add payment</button></div></div>
+          <div class="pp-nav"><div class="sub-tabs" style="margin:0;border:0;padding:0"><button class="sub-tab ${q.view === 'week' ? 'active' : ''}" onclick="__pp.view='week';renderPaymentPlanModule()">Week</button><button class="sub-tab ${q.view === 'month' ? 'active' : ''}" onclick="__pp.view='month';renderPaymentPlanModule()">Month</button></div>
+            <div class="pp-nav2"><button class="sa-b" onclick="__ppMove(-1)">‹</button><b>${q.view === 'week' ? _dl(from, { day: 'numeric', month: 'short' }) + ' – ' + _dl(to, { day: 'numeric', month: 'short', year: 'numeric' }) : _dl(from, { month: 'long', year: 'numeric' })}</b><button class="sa-b" onclick="__ppMove(1)">›</button><button class="sa-b" onclick="__pp.anchor='${today}';renderPaymentPlanModule()">Today</button></div></div>
+          <div class="metrics-grid"><div class="metric-card"><div class="metric-label">Planned (to pay)</div><div class="metric-value" style="color:#b45309">${_f(planned)}</div></div><div class="metric-card"><div class="metric-label">Paid</div><div class="metric-value" style="color:#059669">${_f(paid)}</div></div><div class="metric-card"><div class="metric-label">Total owed to suppliers</div><div class="metric-value" style="color:#dc2626">${_f(owed)}</div></div><div class="metric-card"><div class="metric-label">Entries</div><div class="metric-value">${items.length}</div></div></div>
+          ${body}
+          <h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Suppliers owed vs planned (this ${q.view})</h3><div class="users-table-wrap"><table class="data-table"><thead><tr><th>Supplier</th><th>Owed</th><th>Oldest unpaid</th><th>Overdue</th><th>Planned</th><th>Not yet planned</th></tr></thead><tbody>${sups.map(x => `<tr><td style="font-weight:600">${esc2(x.s.name)}</td><td class="price-cell">${_f(x.bal)}</td><td>${x.ag.oldest ? x.ag.oldest + ' days' : '—'}</td><td style="color:${x.ag.overdue ? '#dc2626' : '#64748b'}">${_f(x.ag.overdue)}</td><td>${_f(x.pl)}</td><td style="font-weight:700;color:${x.bal - x.pl > 0.005 ? '#b45309' : '#059669'}">${_f(Math.max(0, x.bal - x.pl))}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-state">No outstanding supplier balances.</td></tr>'}</tbody></table></div>`;
+      }
+      window.renderPaymentPlanModule = renderPaymentPlanModule;
+      window.__ppMove = d => { const q = window.__pp, a = new Date(q.anchor + 'T00:00:00'); if (q.view === 'week') a.setDate(a.getDate() + 7 * d); else a.setMonth(a.getMonth() + d, 1); q.anchor = _isoD(a); renderPaymentPlanModule(); };
+      window.__ppEdit = (id, date) => {
+        const L = LocalDataService, p = id ? L.getPaymentPlans().find(x => x.id === id) : null, sups = L.getSuppliers().filter(s => s.active !== false);
+        if (!sups.length) return showToast('Add a supplier first.', 'error');
+        modalContent.innerHTML = `<h3><i class="fas fa-calendar-days"></i> ${p ? 'Edit' : 'Plan'} supplier payment</h3>
+          <div class="form-group"><label>Supplier</label><select id="ppSup">${sups.map(s => `<option value="${s.id}" ${p && p.supplierId === s.id ? 'selected' : ''}>${esc2(s.name)} — owes ${_f(Math.max(0, L.getSupplierStatement(s.id).closingBalance))}</option>`).join('')}</select></div>
+          <div class="form-row"><div class="form-group"><label>Amount (${CS()})</label><input type="number" id="ppAmt" min="0" step="any" value="${p ? p.amount : ''}"></div><div class="form-group"><label>Due / pay on</label><input type="date" id="ppDate" value="${p ? p.dueDate : date}"></div></div>
+          <div class="form-row"><div class="form-group"><label>Method</label><select id="ppMeth">${['cash', 'mobile', 'bank'].map(m => `<option value="${m}" ${p && p.method === m ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select></div><div class="form-group"><label>Note</label><input id="ppNote" value="${p ? esc2(p.note || '') : ''}" placeholder="e.g. Invoice INV-204"></div></div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Save</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const sel = document.getElementById('ppSup'), amt = document.getElementById('ppAmt'); if (!p) { const fill = () => { amt.value = Math.max(0, L.getSupplierStatement(Number(sel.value)).closingBalance) || ''; }; sel.onchange = fill; fill(); }
+        document.getElementById('modalSave').onclick = () => { const d = { supplierId: Number(sel.value), amount: parseFloat(amt.value), dueDate: document.getElementById('ppDate').value, method: document.getElementById('ppMeth').value, note: document.getElementById('ppNote').value.trim() };
+          if (!(d.amount > 0) || !d.dueDate) return showToast('Enter an amount and date.', 'error'); if (p) L.updatePaymentPlan(id, d); else L.addPaymentPlan({ ...d, createdBy: AuthService.getCurrentUser()?.name || '' }); closeModal(); renderPaymentPlanModule(); };
+      };
+      window.__ppPay = id => {
+        const L = LocalDataService, p = L.getPaymentPlans().find(x => x.id === id), s = L.getSupplier(p.supplierId);
+        modalContent.innerHTML = `<h3><i class="fas fa-money-bill-transfer"></i> Pay ${esc2(s.name)}</h3><div class="form-row"><div class="form-group"><label>Amount paid</label><input type="number" id="ppPA" value="${p.amount}" step="any"></div><div class="form-group"><label>Method</label><select id="ppPM">${['cash', 'mobile', 'bank'].map(m => `<option value="${m}" ${p.method === m ? 'selected' : ''}>${m[0].toUpperCase() + m.slice(1)}</option>`).join('')}</select></div></div><div class="form-group"><label>Reference</label><input id="ppPR" placeholder="Receipt / transaction ID"></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Record payment</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => { const a = parseFloat(document.getElementById('ppPA').value); if (!(a > 0)) return showToast('Enter the amount paid.', 'error');
+          const sp = L.recordSupplierPayment({ supplierId: p.supplierId, amount: a, method: document.getElementById('ppPM').value, reference: document.getElementById('ppPR').value.trim() || p.id, user: AuthService.getCurrentUser()?.name || '' });
+          L.updatePaymentPlan(id, { status: 'paid', paidOn: _isoD(new Date()), paidAmount: a, paymentId: sp.id }); showToast('Payment recorded in the supplier ledger.', 'success'); closeModal(); renderPaymentPlanModule(); };
+      };
+      window.__ppSkip = id => { const p = LocalDataService.getPaymentPlans().find(x => x.id === id); LocalDataService.updatePaymentPlan(id, { status: p.status === 'skipped' ? 'planned' : 'skipped' }); renderPaymentPlanModule(); };
+      window.__ppDel = id => { if (!confirm('Remove this planned payment?')) return; LocalDataService.deletePaymentPlan(id); renderPaymentPlanModule(); };
+      window.__ppSuggest = () => {
+        const L = LocalDataService, [from, to] = _ppRange(), today = _isoD(new Date()); let n = 0;
+        L.getSuppliers().forEach(s => { const ag = _aging(s.id), planned = L.getPaymentPlans().filter(p => p.supplierId === s.id && p.status === 'planned').reduce((a, p) => a + p.amount, 0);
+          const due = ag.open.filter(i => !i.due || i.due <= to); let amt = due.reduce((a, i) => a + i.remaining, 0) - planned; if (amt <= 0.005) return;
+          const first = due.map(i => i.due).filter(Boolean).sort()[0] || from; let d = first < from ? from : first; if (d < today && today <= to && today >= from) d = today; L.addPaymentPlan({ supplierId: s.id, amount: Math.round(amt * 100) / 100, dueDate: d, method: 'cash', note: 'Auto-suggested from due invoices', createdBy: AuthService.getCurrentUser()?.name || '' }); n++; });
+        showToast(n ? `${n} payment${n > 1 ? 's' : ''} suggested.` : 'No unplanned due invoices for this period.', n ? 'success' : 'info'); renderPaymentPlanModule();
+      };
+
+      window.renderAuditModule = renderAuditModule;
+
       window.__reprintReceipt = (id) => { const s = LocalDataService.getSale(id); if (s) showReceiptModal(s, true); };
       window.__refundSale = (id) => {
         if (!AuthService.can(AuthService.PERMISSIONS.AUTHORIZE_REFUND)) { showToast('Refund authorization required.', 'error'); return; }
@@ -5244,6 +5467,9 @@
           { key: AuthService.PERMISSIONS.MANAGE_SHIFTS, title: 'Open & Close POS Shifts', desc: 'Start shifts with float and declare closing drawer counts' },
           { key: AuthService.PERMISSIONS.VIEW_CLOSING_CASH, title: 'View Expected Closing Cash', desc: 'See system-calculated expected cash before blind count' },
           { key: AuthService.PERMISSIONS.VIEW_CASH_VARIANCE, title: 'View Shift Cash Variances', desc: 'Inspect over/short cash discrepancies across shifts' },
+          { key: AuthService.PERMISSIONS.EDIT_SALE, title: 'Update Sales Transactions', desc: 'Edit customer, payment method, quantities and discount on a completed sale', isNew: true },
+          { key: AuthService.PERMISSIONS.DELETE_SALE, title: 'Delete Sales Transactions', desc: 'Delete a sale, return its items to stock and reverse shift totals', isNew: true },
+          { key: AuthService.PERMISSIONS.MANAGE_PAYMENT_PLAN, title: 'Manage Supplier Payment Plan', desc: 'Plan weekly / monthly supplier payments and pay from the plan', isNew: true },
           { key: AuthService.PERMISSIONS.VIEW_CLOSING_SALES, title: 'View Daily Closing Sales', desc: 'See auto-posted closing sales per shift and per day (manager / accountant only)', isNew: true },
           { key: AuthService.PERMISSIONS.VIEW_CASH_BOOK, title: 'View Cash-in-Hand Running Balance', desc: 'Open the cash book report with running balance', isNew: true },
           { key: AuthService.PERMISSIONS.RECONCILE_SHIFTS, title: 'Reconcile & Sign Off Shifts', desc: 'Approve closed shifts or flag discrepancies for audit' },
@@ -5545,6 +5771,7 @@ window.Sync=(function(){
   const ks=keys(),docs=await Promise.all(ks.map(k=>f.get(`stores/${id}/data/${k}`)));
   ks.forEach((k,i)=>{const d=docs[i];if(!d||!d.json)return;const v=JSON.parse(d.json);if(k==='settings')Object.assign(__DB.cfg(),v);else if(k==='roles')Object.keys(v).forEach(r=>__ROLES[r]=v[r]);else A()[k].splice(0,A()[k].length,...v)});
   if(!docs[ks.indexOf('settings')])Object.assign(__DB.cfg(),init||{});
+  {const s=__DB.cfg();if((s.permsV||0)<2){const d=JSON.parse(def.roles),N=['view_closing_sales','view_cash_book','edit_sale','delete_sale','manage_payment_plan'];Object.keys(d).forEach(r=>{d[r].forEach(p=>{if(N.includes(p)&&!__ROLES[r].includes(p))__ROLES[r].push(p)})});s.permsV=2}}
   window.__cur=__DB.cfg().currencyCode||'UGX';try{localStorage.setItem('spos_currency',window.__cur)}catch(e){}
   ks.forEach(k=>last[k]=cur(k));timer=setInterval(flush,4000);bar('Cloud synced');return true}
  async function flush(){if(!sid||busy)return;const f=await fb();if(!f)return;busy=true;
@@ -5656,7 +5883,7 @@ return{register,showLanding,showLogin,tryLogin,manage,close:()=>{$('saModal').in
  resetLogin:async id=>{const l=D.logins.find(x=>x.id===id),p=prompt('New password for '+l.email+' (min 6 chars):');if(!p||p.length<6)return;const f=await fb();await f.set('logins/'+id,{hash:hashPw(p,l.email)},true);log('Reset password for staff '+l.email);toast('Password updated')},
  delLogin:async id=>{if(!confirm('Remove this login? They will no longer be able to sign in.'))return;const f=await fb();await f.del('logins/'+id);log('Removed login '+id);await refresh();render()},
  del:async id=>{const a=D.accounts.find(x=>x.id===id);if(!confirm(`Delete ${a.business} and ALL its data permanently?`))return;const f=await fb();
-  for(const k of ['branches','terminals','categories','suppliers','supplierPayments','products','stockRecords','stockMovements','purchases','sales','heldSales','expenses','shifts','cashMovements','auditLogs','expenseCategories','users','settings','roles'])await f.del(`stores/${id}/data/${k}`);
+  for(const k of ['branches','terminals','categories','suppliers','supplierPayments','products','stockRecords','stockMovements','purchases','sales','heldSales','expenses','shifts','cashMovements','auditLogs','expenseCategories','paymentPlans','sessions','users','settings','roles'])await f.del(`stores/${id}/data/${k}`);
   for(const l of D.logins.filter(x=>x.storeId===id))await f.del('logins/'+l.id);await f.del('accounts/'+id);log('Deleted account '+a.business);await refresh();SA.close();render()},
  saveSettings:async()=>{const p={};document.querySelectorAll('.sa-set [data-k]').forEach(e=>{const k=e.dataset.k;p[k]=e.type==='checkbox'?e.checked:e.type==='number'?+e.value||0:e.value});await saveCfg(p);log('Changed app settings');toast('Settings saved')},
  pass:async()=>{const p=$('saPw').value;if(p.length<6)return toast('Min 6 characters','error');await saveCfg({saHash:hashPw(p,'superadmin')});log('Changed super admin password');toast('Password updated')},
