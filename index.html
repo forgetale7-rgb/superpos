@@ -1170,7 +1170,7 @@
 <div id="landing">
  <div id="lpBanner"></div>
  <header class="lp-nav"><div class="wrap"><div class="lp-brand"><i class="fas fa-cash-register"></i> SuperPOS</div>
-  <nav class="lp-links"><a href="#lp-features">Features</a><a href="#lp-how">How it works</a><a href="#lp-faq">FAQ</a><a class="lp-btn d" href="#" onclick="SA.showLogin();return false">Sign in</a></nav></div></header>
+  <nav class="lp-links"><a href="#lp-features">Features</a><a href="#lp-how">How it works</a><a href="#lp-faq">FAQ</a><a href="#lp-contact">Contact</a><a class="lp-btn d" href="#" onclick="SA.showLogin();return false">Sign in</a></nav></div></header>
  <section class="lp-hero"><div class="wrap"><div>
   <span class="lp-pill"><i class="fas fa-bolt"></i> Point of sale + accounting, one system</span>
   <h1>Run your grocery <span>from till to ledger</span> in one place.</h1>
@@ -1195,7 +1195,22 @@
  <section class="lp-sec lp-faq" id="lp-faq"><div class="wrap"><h2>Frequently asked</h2><br>
   <details><summary>Who can see closing sales?</summary><p>Only roles with the "View Daily Closing Sales" permission, by default Admin, Manager and Accountant. Cashiers do a blind cash count.</p></details>
   <details><summary>Do cashier supplier payments reach the ledger?</summary><p>Yes. Any supplier payment recorded during a shift posts to that supplier's ledger immediately.</p></details>
-  <details><summary>How long does approval take?</summary><p>Usually within one business day. You'll be able to sign in as soon as you are approved.</p></details></div></section>
+  <details><summary>How long does approval take?</summary><p>Usually within one business day. You'll be able to sign in as soon as you are approved.</p></details>
+  <details><summary>Do I need internet to make sales?</summary><p>No. Sales are saved on the device immediately and uploaded automatically when the connection returns. The top bar shows whether you are online, offline, or waiting to sync.</p></details>
+  <details><summary>Can I run several tills or branches?</summary><p>Yes. Each terminal signs in with its own staff account, and sales and stock changes from all terminals are merged together without overwriting each other.</p></details>
+  <details><summary>What payment methods are supported?</summary><p>Cash, mobile money and card. Cashiers can also hold a sale and retrieve it later, apply discounts (with permission) and process refunds.</p></details>
+  <details><summary>How is my data protected?</summary><p>Your store's data is backed up in the cloud, every important action is written to an audit trail, and you can download a full backup at any time from the Backup section.</p></details>
+  <details><summary>Can staff only see what they need?</summary><p>Yes. Five roles (Administrator, Manager, Supervisor, Accountant and Cashier) have adjustable permissions, so a cashier never sees profit or closing sales unless you allow it.</p></details>
+  <details><summary>I forgot my password. What do I do?</summary><p>Ask your store administrator to reset it for you from the Users page. Once signed in, you can change it yourself with the key icon next to Sign Out. Store owners can contact us using the form below.</p></details>
+  <details><summary>How many staff users can I add?</summary><p>The limit depends on your plan. If you need more, send us a message and we will upgrade your account.</p></details>
+  <details><summary>What does it cost?</summary><p>You will see the current price and any free trial in the Register section. Subscriptions are monthly and are confirmed by our team once payment is received.</p></details>
+  <details><summary>Can I import my existing products?</summary><p>Yes. You can add products one by one or import many at once, and set barcodes, cost prices, selling prices and reorder levels.</p></details>
+  <details><summary>What happens if my subscription expires?</summary><p>You get a short grace period. After that, sign-in is paused until the account is renewed, and none of your data is deleted.</p></details></div></section>
+
+ <section class="lp-sec" id="lp-contact" style="background:#f8fafc"><div class="wrap"><h2>Contact us</h2><p class="lead">Questions, support or a quote? Send us a message and we will reply by email.</p>
+  <div class="lp-form" id="ctForm"><label>Your name</label><input id="ctName"><label>Your email</label><input id="ctEmail" type="email"><label>Phone (optional)</label><input id="ctPhone"><label>Message</label><textarea id="ctMsg" rows="4" style="width:100%;padding:.75rem;border:1px solid #cbd5e1;border-radius:10px;font:inherit"></textarea>
+   <input id="ctHp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" aria-hidden="true">
+   <button class="lp-btn p" id="ctBtn" style="width:100%;justify-content:center;margin-top:1.1rem" onclick="SA.contact()">Send message</button></div></div></section>
  <footer class="lp-foot">© SuperPOS · Retail &amp; accounting for groceries<div id="lpContact" style="margin-top:.4rem"></div></footer>
 </div>
 <!-- SUPER ADMIN -->
@@ -1276,6 +1291,7 @@
           <div class="sidebar-user-name" id="sidebarUserName">Alex Vance</div>
           <div class="sidebar-user-role" id="sidebarUserRole">Administrator</div>
         </div>
+        <button class="logout-btn" onclick="window.__changeMyPassword()" title="Change my password" style="margin-right:.35rem"><i class="fas fa-key"></i></button>
         <button class="logout-btn" id="logoutBtn" title="Sign Out"><i class="fas fa-right-from-bracket"></i></button>
       </div>
     </aside>
@@ -1440,6 +1456,7 @@
     /* ============================================================
        LOCAL DATA & ERP ENGINE
        ============================================================ */
+    window.__uid = (p, t) => p + '-' + (t ? String(t).replace(/\W/g, '') + '-' : '') + Date.now().toString(36).toUpperCase() + '-' + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(4, '0').slice(0, 5);
     const LocalDataService = (() => {
       let isOnline = true;
 
@@ -1829,7 +1846,7 @@
           sr.quantity = prevQty + qtyIn - qtyOut;
           const b = branches.find(x => x.id === branchId);
           stockMovements.unshift({
-            id: 'MOV-' + (100 + stockMovements.length + 1),
+            id: window.__uid('MOV'),
             date: localISO().slice(0, 16).replace('T', ' '),
             productId,
             branchId,
@@ -1895,7 +1912,7 @@
           const activeShift = shifts.find(sh => sh.status === 'open' && (sh.terminal === terminal || sh.branchId === branchId));
 
           const sale = {
-            id: 'REC-' + (Math.max(9000, ...sales.map(s => parseInt(String(s.id).slice(4)) || 0)) + 1),
+            id: window.__uid('REC', terminal),
             date: localISO(),
             cashier,
             branchId,
@@ -1916,7 +1933,7 @@
           sales.unshift(sale);
 
           if (!isOnline) {
-            syncQueue.unshift({ id: 'SQ-' + (500 + syncQueue.length + 1), saleId: sale.id, status: 'pending', createdAt: sale.date, retries: 0, conflict: null });
+            syncQueue.unshift({ id: window.__uid('SQ'), saleId: sale.id, status: 'pending', createdAt: sale.date, retries: 0, conflict: null });
           }
 
           if (activeShift) {
@@ -1961,7 +1978,7 @@
         },
         getHeldSales: () => heldSales,
         holdSale: (items, cashier, branchId, terminal) => {
-          const h = { id: 'HLD-' + (100 + heldSales.length + 1), cashier, branchId, terminal, date: localISO(), items };
+          const h = { id: window.__uid('HLD'), cashier, branchId, terminal, date: localISO(), items };
           heldSales.unshift(h);
           return h;
         },
@@ -2527,6 +2544,7 @@
         setTimeout(() => el.remove(), 3500);
       }
 
+      window.showToast = showToast;
       function closeModal() {
         modalContent.classList.remove('wide');
         modalOverlay.classList.remove('active');
@@ -5673,8 +5691,43 @@
 
       window.__editUser = (id) => openUserModal(id);
       window.__resetUserPwd = (id) => {
-        const u = users.find(x => x.id === id);
-        if (u) { LocalDataService.logAudit({ module: 'Users', action: 'Password Reset', details: `Triggered password reset for ${u.email}`, severity: 'warning' }); showToast(`Temporary password reset link sent to ${u.email}`, 'success'); }
+        const u = users.find(x => x.id === id); if (!u) return;
+        modalContent.innerHTML = `
+          <h3><i class="fas fa-key"></i> Reset password</h3>
+          <p style="font-size:.85rem;color:#64748b;margin-bottom:1rem">Set a new password for <b>${u.name}</b> (${u.email}). Tell them the new password in person; they can change it after signing in.</p>
+          <div class="form-group"><label>New password (min 6 characters)</label><input type="password" id="rpNew" autocomplete="new-password"></div>
+          <div class="form-group"><label>Confirm new password</label><input type="password" id="rpConf" autocomplete="new-password"></div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="rpSave">Reset password</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('rpSave').onclick = async () => {
+          const p = document.getElementById('rpNew').value;
+          if (p.length < 6) return showToast('Password must be at least 6 characters.', 'error');
+          if (p !== document.getElementById('rpConf').value) return showToast('Passwords do not match.', 'error');
+          if (!window.__acct) return showToast('Not connected to the cloud. Try again when online.', 'error');
+          try { await window.Sync.saveLogin(u, p, u.email); } catch (e) { return showToast('Could not save the new password. Check your connection.', 'error'); }
+          LocalDataService.logAudit({ module: 'Users', action: 'Password Reset', details: `Admin reset the password for ${u.email}`, severity: 'warning' });
+          closeModal(); showToast(`Password for ${u.name} has been reset.`, 'success');
+        };
+      };
+      // Any signed-in user changes their own password
+      window.__changeMyPassword = () => {
+        modalContent.innerHTML = `
+          <h3><i class="fas fa-lock"></i> Change my password</h3>
+          <div class="form-group"><label>Current password</label><input type="password" id="cpCur" autocomplete="current-password"></div>
+          <div class="form-group"><label>New password (min 6 characters)</label><input type="password" id="cpNew" autocomplete="new-password"></div>
+          <div class="form-group"><label>Confirm new password</label><input type="password" id="cpConf" autocomplete="new-password"></div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="cpSave">Update password</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('cpSave').onclick = async () => {
+          const c = document.getElementById('cpCur').value, p = document.getElementById('cpNew').value;
+          if (p.length < 6) return showToast('New password must be at least 6 characters.', 'error');
+          if (p !== document.getElementById('cpConf').value) return showToast('New passwords do not match.', 'error');
+          if (p === c) return showToast('New password must be different from the current one.', 'error');
+          const err = await SA.changePassword(c, p);
+          if (err) return showToast(err, 'error');
+          LocalDataService.logAudit({ module: 'Users', action: 'Password Changed', details: 'User changed their own password', severity: 'info' });
+          closeModal(); showToast('Your password has been updated.', 'success');
+        };
       };
       window.__toggleUserActive = (id) => {
         const u = users.find(x => x.id === id);
@@ -5890,6 +5943,20 @@ async function tryLogin(email,pw){const bad=m=>{toast(m||'Invalid email or passw
  if(email==='superadmin'){if(hashPw(pw,'superadmin')===c.saHash){openConsole();return{handled:true}}return bad('Invalid superadmin credentials')}
  if(c.maintenance)return bad(c.maintenanceMsg||'The system is under maintenance. Please try again later.');
  const r=await enter(email,hashPw(pw,email));if(r.err!==undefined)return bad(r.err);return{user:r.user}}
+async function changePassword(cur,nw){const u=AuthService.getCurrentUser(),f=await fb();if(!f||!window.__acct||!u)return'Not connected. Try again when you are online.';
+ try{const email=String(u.email).toLowerCase(),owner=window.__acct.id===KEY(email),path=(owner?'accounts/':'logins/')+KEY(email),rec=await f.get(path);
+  if(!rec||(owner?rec.passHash:rec.hash)!==hashPw(cur,email))return'Current password is incorrect.';
+  const h=hashPw(nw,email);await f.set(path,owner?{passHash:h}:{hash:h},true);if(lastAuth){lastAuth.hash=h;remember(window.__sessId)}return''}
+ catch(e){console.error(e);return'Could not update the password. Check your connection.'}}
+/* ---- landing page contact form (FormSubmit). The address is assembled at send time so it is never shown on the page ---- */
+const _m=()=>String.fromCharCode(98,114,105,103,104,116,109,101,115,104,46,97,112,112,64,103,109,97,105,108,46,99,111,109);
+async function contact(){const v=i=>($(i)||{}).value||'',n=v('ctName').trim(),e=v('ctEmail').trim(),m=v('ctMsg').trim();
+ if(v('ctHp'))return;if(!n||!/^\S+@\S+\.\S+$/.test(e)||m.length<5)return toast('Please enter your name, a valid email and a message.','error');
+ const b=$('ctBtn');b.disabled=true;b.textContent='Sending…';
+ try{const r=await fetch('https://formsubmit.co/ajax/'+_m(),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:n,email:e,phone:v('ctPhone'),message:m,_subject:'SuperPOS website enquiry from '+n,_replyto:e,_captcha:'false',_template:'table'})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||j.success==='false')throw new Error(j.message||'failed');
+  $('ctForm').innerHTML='<div style="text-align:center;padding:1rem"><i class="fas fa-circle-check" style="font-size:2.5rem;color:#10b981"></i><h3 style="margin:.6rem 0">Message sent</h3><p style="color:#64748b">Thank you. We will get back to you shortly.</p></div>'}
+ catch(x){b.disabled=false;b.textContent='Send message';toast('Could not send your message. Please try again.','error')}}
 /* Called on page load: signs the saved user straight back in (re-checks account status, subscription and password hash) */
 async function restore(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
@@ -5898,6 +5965,7 @@ async function restore(){
  try{const c=await getCfg(true);if(c.maintenance)return null;
   const r=await enter(s.email,s.hash);
   if(r.err===undefined){lastAuth.t=s.t;return r}
+  if(r.net&&window.Engine){const u=await Engine.offlineRestore(s);if(u){lastAuth={email:s.email,hash:s.hash,t:s.t};return{user:u}}}
   if(!r.net)forget();   /* a real rejection (password changed, suspended, expired…) ends the saved session; a network problem keeps it */
   return null}
  catch(e){console.error(e);return null}
@@ -5945,7 +6013,7 @@ function manage(id){const a=D.accounts.find(x=>x.id===id),c=cfgC;if(!a)return;co
  <div class="sa-pay"><b>Record payment</b><div class="sa-fg sa-payg"><div class="sa-f"><label>Amount</label><input id="p_amt" type="number" min="0" value="${a.fee||''}"></div><div class="sa-f"><label>Months</label><input id="p_mon" type="number" value="1" min="1"></div><div class="sa-f"><label>Reference</label><input id="p_ref" placeholder="e.g. MoMo ID"></div><button class="sa-b g big" onclick="SA.pay('${id}')">Add payment</button></div>
  <small>${(a.payments||[]).length?(a.payments||[]).slice().reverse().map(p=>`${p.date}: ${a.currency} ${Number(p.amount).toLocaleString()} for ${p.months} mo ${esc(p.ref||'')}`).join('<br>'):'No payments yet.'}</small></div>
  <div style="text-align:right;margin-top:.8rem"><button class="sa-b" onclick="SA.close()">Close</button></div></div></div>`}
-return{register,showLanding,showLogin,tryLogin,restore,remember,forget,manage,close:()=>{$('saModal').innerHTML=''},
+return{register,contact,changePassword,showLanding,showLogin,tryLogin,restore,remember,forget,manage,close:()=>{$('saModal').innerHTML=''},
  tab:t=>{tab=t;render()},reload:async()=>{await refresh();await render()},
  filter:q=>{q=q.toLowerCase();$('saList').innerHTML=acctTbl(D.accounts.filter(a=>(a.business+a.owner+a.email).toLowerCase().includes(q)),'accounts')},
  set:async(id,s)=>{const a=D.accounts.find(x=>x.id===id);await patch(id,{status:s},`${a.business} → ${s}`);toast(a.business+' → '+s);if($('saModal'))$('saModal').innerHTML=''},
@@ -5963,6 +6031,87 @@ return{register,showLanding,showLogin,tryLogin,restore,remember,forget,manage,cl
  pass:async()=>{const p=$('saPw').value;if(p.length<6)return toast('Min 6 characters','error');await saveCfg({saHash:hashPw(p,'superadmin')});log('Changed super admin password');toast('Password updated')},
  csv:()=>{const r=[['Business','Owner','Email','Phone','Plan','Fee','Currency','Paid until','Status','Registered','Max users']].concat(D.accounts.map(a=>[a.business,a.owner,a.email,a.phone,a.plan,a.fee,a.currency,a.paidUntil,a.status,a.createdAt,a.maxUsers]));const b=new Blob([r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='accounts.csv';l.click()}}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#efNewCat');if(!b)return;const n=prompt('New expense category name:');if(!n)return;if(!LocalDataService.addExpenseCategory(n))return alert('That category already exists.');const s=document.getElementById('efCategory');s.innerHTML=LocalDataService.getExpenseCategories().map(c=>`<option>${c}</option>`).join('');s.value=n.trim()});
+/* ===== Offline-first engine: IndexedDB, outbox, auto-sync, multi-terminal merge, crash recovery ===== */
+window.Engine=(function(){
+ const A=()=>__DB.arrays,LDS=LocalDataService,origSet=LDS.setIsOnline,origLoad=Sync.load,origStop=Sync.stop;
+ const DEV=(()=>{try{let d=localStorage.getItem('spos_dev');if(!d){d=__uid('DEV');localStorage.setItem('spos_dev',d)}return d}catch(e){return __uid('DEV')}})();
+ let db=null,sid=null,ob=[],manual=false,pushing=false,pulling=false,offlineBoot=false,lastHead=0,lastSnap='',tickN=0,timer=null,recovered=0,applying=false;
+ /* --- IndexedDB helpers --- */
+ const open=id=>new Promise((res,rej)=>{const r=indexedDB.open('superpos_'+id,1);r.onupgradeneeded=()=>['outbox','snap','meta'].forEach(n=>r.result.createObjectStore(n,n==='outbox'?{keyPath:'opId'}:undefined));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+ const tx=(st,m,fn)=>new Promise((res,rej)=>{if(!db)return res(null);const t=db.transaction(st,m),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)});
+ const put=(st,v,k)=>tx(st,'readwrite',o=>k===undefined?o.put(v):o.put(v,k)),get=(st,k)=>tx(st,'readonly',o=>o.get(k)),del=(st,k)=>tx(st,'readwrite',o=>o.delete(k)),all=st=>tx(st,'readonly',o=>o.getAll());
+ const day=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+ const clone=o=>JSON.parse(JSON.stringify(o));
+ /* --- status pill --- */
+ function refresh(){const b=$('networkToggleBtn');if(!b)return;const on=LDS.getIsOnline(),fl=ob.filter(o=>o.tries>=5).length+LDS.getSyncQueue().filter(q=>q.status==='failed'&&q.conflict).length,p=ob.length-ob.filter(o=>o.tries>=5).length;
+  let c,i,t;if(!on){c='offline';i='fa-wifi-slash';t='Offline'+(p?` · ${p} pending`:'')}else if(fl){c='failed';i='fa-triangle-exclamation';t=`Sync failed · ${fl}`}else if(p||pushing){c='pending';i='fa-rotate';t=`Pending sync · ${p}`}else{c='online';i='fa-wifi';t='Online · Synchronized'}
+  b.className='network-toggle-btn '+c;b.innerHTML=`<i class="fas ${i}"></i> <span id="networkStatusText">${t}</span>`;b.title=on?'Click to work offline':'Click to go back online'}
+ /* --- apply an operation to local state (idempotent: safe for own replay and remote ops) --- */
+ function conflict(m,sr,note){const q=LDS.getSyncQueue();if(q.some(x=>x.conflict&&x.productId===m.productId&&x.status==='failed'))return;
+  q.unshift({id:__uid('SQ'),saleId:m.reference||m.id,productId:m.productId,status:'failed',createdAt:localISO(),retries:0,conflict:`Stock conflict: product #${m.productId} is now ${sr.quantity} after merging updates from ${m.user||'another terminal'}${note||''}. Recount and adjust stock.`})}
+ function applyOp(op){
+  if(op.type==='sale'){const s=op.sale;if(A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus}));return true}
+  if(op.type==='stock'){const m=op.mov;if(A().stockMovements.some(x=>x.id===m.id))return false;
+   let sr=A().stockRecords.find(r=>r.productId===m.productId&&r.branchId===m.branchId);if(!sr){sr={productId:m.productId,branchId:m.branchId,quantity:0,expiryDate:''};A().stockRecords.push(sr)}
+   const prev=sr.quantity;sr.quantity=prev+m.qtyIn-m.qtyOut;A().stockMovements.unshift(Object.assign(clone(m),{prevQty:prev,newQty:sr.quantity}));
+   if(op.dev!==DEV&&sr.quantity<0&&prev>=0)conflict(m,sr,ob.some(o=>o.type==='stock'&&o.mov.productId===m.productId)?' (this terminal also changed it)':'');return true}
+  return false}
+ /* --- local-first capture: every sale / stock change is written to IndexedDB immediately --- */
+ function enqueue(op){op.opId=__uid('OP');op.ts=Date.now();op.dev=DEV;op.terminal=(AuthService.getCurrentUser()||{}).terminal||'';op.user=(AuthService.getCurrentUser()||{}).name||'';ob.push(op);put('outbox',op).catch(console.error);refresh();setTimeout(push,300);return op}
+ LDS.createSale=(orig=>function(){const off=!LDS.getIsOnline(),s=orig.apply(this,arguments);
+  s.syncStatus='pending';const q=LDS.getSyncQueue();if(!q.some(x=>x.saleId===s.id))q.unshift({id:__uid('SQ'),saleId:s.id,status:'pending',createdAt:s.date,retries:0,conflict:null});
+  enqueue({type:'sale',sale:clone(s),deduct:off});snapNow();return s})(LDS.createSale);
+ LDS.addStockMovement=(orig=>function(){orig.apply(this,arguments);if(applying)return;const m=A().stockMovements[0];if(m)enqueue({type:'stock',mov:clone(m)})})(LDS.addStockMovement);
+ LDS.setIsOnline=v=>{manual=!v;origSet(!!v&&navigator.onLine);refresh();if(LDS.getIsOnline())kick()};
+ LDS.processSync=()=>{if(!LDS.getIsOnline())return{error:'Cannot sync while terminal is offline.'};const n=ob.length;kick();return{synced:n,failed:0}};
+ LDS.retrySyncQueueItem=(orig=>function(id){orig.apply(this,arguments);const it=LDS.getSyncQueue().find(x=>x.id===id);ob.forEach(o=>{if(it&&o.type==='sale'&&o.sale.id===it.saleId){o.tries=0;o.next=0;put('outbox',o)}});kick()})(LDS.retrySyncQueueItem);
+ /* --- push: idempotent by operation id, so a retry can never create a duplicate sale --- */
+ async function push(){if(pushing||!sid||!ob.length||!LDS.getIsOnline()||offlineBoot)return;pushing=true;refresh();
+  try{const f=await fb();if(!f)throw new Error('Server unreachable');
+   for(const op of ob.slice().sort((a,b)=>a.ts-b.ts)){if(op.tries>=5||(op.next&&op.next>Date.now()))continue;
+    try{await f.set(`stores/${sid}/ops_${day(op.ts)}/${op.opId}`,op);await f.set(`stores/${sid}/meta/head`,{ts:Date.now(),dev:DEV});
+     await del('outbox',op.opId);ob=ob.filter(o=>o!==op);
+     if(op.type==='sale'){const s=A().sales.find(x=>x.id===op.sale.id);if(s)s.syncStatus='synced';LDS.getSyncQueue().forEach(q=>{if(q.saleId===op.sale.id)q.status='synced'});
+      if(op.deduct)op.sale.items.forEach(i=>LDS.addStockMovement({productId:i.productId,branchId:op.sale.branchId,qtyIn:0,qtyOut:i.qty,reason:'POS Sale (synced after offline)',user:op.sale.cashier,reference:op.sale.id}))}}
+    catch(e){op.tries=(op.tries||0)+1;op.next=Date.now()+Math.min(60000,2000*2**op.tries);await put('outbox',op);if(op.tries>=5&&op.type==='sale')LDS.getSyncQueue().forEach(q=>{if(q.saleId===op.sale.id){q.status='failed';q.conflict=q.conflict||'Could not upload: '+(e.message||e)}})}}
+  }catch(e){console.warn('push',e)}finally{pushing=false;refresh()}}
+ /* --- pull: merge what other terminals did (sales + stock deltas) --- */
+ async function pull(full){if(pulling||!sid||!LDS.getIsOnline()||offlineBoot)return;pulling=true;
+  try{const f=await fb();if(!f)return;const h=await f.get(`stores/${sid}/meta/head`);if(!full&&(!h||h.ts<=lastHead))return;
+   const days=[];for(let i=(full?7:1);i>=0;i--)days.push(day(Date.now()-i*864e5));let n=0;
+   for(const d of days){const docs=(await f.list(`stores/${sid}/ops_${d}`)).sort((a,b)=>a.ts-b.ts);applying=true;try{docs.forEach(o=>{if(applyOp(o))n++})}finally{applying=false}}
+   if(h)lastHead=h.ts;if(n&&!full)showToast(`${n} update(s) received from other terminals.`,'info');if(n)refreshView()}
+  catch(e){console.warn('pull',e)}finally{pulling=false}}
+ function refreshView(){const m=document.querySelector('.nav-item.active')?.dataset.module;if(m&&!document.querySelector('.modal-overlay.active')&&!document.activeElement?.matches?.('input,textarea,select'))try{document.querySelector('.nav-item.active').click()}catch(e){}}
+ function kick(){push();pull(false)}
+ /* --- snapshot for offline restart + crash recovery --- */
+ async function snapNow(){if(!db||!sid)return;try{const st={};Object.keys(A()).forEach(k=>st[k]=JSON.stringify(A()[k]));const j=JSON.stringify({st,settings:__DB.cfg(),roles:__ROLES,acct:window.__acct,user:AuthService.getCurrentUser(),savedAt:Date.now()});
+  await put('snap',JSON.parse(j),'state');localStorage.setItem('spos_last_store',sid)}catch(e){console.warn('snap',e)}}
+ async function boot(id){if(db&&sid===id){await replay();return}
+  sid=id;db=await open(id);ob=(await all('outbox'))||[];const run=await get('meta','run');offlineBoot=false;
+  await replay();if(run&&run.clean===false&&recovered)showToast(`Recovered ${recovered} unsynced transaction(s) after an unexpected shutdown.`,'success');
+  await put('meta',{dev:DEV,at:Date.now(),clean:false},'run');try{localStorage.setItem('spos_last_store',id)}catch(e){}
+  clearInterval(timer);timer=setInterval(tick,1000);pull(true).then(kick);refresh()}
+ async function replay(){recovered=0;applying=true;try{ob.slice().sort((a,b)=>a.ts-b.ts).forEach(o=>{if(applyOp(o))recovered++})}finally{applying=false}}
+ function tick(){tickN++;refresh();if(tickN%3===0)snapNow();if(tickN%8===0)push();if(tickN%20===0)pull(false);
+  if(offlineBoot&&navigator.onLine&&!manual&&tickN%5===0)reattach()}
+ async function reattach(){try{const f=await fb();if(!f)return;origSet(true);offlineBoot=false;await Sync.load(sid,{});showToast('Back online. Synchronizing offline sales…','success');kick()}catch(e){offlineBoot=true;origSet(false)}}
+ /* offline restart: rebuild the app from the IndexedDB snapshot */
+ async function offlineRestore(s){try{const id=localStorage.getItem('spos_last_store');if(!id)return null;sid=id;db=await open(id);const st=await get('snap','state');if(!st||!st.user||String(st.user.email).toLowerCase()!==s.email)return null;
+  Object.keys(A()).forEach(k=>{if(st.st[k]!=null)A()[k].splice(0,A()[k].length,...JSON.parse(st.st[k]))});Object.assign(__DB.cfg(),st.settings);Object.keys(st.roles||{}).forEach(r=>__ROLES[r]=st.roles[r]);
+  window.__acct=st.acct;window.__cur=__DB.cfg().currencyCode||'UGX';ob=(await all('outbox'))||[];offlineBoot=true;origSet(false);await replay();
+  clearInterval(timer);timer=setInterval(tick,1000);return st.user}catch(e){console.error(e);return null}}
+ async function stop(){clearInterval(timer);timer=null;if(db){try{await Promise.race([push(),new Promise(r=>setTimeout(r,3000))]);await put('meta',{dev:DEV,at:Date.now(),clean:true},'run')}catch(e){}db.close();db=null}sid=null;ob=[];offlineBoot=false;lastHead=0}
+ Sync.load=async function(id){const ok=await origLoad.apply(this,arguments);if(ok){try{await boot(id)}catch(e){console.error('Engine boot',e)}}return ok};
+ Sync.stop=async function(){await stop();return origStop.apply(this,arguments)};
+ window.addEventListener('online',()=>{if(!manual){origSet(true);refresh();kick()}});
+ window.addEventListener('offline',()=>{origSet(false);refresh()});
+ window.addEventListener('pagehide',()=>{if(db){try{put('meta',{dev:DEV,at:Date.now(),clean:true},'run')}catch(e){}}});
+ window.addEventListener('pageshow',()=>{if(db)put('meta',{dev:DEV,at:Date.now(),clean:false},'run')});
+ const st=document.createElement('style');st.textContent='.network-toggle-btn.pending{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.network-toggle-btn.failed{background:#fee2e2!important;color:#b91c1c!important;border-color:#fca5a5!important}';document.head.appendChild(st);
+ if(!navigator.onLine)origSet(false);
+ return{kick,offlineRestore,status:()=>({pending:ob.length,online:LDS.getIsOnline()})}})();
+
 (async()=>{Sync.stop();let r=null;try{r=await SA.restore()}catch(e){console.error(e)}
  if(r&&r.user&&window.__enterApp)window.__enterApp(r.user,true);else SA.showLanding()})();
 
