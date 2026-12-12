@@ -1228,7 +1228,7 @@
       <form id="loginForm">
         <div class="form-group">
           <label>Email or Username</label>
-          <input type="text" id="loginEmail" placeholder="you@business.com" autocomplete="username" required>
+          <input type="text" id="loginEmail" placeholder="Username or email" autocomplete="username" required>
         </div>
         <div class="form-group">
           <label>Password</label>
@@ -1456,6 +1456,7 @@
     /* ============================================================
        LOCAL DATA & ERP ENGINE
        ============================================================ */
+    window.__lid = u => String((u && (u.username || u.email)) || '').trim().toLowerCase();
     window.__uid = (p, t) => p + '-' + (t ? String(t).replace(/\W/g, '') + '-' : '') + Date.now().toString(36).toUpperCase() + '-' + crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase().padStart(4, '0').slice(0, 5);
     const LocalDataService = (() => {
       let isOnline = true;
@@ -2592,11 +2593,11 @@
           const ss = window.__DB.arrays.sessions, nowS = localISO().slice(0, 19).replace('T', ' ');
           let ses = null;
           if (restored) {
-            try { const sid0 = (JSON.parse(localStorage.getItem('spos_session') || 'null') || {}).sessId; ses = ss.find(x => x.id === sid0 && !x.logoutAt && x.email === found.email) || null; } catch (e) {}
+            try { const sid0 = (JSON.parse(localStorage.getItem('spos_session') || 'null') || {}).sessId; ses = ss.find(x => x.id === sid0 && !x.logoutAt && x.email === __lid(found)) || null; } catch (e) {}
           }
           if (!ses) {
-            ss.forEach(x => { if (!x.logoutAt && x.email === found.email) x.logoutAt = nowS; });
-            ses = { id: 'SES-' + (Math.max(0, ...ss.map(x => parseInt(String(x.id).slice(4)) || 0)) + 1), user: found.name, email: found.email, role: found.roleLabel, branch: found.branch, terminal: found.terminal || '', loginAt: nowS, logoutAt: null };
+            ss.forEach(x => { if (!x.logoutAt && x.email === __lid(found)) x.logoutAt = nowS; });
+            ses = { id: 'SES-' + (Math.max(0, ...ss.map(x => parseInt(String(x.id).slice(4)) || 0)) + 1), user: found.name, email: __lid(found), role: found.roleLabel, branch: found.branch, terminal: found.terminal || '', loginAt: nowS, logoutAt: null };
             ss.unshift(ses); if (ss.length > 1500) ss.length = 1500;
           }
           window.__sessId = ses.id;
@@ -5669,13 +5670,13 @@
         if (!tbody) return;
         const q = userSearchTerm.toLowerCase();
         const filtered = users.filter(u => {
-          const matchQ = !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.branch.toLowerCase().includes(q);
+          const matchQ = !q || u.name.toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.username || '').toLowerCase().includes(q) || u.branch.toLowerCase().includes(q);
           const matchR = userRoleFilter === 'all' || u.roleKey === userRoleFilter;
           return matchQ && matchR;
         });
         tbody.innerHTML = filtered.map(u => `
           <tr>
-            <td><div class="user-cell"><div class="user-avatar-sm">${u.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div><div class="u-name">${u.name}</div><div class="u-email">${u.email}</div></div></div></td>
+            <td><div class="user-cell"><div class="user-avatar-sm">${u.name.split(' ').map(n=>n[0]).join('').slice(0,2)}</div><div><div class="u-name">${u.name}</div><div class="u-email">${u.username ? '@' + u.username : ''}${u.username && u.email ? ' · ' : ''}${u.email || ''}</div></div></div></td>
             <td><span class="role-badge ${u.roleKey}">${u.roleLabel}</span></td>
             <td>${u.branch} · <span class="sku-mono">${u.terminal}</span></td>
             <td style="font-size:0.8rem;color:#64748b;">${u.lastLogin}</td>
@@ -5694,7 +5695,7 @@
         const u = users.find(x => x.id === id); if (!u) return;
         modalContent.innerHTML = `
           <h3><i class="fas fa-key"></i> Reset password</h3>
-          <p style="font-size:.85rem;color:#64748b;margin-bottom:1rem">Set a new password for <b>${u.name}</b> (${u.email}). Tell them the new password in person; they can change it after signing in.</p>
+          <p style="font-size:.85rem;color:#64748b;margin-bottom:1rem">Set a new password for <b>${u.name}</b> (${__lid(u)}). Tell them the new password in person; they can change it after signing in.</p>
           <div class="form-group"><label>New password (min 6 characters)</label><input type="password" id="rpNew" autocomplete="new-password"></div>
           <div class="form-group"><label>Confirm new password</label><input type="password" id="rpConf" autocomplete="new-password"></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="rpSave">Reset password</button></div>`;
@@ -5704,8 +5705,8 @@
           if (p.length < 6) return showToast('Password must be at least 6 characters.', 'error');
           if (p !== document.getElementById('rpConf').value) return showToast('Passwords do not match.', 'error');
           if (!window.__acct) return showToast('Not connected to the cloud. Try again when online.', 'error');
-          try { await window.Sync.saveLogin(u, p, u.email); } catch (e) { return showToast('Could not save the new password. Check your connection.', 'error'); }
-          LocalDataService.logAudit({ module: 'Users', action: 'Password Reset', details: `Admin reset the password for ${u.email}`, severity: 'warning' });
+          try { await window.Sync.saveLogin(u, p, __lid(u)); } catch (e) { return showToast('Could not save the new password. Check your connection.', 'error'); }
+          LocalDataService.logAudit({ module: 'Users', action: 'Password Reset', details: `Admin reset the password for ${__lid(u)}`, severity: 'warning' });
           closeModal(); showToast(`Password for ${u.name} has been reset.`, 'success');
         };
       };
@@ -5734,7 +5735,7 @@
         if (!u) return;
         if (u.id === AuthService.getCurrentUser()?.id) { showToast('Cannot deactivate your own active session.', 'error'); return; }
         u.active = !u.active;
-        LocalDataService.logAudit({ module: 'Users', action: 'Account Status Changed', details: `${u.email} set to ${u.active ? 'active' : 'inactive'}`, severity: 'warning' });
+        LocalDataService.logAudit({ module: 'Users', action: 'Account Status Changed', details: `${__lid(u)} set to ${u.active ? 'active' : 'inactive'}`, severity: 'warning' });
         showToast(`${u.name} ${u.active ? 'activated' : 'deactivated'}.`, 'success'); renderUsersModule();
       };
 
@@ -5743,7 +5744,8 @@
         const u = editing ? users.find(x => x.id === id) : null;
         modalContent.innerHTML = `
           <h3><i class="fas ${editing ? 'fa-user-pen' : 'fa-user-plus'}"></i> ${editing ? 'Edit Staff User' : 'Add Staff User'}</h3>
-          <div class="form-row"><div class="form-group"><label>Full Name</label><input type="text" id="ufName" value="${u ? u.name : ''}" required></div><div class="form-group"><label>Email</label><input type="email" id="ufEmail" value="${u ? u.email : ''}" required></div></div>
+          <div class="form-row"><div class="form-group"><label>Full Name</label><input type="text" id="ufName" value="${u ? u.name : ''}" required></div><div class="form-group"><label>Username <span style="font-weight:400;color:#94a3b8">(used to sign in)</span></label><input type="text" id="ufUser" value="${u ? (u.username || '') : ''}" placeholder="e.g. amina.k" autocapitalize="none" autocomplete="off"></div></div>
+          <div class="form-group"><label>Email <span style="font-weight:400;color:#94a3b8">(optional)</span></label><input type="email" id="ufEmail" value="${u ? (u.email || '') : ''}"></div>
           <div class="form-group"><label>Password ${editing ? '(leave blank to keep current)' : ''}</label><div style="display:flex;gap:0.5rem;"><input type="password" id="ufPass" autocomplete="new-password" placeholder="Minimum 6 characters"><button type="button" class="btn-secondary" id="ufShow" title="Show / hide"><i class="fas fa-eye"></i></button><button type="button" class="btn-secondary" id="ufGen">Generate</button></div></div>
           <div class="form-row">
             <div class="form-group"><label>Role</label><select id="ufRole">${Object.entries(roleLabels).map(([k, v]) => `<option value="${k}" ${u?.roleKey === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
@@ -5758,22 +5760,31 @@
         document.getElementById('modalCancel').onclick = closeModal;
         document.getElementById('ufShow').onclick = () => { const p = document.getElementById('ufPass'); p.type = p.type === 'password' ? 'text' : 'password'; };
         document.getElementById('ufGen').onclick = () => { const c = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let g = ''; for (let k = 0; k < 10; k++) g += c[Math.floor(Math.random() * c.length)]; const p = document.getElementById('ufPass'); p.value = g; p.type = 'text'; };
-        document.getElementById('modalSave').onclick = () => {
-          const pw = document.getElementById('ufPass').value; const oldEmail = editing ? u.email : null;
+        document.getElementById('modalSave').onclick = async () => {
+          const pw = document.getElementById('ufPass').value; const oldLid = editing ? __lid(u) : null;
           const name = document.getElementById('ufName').value.trim();
           const email = document.getElementById('ufEmail').value.trim();
+          const username = document.getElementById('ufUser').value.trim().toLowerCase();
           const roleKey = document.getElementById('ufRole').value;
-          if (!name || !email) { showToast('Name and email are required.', 'error'); return; }
+          if (!name) { showToast('Full name is required.', 'error'); return; }
+          if (!username && !email) { showToast('Enter a username (or an email) so this person can sign in.', 'error'); return; }
+          if (username && !/^[a-z0-9._-]{3,30}$/.test(username)) { showToast('Username: 3–30 characters, letters, numbers, dot, dash or underscore, no spaces.', 'error'); return; }
+          if (username === 'superadmin') { showToast('That username is reserved.', 'error'); return; }
+          if (email && !/^\S+@\S+\.\S+$/.test(email)) { showToast('Enter a valid email or leave it blank.', 'error'); return; }
+          const newLid = (username || email).toLowerCase();
+          if (users.some(x => x !== u && (__lid(x) === newLid || (x.email || '').toLowerCase() === newLid || (x.username || '') === newLid))) { showToast('That username/email is already used by another staff member.', 'error'); return; }
+          if (editing && newLid !== oldLid && !pw) { showToast('Because the sign-in name changed, please set a new password for this user.', 'error'); return; }
           if ((!editing && pw.length < 6) || (editing && pw && pw.length < 6)) { showToast('Password must be at least 6 characters.', 'error'); return; }
           if (!editing && window.__acct && users.length >= (window.__acct.maxUsers || 999)) { showToast(`Your plan allows ${window.__acct.maxUsers} staff users. Contact support to upgrade.`, 'error'); return; }
+          if (await window.Sync.loginTaken(newLid, oldLid)) { showToast('That username is already taken. Try another (for example add your shop name).', 'error'); return; }
           if (editing) {
-            Object.assign(u, { name, email, roleKey, roleLabel: roleLabels[roleKey], branch: document.getElementById('ufBranch').value, terminal: document.getElementById('ufTerminal').value, active: document.getElementById('ufActive').value === 'true' });
+            Object.assign(u, { name, email, username, roleKey, roleLabel: roleLabels[roleKey], branch: document.getElementById('ufBranch').value, terminal: document.getElementById('ufTerminal').value, active: document.getElementById('ufActive').value === 'true' });
             showToast(`User ${name} updated.`, 'success');
           } else {
-            users.push({ id: Math.max(0, ...users.map(x => x.id)) + 1, name, email, roleKey, roleLabel: roleLabels[roleKey], branch: document.getElementById('ufBranch').value, terminal: document.getElementById('ufTerminal').value, active: document.getElementById('ufActive').value === 'true', lastLogin: 'Never' });
+            users.push({ id: Math.max(0, ...users.map(x => x.id)) + 1, name, email, username, roleKey, roleLabel: roleLabels[roleKey], branch: document.getElementById('ufBranch').value, terminal: document.getElementById('ufTerminal').value, active: document.getElementById('ufActive').value === 'true', lastLogin: 'Never' });
             showToast(`User ${name} created.`, 'success');
           }
-          window.Sync.saveLogin(editing ? u : users[users.length - 1], pw, oldEmail);
+          window.Sync.saveLogin(editing ? u : users[users.length - 1], pw, oldLid);
           closeModal(); renderUsersModule();
         };
       }
@@ -5883,14 +5894,16 @@ window.Sync=(function(){
  async function flush(){if(!sid||busy)return;const f=await fb();if(!f)return;busy=true;
   try{for(const k of keys()){const c=cur(k);if(c!==last[k]){bar('Saving…');await f.set(`stores/${sid}/data/${k}`,{json:c,updatedAt:Date.now()});last[k]=c}}bar('Cloud synced')}catch(e){bar('Sync error · retrying');console.error(e)}busy=false}
  async function stop(){try{await flush()}catch(e){}clearInterval(timer);timer=null;sid=null;if(def)reset()}
- async function saveLogin(u,pw,oldEmail){const f=await fb();if(!f||!window.__acct)return;let hash=pw?hashPw(pw,u.email):null;
-  if(!hash){const o=await f.get('logins/'+KEY(oldEmail||u.email));hash=o&&o.hash}
-  if(oldEmail&&oldEmail.toLowerCase()!==u.email.toLowerCase())await f.del('logins/'+KEY(oldEmail));
-  await f.set('logins/'+KEY(u.email),{email:u.email.toLowerCase(),name:u.name,role:u.roleLabel,storeId:window.__acct.id,hash})}
+ const LID=u=>String(u.username||u.email||'').trim().toLowerCase();
+ async function loginTaken(lid,oldLid){if(!lid||lid===oldLid)return false;const f=await fb();if(!f||!window.__acct)return false;try{return !!(await f.get('logins/'+KEY(lid))||await f.get('accounts/'+KEY(lid)))}catch(e){return false}}
+ async function saveLogin(u,pw,oldLid){const f=await fb();if(!f||!window.__acct)return;const lid=LID(u);let hash=pw?hashPw(pw,lid):null;
+  if(!hash){const o=await f.get('logins/'+KEY(oldLid||lid));hash=o&&o.hash}
+  if(oldLid&&oldLid.toLowerCase()!==lid)await f.del('logins/'+KEY(oldLid));
+  await f.set('logins/'+KEY(lid),{email:lid,username:u.username||'',contactEmail:u.email||'',name:u.name,role:u.roleLabel,storeId:window.__acct.id,hash})}
  window.addEventListener('beforeunload',()=>{flush()});
  function exportAll(){const d={};Object.keys(A()).forEach(k=>d[k]=JSON.parse(JSON.stringify(A()[k])));return{app:'superpos',version:1,exportedAt:new Date().toISOString(),store:__DB.cfg().storeName,data:d,settings:JSON.parse(cur('settings')),roles:JSON.parse(cur('roles'))}}
  function importAll(o){if(!o||o.app!=='superpos'||!o.data)throw new Error('This is not a SuperPOS backup file.');Object.keys(A()).forEach(k=>{if(Array.isArray(o.data[k]))A()[k].splice(0,A()[k].length,...o.data[k])});if(o.settings)Object.assign(__DB.cfg(),o.settings);if(o.roles)Object.keys(o.roles).forEach(r=>__ROLES[r]=o.roles[r]);window.__cur=__DB.cfg().currencyCode||window.__cur}
- return{load,stop,flush,saveLogin,exportAll,importAll}})();
+ return{load,stop,flush,saveLogin,loginTaken,exportAll,importAll}})();
 
 /* ===== Landing, login and Super Admin ===== */
 window.SA=(function(){
@@ -5933,7 +5946,7 @@ async function enter(email,h){
   const c=await getCfg(),se=subErr(a,c);if(se)return{err:se};
   window.__acct=Object.assign({id:sid},a);
   if(!await Sync.load(sid,{storeName:a.business,currencyCode:a.currency||'UGX'}))return{err:'Could not load store data.',net:true};
-  let user;if(staff){user=__DB.arrays.users.find(x=>x.email.toLowerCase()===email);if(!user||!user.active){await Sync.stop();return{err:'This user account is deactivated.'}}}
+  let user;if(staff){user=__DB.arrays.users.find(x=>String(x.username||x.email||'').toLowerCase()===email);if(!user||!user.active){await Sync.stop();return{err:'This user account is deactivated.'}}}
   else user={id:0,name:a.owner,email,business:a.business,roleKey:'admin',roleLabel:'Administrator',branch:__DB.arrays.branches[0].name,terminal:'T-01',active:true,lastLogin:'now'};
   f.set('accounts/'+sid,{lastLogin:today()},true).catch(()=>{});
   lastAuth={email,hash:h,t:Date.now()};
@@ -5944,7 +5957,7 @@ async function tryLogin(email,pw){const bad=m=>{toast(m||'Invalid email or passw
  if(c.maintenance)return bad(c.maintenanceMsg||'The system is under maintenance. Please try again later.');
  const r=await enter(email,hashPw(pw,email));if(r.err!==undefined)return bad(r.err);return{user:r.user}}
 async function changePassword(cur,nw){const u=AuthService.getCurrentUser(),f=await fb();if(!f||!window.__acct||!u)return'Not connected. Try again when you are online.';
- try{const email=String(u.email).toLowerCase(),owner=window.__acct.id===KEY(email),path=(owner?'accounts/':'logins/')+KEY(email),rec=await f.get(path);
+ try{const email=__lid(u),owner=window.__acct.id===KEY(email),path=(owner?'accounts/':'logins/')+KEY(email),rec=await f.get(path);
   if(!rec||(owner?rec.passHash:rec.hash)!==hashPw(cur,email))return'Current password is incorrect.';
   const h=hashPw(nw,email);await f.set(path,owner?{passHash:h}:{hash:h},true);if(lastAuth){lastAuth.hash=h;remember(window.__sessId)}return''}
  catch(e){console.error(e);return'Could not update the password. Check your connection.'}}
@@ -6097,7 +6110,7 @@ window.Engine=(function(){
   if(offlineBoot&&navigator.onLine&&!manual&&tickN%5===0)reattach()}
  async function reattach(){try{const f=await fb();if(!f)return;origSet(true);offlineBoot=false;await Sync.load(sid,{});showToast('Back online. Synchronizing offline sales…','success');kick()}catch(e){offlineBoot=true;origSet(false)}}
  /* offline restart: rebuild the app from the IndexedDB snapshot */
- async function offlineRestore(s){try{const id=localStorage.getItem('spos_last_store');if(!id)return null;sid=id;db=await open(id);const st=await get('snap','state');if(!st||!st.user||String(st.user.email).toLowerCase()!==s.email)return null;
+ async function offlineRestore(s){try{const id=localStorage.getItem('spos_last_store');if(!id)return null;sid=id;db=await open(id);const st=await get('snap','state');if(!st||!st.user||__lid(st.user)!==s.email)return null;
   Object.keys(A()).forEach(k=>{if(st.st[k]!=null)A()[k].splice(0,A()[k].length,...JSON.parse(st.st[k]))});Object.assign(__DB.cfg(),st.settings);Object.keys(st.roles||{}).forEach(r=>__ROLES[r]=st.roles[r]);
   window.__acct=st.acct;window.__cur=__DB.cfg().currencyCode||'UGX';ob=(await all('outbox'))||[];offlineBoot=true;origSet(false);await replay();
   clearInterval(timer);timer=setInterval(tick,1000);return st.user}catch(e){console.error(e);return null}}
