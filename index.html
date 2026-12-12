@@ -610,11 +610,12 @@
       background: #fff;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
+      min-width: 0;
     }
     .pos-product-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
     .pp-sku { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-muted); }
-    .pp-name { font-weight: 700; font-size: 0.86rem; margin: 0.25rem 0; color: var(--text); }
+    .pp-name { font-weight: 700; font-size: 0.86rem; line-height: 1.3; margin: 0.25rem 0 0.4rem; color: var(--text); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
     .pp-price { font-weight: 800; font-size: 1rem; color: var(--primary); }
     .pp-stock { font-size: 0.72rem; margin-top: 0.2rem; }
 
@@ -2549,8 +2550,40 @@
         if (!LocalDataService.getBranches().some(b => b.name === found.branch)) found.branch = LocalDataService.getBranches()[0].name;
         if (!found.active) { showToast('This user account is deactivated.', 'error'); return; }
 
+        enterApp(found, false);
+      });
+
+      // Clears every per-user screen state so the next person who signs in starts clean.
+      function resetUIState() {
+        posCart = []; posDiscount = 0; posCategoryFilter = 'all'; posSearchQuery = ''; activeSalesSubTab = 'pos';
+        productSearchTerm = ''; productCategoryFilter = 'all';
+        userSearchTerm = ''; userRoleFilter = 'all'; permCategoryFilter = 'all'; activeUserSubTab = 'list';
+        activeStockSubTab = 'overview'; stockBranchFilter = 'all';
+        activeSettingsTab = 'general'; activeExpenseSubTab = 'list'; activeShiftSubTab = 'current'; activeSupplierSubTab = 'directory';
+        const gs = document.getElementById('globalSearch'); if (gs) gs.value = '';
+        pageContent.innerHTML = '';
+        closeModal();
+      }
+
+      // Shared by a fresh sign-in and by restoring a saved session after a page refresh.
+      function enterApp(found, restored) {
+        resetUIState();
+        if (!LocalDataService.getBranches().some(b => b.name === found.branch)) found.branch = LocalDataService.getBranches()[0].name;
         AuthService.login(found);
-        { const ss = window.__DB.arrays.sessions, ses = { id: 'SES-' + (Math.max(0, ...ss.map(x => parseInt(String(x.id).slice(4)) || 0)) + 1), user: found.name, email: found.email, role: found.roleLabel, branch: found.branch, terminal: found.terminal || '', loginAt: localISO().slice(0, 19).replace('T', ' '), logoutAt: null }; ss.unshift(ses); if (ss.length > 1500) ss.length = 1500; window.__sessId = ses.id; }
+        {
+          const ss = window.__DB.arrays.sessions, nowS = localISO().slice(0, 19).replace('T', ' ');
+          let ses = null;
+          if (restored) {
+            try { const sid0 = (JSON.parse(localStorage.getItem('spos_session') || 'null') || {}).sessId; ses = ss.find(x => x.id === sid0 && !x.logoutAt && x.email === found.email) || null; } catch (e) {}
+          }
+          if (!ses) {
+            ss.forEach(x => { if (!x.logoutAt && x.email === found.email) x.logoutAt = nowS; });
+            ses = { id: 'SES-' + (Math.max(0, ...ss.map(x => parseInt(String(x.id).slice(4)) || 0)) + 1), user: found.name, email: found.email, role: found.roleLabel, branch: found.branch, terminal: found.terminal || '', loginAt: nowS, logoutAt: null };
+            ss.unshift(ses); if (ss.length > 1500) ss.length = 1500;
+          }
+          window.__sessId = ses.id;
+        }
+        const landingEl = document.getElementById('landing'); if (landingEl) landingEl.style.display = 'none';
         loginScreen.style.display = 'none';
         appShell.classList.add('active');
 
@@ -2560,21 +2593,32 @@
 
         applySidebarGuards();
         updateSyncBadge();
-        const defaultMod = AuthService.can(AuthService.PERMISSIONS.PROCESS_SALE) ? 'sales' : 'dashboard';
-        navigateTo(defaultMod);
-        showToast(`Welcome back, ${found.name} (${found.roleLabel})`, 'success');
-      });
+        if (window.SA) SA.remember(window.__sessId);
+        let mod = AuthService.can(AuthService.PERMISSIONS.PROCESS_SALE) ? 'sales' : 'dashboard';
+        if (restored) {
+          try {
+            const lm = localStorage.getItem('spos_last_mod');
+            const nav = lm && document.querySelector('.nav-item[data-module="' + lm + '"]');
+            if (nav && nav.style.display !== 'none') mod = lm;
+          } catch (e) {}
+        }
+        navigateTo(mod);
+        if (!restored) showToast(`Welcome back, ${found.name} (${found.roleLabel})`, 'success');
+      }
+      window.__enterApp = enterApp;
 
       document.getElementById('logoutBtn').addEventListener('click', async () => {
         window.__endSession(); await window.Sync.stop(); window.__acct = null;
+        if (window.SA) SA.forget();
         AuthService.logout();
+        resetUIState();
         appShell.classList.remove('active');
         loginScreen.style.display = 'none';
         if (window.SA) SA.showLanding();
       });
 
       window.__endSession = () => { const s = window.__DB.arrays.sessions.find(x => x.id === window.__sessId); if (s && !s.logoutAt) s.logoutAt = localISO().slice(0, 19).replace('T', ' '); window.__sessId = null; };
-      window.addEventListener('beforeunload', () => window.__endSession());
+      // (Sign-out time is recorded only on an explicit Sign Out; a page refresh keeps the session.)
 
       // Network Online/Offline Simulator
       document.getElementById('networkToggleBtn').addEventListener('click', () => {
@@ -2632,6 +2676,7 @@
       }
 
       function navigateTo(mod) {
+        try { localStorage.setItem('spos_last_mod', mod); } catch (e) {}
         document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.module === mod));
         sidebar.classList.remove('open');
         const routes = {
@@ -4832,6 +4877,7 @@
         renderPOSProducts(); renderPOSCart();
 
         const searchInput = document.getElementById('posBarcodeInput');
+        searchInput.value = posSearchQuery;
         searchInput.addEventListener('input', (e) => { posSearchQuery = e.target.value; renderPOSProducts(); });
         searchInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && posSearchQuery.trim()) {
@@ -5701,7 +5747,14 @@
         }
       });
 
-      modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) closeModal(); });
+      // Close on backdrop click only if the press ALSO started on the backdrop.
+      // (Dragging to select text inside an input and releasing outside the box used to close the modal.)
+      let overlayPressStartedOnBackdrop = false;
+      modalOverlay.addEventListener('pointerdown', (e) => { overlayPressStartedOnBackdrop = (e.target === modalOverlay); });
+      modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay && overlayPressStartedOnBackdrop) closeModal();
+        overlayPressStartedOnBackdrop = false;
+      });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal(); });
       menuToggle?.addEventListener('click', (e) => { e.stopPropagation(); sidebar.classList.toggle('open'); });
       document.addEventListener('click', (e) => {
@@ -5812,22 +5865,43 @@ function show(w){$('landing').style.display=w==='l'?'block':'none';$('loginScree
 function showLanding(){show('l');banner();form();window.scrollTo(0,0)}
 function showLogin(){show('g');banner()}
 const subErr=(a,c)=>{if(a.plan!=='paid'||!a.paidUntil)return'';return today()>addDays(a.paidUntil,+c.graceDays||0)?`Your subscription expired on ${a.paidUntil}. Please contact support to renew.`:''};
+/* ---- saved session (survives page refresh) ---- */
+const SK='spos_session',SESS_TTL=12*3600*1000;let lastAuth=null;
+function forget(){try{localStorage.removeItem(SK);localStorage.removeItem('spos_last_mod')}catch(e){}lastAuth=null}
+function remember(sessId){if(!lastAuth)return;try{localStorage.setItem(SK,JSON.stringify({email:lastAuth.email,hash:lastAuth.hash,t:lastAuth.t,sessId:sessId||null}))}catch(e){}}
+function splash(on){let e=$('sessSplash');if(!e){if(!on)return;e=document.createElement('div');e.id='sessSplash';e.style.cssText='position:fixed;inset:0;z-index:99999;background:#f8fafc;display:flex;align-items:center;justify-content:center;gap:.7rem;font:600 1rem Inter,system-ui,sans-serif;color:#475569';e.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Restoring your session…';document.body.appendChild(e)}e.style.display=on?'flex':'none'}
+/* Verifies credentials (hash) and loads the store; shared by sign-in and session restore */
+async function enter(email,h){
+ const f=await fb();if(!f)return{err:'Cannot reach the server. Check your internet connection.',net:true};
+ try{let a=await f.get('accounts/'+KEY(email)),sid=KEY(email),staff=false;
+  if(a){if(a.passHash!==h)return{err:''}}else{const l=await f.get('logins/'+KEY(email));if(!l||l.hash!==h)return{err:''};sid=l.storeId;staff=true;a=await f.get('accounts/'+sid);if(!a)return{err:''}}
+  if(a.status==='pending')return{err:'Your account is still awaiting approval.'};
+  if(a.status!=='approved')return{err:'This account is '+a.status+'. Contact support.'};
+  const c=await getCfg(),se=subErr(a,c);if(se)return{err:se};
+  window.__acct=Object.assign({id:sid},a);
+  if(!await Sync.load(sid,{storeName:a.business,currencyCode:a.currency||'UGX'}))return{err:'Could not load store data.',net:true};
+  let user;if(staff){user=__DB.arrays.users.find(x=>x.email.toLowerCase()===email);if(!user||!user.active){await Sync.stop();return{err:'This user account is deactivated.'}}}
+  else user={id:0,name:a.owner,email,business:a.business,roleKey:'admin',roleLabel:'Administrator',branch:__DB.arrays.branches[0].name,terminal:'T-01',active:true,lastLogin:'now'};
+  f.set('accounts/'+sid,{lastLogin:today()},true).catch(()=>{});
+  lastAuth={email,hash:h,t:Date.now()};
+  return{user}}catch(e){console.error(e);return{err:'Sign-in failed. Check your connection and Firebase rules.',net:true}}}
 async function tryLogin(email,pw){const bad=m=>{toast(m||'Invalid email or password','error');return{handled:true}};
  const c=await getCfg(true);
  if(email==='superadmin'){if(hashPw(pw,'superadmin')===c.saHash){openConsole();return{handled:true}}return bad('Invalid superadmin credentials')}
  if(c.maintenance)return bad(c.maintenanceMsg||'The system is under maintenance. Please try again later.');
- const f=await fb();if(!f)return bad('Cannot reach the server. Check your internet connection.');
- try{const h=hashPw(pw,email);let a=await f.get('accounts/'+KEY(email)),sid=KEY(email),staff=false;
-  if(a){if(a.passHash!==h)return bad()}else{const l=await f.get('logins/'+KEY(email));if(!l||l.hash!==h)return bad();sid=l.storeId;staff=true;a=await f.get('accounts/'+sid);if(!a)return bad()}
-  if(a.status==='pending')return bad('Your account is still awaiting approval.');
-  if(a.status!=='approved')return bad('This account is '+a.status+'. Contact support.');
-  const se=subErr(a,c);if(se)return bad(se);
-  window.__acct=Object.assign({id:sid},a);
-  if(!await Sync.load(sid,{storeName:a.business,currencyCode:a.currency||'UGX'}))return bad('Could not load store data.');
-  let user;if(staff){user=__DB.arrays.users.find(x=>x.email.toLowerCase()===email);if(!user||!user.active){await Sync.stop();return bad('This user account is deactivated.')}}
-  else user={id:0,name:a.owner,email,business:a.business,roleKey:'admin',roleLabel:'Administrator',branch:__DB.arrays.branches[0].name,terminal:'T-01',active:true,lastLogin:'now'};
-  f.set('accounts/'+sid,{lastLogin:today()},true).catch(()=>{});
-  return{user}}catch(e){console.error(e);return bad('Sign-in failed. Check your connection and Firebase rules.')}}
+ const r=await enter(email,hashPw(pw,email));if(r.err!==undefined)return bad(r.err);return{user:r.user}}
+/* Called on page load: signs the saved user straight back in (re-checks account status, subscription and password hash) */
+async function restore(){
+ let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+ if(!s||!s.email||!s.hash||!(Date.now()-s.t<SESS_TTL)){if(s)forget();return null}
+ splash(true);
+ try{const c=await getCfg(true);if(c.maintenance)return null;
+  const r=await enter(s.email,s.hash);
+  if(r.err===undefined){lastAuth.t=s.t;return r}
+  if(!r.net)forget();   /* a real rejection (password changed, suspended, expired…) ends the saved session; a network problem keeps it */
+  return null}
+ catch(e){console.error(e);return null}
+ finally{splash(false)}}
 
 /* ---- console ---- */
 let tab='overview',busy=false;
@@ -5862,7 +5936,7 @@ const acctTbl=(L,t)=>tbl(['Business','Owner','Plan','Paid until','Registered','S
  (a.status==='pending'?`<button class="sa-b g" onclick="SA.set('${a.id}','approved')">Approve</button><button class="sa-b r" onclick="SA.set('${a.id}','rejected')">Reject</button>`:'')+(t==='accounts'?`<button class="sa-b" onclick="SA.manage('${a.id}')">Manage</button>`:'')]),'Nothing here yet.');
 async function patch(id,p,msg){const f=await fb();await f.set('accounts/'+id,p,true);if(msg)log(msg);await refresh();await render()}
 function manage(id){const a=D.accounts.find(x=>x.id===id),c=cfgC;if(!a)return;const inp=(k,l,t='text')=>`<div class="sa-f"><label>${l}</label><input id="m_${k}" type="${t}" value="${esc(a[k])}"></div>`;
- $('saModal').innerHTML=`<div class="sa-ov" onclick="if(event.target===this)SA.close()"><div class="sa-md"><h3>${esc(a.business)} <span class="sa-st ${a.status}">${a.status}</span></h3><small>${esc(a.email)} · registered ${a.createdAt}${a.lastLogin?' · last login '+a.lastLogin:''}</small>
+ $('saModal').innerHTML=`<div class="sa-ov" onpointerdown="this._d=(event.target===this)" onclick="if(event.target===this&&this._d)SA.close();this._d=false"><div class="sa-md"><h3>${esc(a.business)} <span class="sa-st ${a.status}">${a.status}</span></h3><small>${esc(a.email)} · registered ${a.createdAt}${a.lastLogin?' · last login '+a.lastLogin:''}</small>
  <div class="sa-fg" style="margin-top:1rem">${inp('business','Business name')}${inp('owner','Owner')}${inp('phone','Phone')}
  <div class="sa-f"><label>Plan</label><select id="m_plan"><option value="free" ${a.plan==='free'?'selected':''}>Free</option><option value="paid" ${a.plan==='paid'?'selected':''}>Paid (monthly)</option></select></div>
  ${inp('fee','Monthly fee','number')}${inp('currency','Fee currency')}${inp('paidUntil','Paid until','date')}${inp('maxUsers','Max staff users','number')}</div>
@@ -5871,7 +5945,7 @@ function manage(id){const a=D.accounts.find(x=>x.id===id),c=cfgC;if(!a)return;co
  <div class="sa-pay"><b>Record payment</b><div class="sa-fg sa-payg"><div class="sa-f"><label>Amount</label><input id="p_amt" type="number" min="0" value="${a.fee||''}"></div><div class="sa-f"><label>Months</label><input id="p_mon" type="number" value="1" min="1"></div><div class="sa-f"><label>Reference</label><input id="p_ref" placeholder="e.g. MoMo ID"></div><button class="sa-b g big" onclick="SA.pay('${id}')">Add payment</button></div>
  <small>${(a.payments||[]).length?(a.payments||[]).slice().reverse().map(p=>`${p.date}: ${a.currency} ${Number(p.amount).toLocaleString()} for ${p.months} mo ${esc(p.ref||'')}`).join('<br>'):'No payments yet.'}</small></div>
  <div style="text-align:right;margin-top:.8rem"><button class="sa-b" onclick="SA.close()">Close</button></div></div></div>`}
-return{register,showLanding,showLogin,tryLogin,manage,close:()=>{$('saModal').innerHTML=''},
+return{register,showLanding,showLogin,tryLogin,restore,remember,forget,manage,close:()=>{$('saModal').innerHTML=''},
  tab:t=>{tab=t;render()},reload:async()=>{await refresh();await render()},
  filter:q=>{q=q.toLowerCase();$('saList').innerHTML=acctTbl(D.accounts.filter(a=>(a.business+a.owner+a.email).toLowerCase().includes(q)),'accounts')},
  set:async(id,s)=>{const a=D.accounts.find(x=>x.id===id);await patch(id,{status:s},`${a.business} → ${s}`);toast(a.business+' → '+s);if($('saModal'))$('saModal').innerHTML=''},
@@ -5889,7 +5963,8 @@ return{register,showLanding,showLogin,tryLogin,manage,close:()=>{$('saModal').in
  pass:async()=>{const p=$('saPw').value;if(p.length<6)return toast('Min 6 characters','error');await saveCfg({saHash:hashPw(p,'superadmin')});log('Changed super admin password');toast('Password updated')},
  csv:()=>{const r=[['Business','Owner','Email','Phone','Plan','Fee','Currency','Paid until','Status','Registered','Max users']].concat(D.accounts.map(a=>[a.business,a.owner,a.email,a.phone,a.plan,a.fee,a.currency,a.paidUntil,a.status,a.createdAt,a.maxUsers]));const b=new Blob([r.map(x=>x.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='accounts.csv';l.click()}}})();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#efNewCat');if(!b)return;const n=prompt('New expense category name:');if(!n)return;if(!LocalDataService.addExpenseCategory(n))return alert('That category already exists.');const s=document.getElementById('efCategory');s.innerHTML=LocalDataService.getExpenseCategories().map(c=>`<option>${c}</option>`).join('');s.value=n.trim()});
-Sync.stop();SA.showLanding();
+(async()=>{Sync.stop();let r=null;try{r=await SA.restore()}catch(e){console.error(e)}
+ if(r&&r.user&&window.__enterApp)window.__enterApp(r.user,true);else SA.showLanding()})();
 
 </script>
 </body>
