@@ -1915,7 +1915,7 @@
             }
           });
 
-          const activeShift = shifts.find(sh => sh.status === 'open' && (sh.terminal === terminal || sh.branchId === branchId));
+          const activeShift = shifts.find(sh => sh.status === 'open' && sh.cashier === cashier && (sh.terminal === terminal || sh.branchId === branchId)) || shifts.find(sh => sh.status === 'open' && sh.cashier === cashier) || shifts.find(sh => sh.status === 'open' && sh.terminal === terminal);
 
           const sale = {
             id: window.__uid('REC', terminal),
@@ -2160,9 +2160,32 @@
             total: sh ? Math.max(sh.mobileSales || 0, totalFromReceipts) : totalFromReceipts
           };
         },
-        getShifts: () => shifts,
-        getShift: (id) => shifts.find(s => s.id === id),
-        getOpenShift: (cashier, terminal) => shifts.find(s => s.status === 'open' && (s.cashier === cashier || s.terminal === terminal)),
+        // Open-shift figures are ALWAYS recalculated from their source records (sales, refunds, itemised expenses, cash in/out),
+        // so every screen agrees no matter how a record arrived (refresh recovery, other terminal, edit, delete).
+        getShifts: () => {
+          const nm = v => String(v || '').trim().toLowerCase(), at = v => String(v || '').slice(0, 16).replace('T', ' ');
+          shifts.forEach(sh => {
+            if (sh.status !== 'open') return;
+            const who = nm(sh.cashier), from = sh.openedAt || ''; let c = 0, k = 0, m = 0, rf = 0;
+            sales.forEach(x => {
+              if (x.shift === sh.id || (nm(x.cashier) === who && at(x.date) >= from)) {
+                if (x.paymentMethod === 'cash') c += x.total; else if (x.paymentMethod === 'card') k += x.total; else m += x.total;
+              }
+              if (x.paymentMethod === 'cash') (x.refunds || []).forEach(r => { if (at(r.date) >= from && (x.branchId === sh.branchId || x.shift === sh.id)) rf += r.amount; });
+            });
+            sh.cashSales = c; sh.cardSales = k; sh.mobileSales = m; sh.cashRefunds = rf;
+            const ex = sh.itemisedExpenses || [];
+            sh.cashExpenses = ex.filter(e => (e.method || 'cash') === 'cash').reduce((a, e) => a + (+e.amount || 0), 0);
+            sh.mobileExpenses = ex.filter(e => e.method === 'mobile').reduce((a, e) => a + (+e.amount || 0), 0);
+            const cm = cashMovements.filter(x => x.shiftId === sh.id);
+            sh.cashAdditions = cm.filter(x => x.type === 'addition').reduce((a, x) => a + x.amount, 0);
+            sh.cashWithdrawals = cm.filter(x => x.type !== 'addition').reduce((a, x) => a + x.amount, 0);
+            sh.expectedCash = LocalDataService.calculateExpectedCash(sh);
+          });
+          return shifts;
+        },
+        getShift: (id) => (LocalDataService.getShifts(), shifts).find(s => s.id === id),
+        getOpenShift: (cashier, terminal) => (LocalDataService.getShifts(), shifts).find(s => s.status === 'open' && (s.cashier === cashier || s.terminal === terminal)),
         calculateExpectedCash: (s) => s.openingFloat + s.cashSales - s.cashRefunds - s.cashExpenses - (s.cashSupplierPayments || 0) + s.cashAdditions - s.cashWithdrawals,
         openShift: ({ cashier, branchId, terminal, openingFloat, user }) => {
           const b = branches.find(x => x.id === branchId);
@@ -2295,7 +2318,7 @@
           if (type === 'addition') sh.cashAdditions += amount;
           else sh.cashWithdrawals += amount;
           sh.expectedCash = LocalDataService.calculateExpectedCash(sh);
-          cashMovements.unshift({ id: 'CM-' + (100 + cashMovements.length + 1), shiftId, type, amount, reason, user, date: localISO().slice(0, 16).replace('T', ' ') });
+          cashMovements.unshift({ id: window.__uid('CM'), shiftId, type, amount, reason, user, date: localISO().slice(0, 16).replace('T', ' ') });
           logAudit({ module: 'Shifts', action: 'Cash Movement', details: `${type} ${CS()}${amount.toFixed(2)} on ${shiftId}: ${reason}` });
         },
 
@@ -3852,6 +3875,7 @@
                 <div style="font-size:0.85rem;color:#64748b;">${s.branch} · Terminal ${s.terminal} · Opened ${s.openedAt}</div>
                 <div style="margin-top:0.65rem;display:flex;gap:1.25rem;font-size:0.84rem;flex-wrap:wrap;">
                   <span>Float: <strong>${CS()}${s.openingFloat.toFixed(2)}</strong></span>
+                  <span>Total Sales: <strong>${CS()}${(s.cashSales + (s.cardSales || 0) + (s.mobileSales || 0)).toFixed(2)}</strong></span>
                   <span>Cash Sales: <strong>${CS()}${s.cashSales.toFixed(2)}</strong></span>
                   <span>Mobile Money (Auto): <strong style="color:#0284c7;">${CS()}${mobData.total.toFixed(2)}</strong></span>
                   <span>Cash Outflows (Exp/Supplier): <strong style="color:#ef4444;">-${CS()}${totalOutflows.toFixed(2)}</strong></span>
@@ -5082,6 +5106,7 @@
           const tendered = parseFloat(document.getElementById('payTendered').value) || 0;
           if (selectedMethod === 'cash' && tendered < total) { showToast('Cash tendered is less than total due.', 'error'); return; }
           const u = AuthService.getCurrentUser();
+          if (!LocalDataService.getShifts().some(sh => sh.status === 'open' && sh.cashier === u?.name)) { showToast('Open your shift first (Shifts & Cash Control → Open Shift) so this sale is counted in your drawer and reports.', 'error'); return; }
           const sale = LocalDataService.createSale({
             items: posCart, discount: posDiscount, paymentMethod: selectedMethod,
             paymentDetails: { tendered, change: Math.max(0, tendered - total) },
