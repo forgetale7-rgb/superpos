@@ -1070,6 +1070,11 @@
 .sh-detail{border-top:1px dashed #cbd5e1;padding:1rem;background:#fafcfb}.sh-foot{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:.9rem;align-items:flex-end}
 .sh-tot{display:grid;grid-template-columns:auto auto;gap:.2rem 1.2rem;font-size:.85rem}.sh-tot span{color:#64748b}.sh-tot b:last-child{font-size:1.05rem}.sh-actions{display:flex;gap:.5rem;flex-wrap:wrap}
 @media(max-width:820px){.sh-row{grid-template-columns:18px 1fr auto;gap:.3rem .6rem}.sh-date,.sh-who,.sh-n{grid-column:2/-1;font-size:.76rem}.sh-row .role-badge{justify-self:start}.sh-total{grid-column:3;grid-row:1}}
+.users-select{position:relative;min-width:220px;max-width:280px}
+.users-select>i{position:absolute;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.85rem;pointer-events:none}
+.users-select>i:first-child{left:.9rem}.users-select>i.chev{right:.9rem;font-size:.7rem}
+.users-select select{width:100%;padding:.58rem 2.2rem .58rem 2.35rem;border-radius:12px;border:1px solid var(--border);background:#fff;font:inherit;font-size:.85rem;color:var(--text);outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
+.users-select select:hover{border-color:#10b981}.users-select select:focus{border-color:var(--primary,#0b2b26);box-shadow:0 0 0 3px rgba(16,185,129,.15)}.stk-card.red{background:linear-gradient(135deg,#dc2626,#f87171)}.stk-card.slate{background:linear-gradient(135deg,#0f172a,#475569)}
 .stk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin-bottom:.8rem}
 .stk-card{display:flex;align-items:center;gap:.9rem;border-radius:16px;padding:1rem 1.1rem;color:#fff;box-shadow:0 8px 20px rgba(15,23,42,.12)}
 .stk-card i{font-size:1.4rem;opacity:.85;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
@@ -3888,16 +3893,26 @@
             </tr>`).join('') || '<tr><td colspan="8" class="empty-state">No closed shifts awaiting reconciliation.</td></tr>'}
           </tbody></table></div>`;
         } else {
-          container.innerHTML = `<div class="users-table-wrap"><table class="data-table"><thead><tr><th>Shift</th><th>Cashier</th><th>Branch</th><th>Opening</th>${canViewExpected ? '<th>Expected</th>' : ''}<th>Physical</th>${canViewVariance ? '<th>Variance</th>' : ''}<th>Audit</th><th style="text-align:right;">Z-Report</th></tr></thead><tbody>
-            ${closedShifts.map(s => `<tr>
-              <td class="sku-mono">${s.id}</td><td>${s.cashier}</td><td>${s.branch}</td><td>${CS()}${s.openingFloat.toFixed(2)}</td>
+          const f = window.__shf = window.__shf || { user: '', from: '', to: '' }, isCashier = currentUser?.roleKey === AuthService.ROLES.CASHIER;
+          const list = closedShifts.filter(s => (!f.user || s.cashier === f.user) && (!f.from || (s.openedAt || '').slice(0, 10) >= f.from) && (!f.to || (s.openedAt || '').slice(0, 10) <= f.to));
+          const sold = s => (s.cashSales || 0) + (s.cardSales || 0) + (s.mobileSales || 0), loss = s => (s.variance || 0) < 0 ? -s.variance : 0, extra = s => (s.variance || 0) > 0 ? s.variance : 0;
+          const sum = (arr, fn) => arr.reduce((a, s) => a + fn(s), 0), kc = (cls, ic, l, v) => `<div class="stk-card ${cls}"><i class="fas ${ic}"></i><div><span>${l}</span><b>${v}</b></div></div>`;
+          const names = [...new Set(list.map(s => s.cashier))];
+          const perUser = !f.user && names.length > 1 ? `<div class="users-table-wrap" style="margin-bottom:1rem"><table class="data-table"><thead><tr><th>User</th><th>Shifts</th><th>Total sales</th>${canViewVariance ? '<th>Total loss</th><th>Total extra</th>' : ''}</tr></thead><tbody>${names.map(n => { const L = list.filter(s => s.cashier === n); return `<tr><td style="font-weight:600">${esc2(n)}</td><td>${L.length}</td><td class="price-cell">${_f(sum(L, sold))}</td>${canViewVariance ? `<td style="color:#dc2626;font-weight:700">${_f(sum(L, loss))}</td><td style="color:#059669;font-weight:700">${_f(sum(L, extra))}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '';
+          container.innerHTML = `<div class="users-toolbar">${isCashier ? '' : `<div class="users-select"><i class="fas fa-user"></i><select id="shfUser" title="Filter by user"><option value="">All users</option>${_userNames().map(n => `<option value="${esc2(n)}" ${f.user === n ? 'selected' : ''}>${esc2(n)}</option>`).join('')}</select><i class="fas fa-chevron-down chev"></i></div>`}</div>${_chipsHtml(f)}
+          <div class="stk-cards" style="margin-top:.8rem">${kc('blue', 'fa-cash-register', 'Shifts', list.length)}${kc('violet', 'fa-sack-dollar', 'Total Sales', _f(sum(list, sold)))}${canViewVariance ? kc('red', 'fa-arrow-trend-down', 'Total Loss', _f(sum(list, loss))) + kc('green', 'fa-arrow-trend-up', 'Total Extra', _f(sum(list, extra))) : ''}</div>${perUser}
+          <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Shift</th><th>Cashier</th><th>Branch</th><th>Date</th><th>Total sales</th>${canViewExpected ? '<th>Expected</th>' : ''}<th>Physical</th>${canViewVariance ? '<th>Variance</th>' : ''}<th>Audit</th><th style="text-align:right;">Z-Report</th></tr></thead><tbody>
+            ${list.map(s => `<tr>
+              <td class="sku-mono">${s.id}</td><td>${s.cashier}</td><td>${s.branch}</td><td style="font-size:.8rem">${(s.openedAt || '').slice(0, 10)}</td><td class="price-cell">${CS()}${sold(s).toFixed(2)}</td>
               ${canViewExpected ? `<td class="price-cell">${CS()}${s.expectedCash.toFixed(2)}</td>` : ''}
               <td class="price-cell">${CS()}${(s.physicalCount||0).toFixed(2)}</td>
               ${canViewVariance ? `<td style="color:${s.variance >= 0 ? '#10b981' : '#ef4444'};font-weight:700;">${s.variance >= 0 ? '+' : ''}${CS()}${(s.variance||0).toFixed(2)}</td>` : ''}
               <td><span class="recon-badge ${s.reconciledStatus}">${s.reconciledStatus}</span></td>
               <td style="text-align:right;"><button class="btn-icon" onclick="window.__viewShiftDetails('${s.id}')" title="View Z-Report"><i class="fas fa-print"></i></button></td>
-            </tr>`).join('') || '<tr><td colspan="9" class="empty-state">No closed shifts yet.</td></tr>'}
+            </tr>`).join('') || '<tr><td colspan="10" class="empty-state">No closed shifts for this selection.</td></tr>'}
           </tbody></table></div>`;
+          const su = document.getElementById('shfUser'); if (su) su.onchange = e => { f.user = e.target.value; renderShiftsModule(); };
+          _bindChips(f, renderShiftsModule);
         }
       }
 
@@ -5147,17 +5162,22 @@
       };
       window.__aging = _aging;
 
+      // every user who has made a sale or worked a shift, plus current staff
+      const _userNames = () => [...new Set([...LocalDataService.getSales().map(s => s.cashier), ...LocalDataService.getShifts().map(s => s.cashier), ...window.__DB.arrays.users.map(u => u.name)].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
       /* ===== Sales history (grouped per transaction) ===== */
-      window.__sh = window.__sh || { q: '', from: '', to: '', open: null, limit: 60 };
+      window.__sh = window.__sh || { q: '', user: '', from: '', to: '', open: null, limit: 60 };
       function renderSalesHistory() {
         const c = document.getElementById('salesSubContent'), q = window.__sh;
-        c.innerHTML = `<div class="users-toolbar"><div class="users-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="shSearch" value="${esc2(q.q)}" placeholder="Search receipt, cashier, customer or product…"></div></div>${_chipsHtml(q)}<div id="shList"></div>`;
+        c.innerHTML = `<div class="users-toolbar"><div class="users-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="shSearch" value="${esc2(q.q)}" placeholder="Search receipt, cashier, customer or product…"></div>
+          <div class="users-select"><i class="fas fa-user"></i><select id="shUser" title="Filter by user"><option value="">All users</option>${_userNames().map(n => `<option value="${esc2(n)}" ${q.user === n ? 'selected' : ''}>${esc2(n)}</option>`).join('')}</select><i class="fas fa-chevron-down chev"></i></div></div>${_chipsHtml(q)}<div id="shList"></div>`;
         document.getElementById('shSearch').oninput = e => { q.q = e.target.value; q.limit = 60; drawSalesList(); };
+        document.getElementById('shUser').onchange = e => { q.user = e.target.value; q.limit = 60; drawSalesList(); };
         _bindChips(q, renderSalesHistory); drawSalesList();
       }
       function drawSalesList() {
         const q = window.__sh, P = AuthService.PERMISSIONS, canRefund = AuthService.can(P.AUTHORIZE_REFUND), canEdit = AuthService.can(P.EDIT_SALE), canDel = AuthService.can(P.DELETE_SALE), term = q.q.toLowerCase();
-        const all = LocalDataService.getSales().filter(s => (!q.from || s.date.slice(0, 10) >= q.from) && (!q.to || s.date.slice(0, 10) <= q.to) && (!term || (s.id + s.cashier + (s.customerName || '') + s.items.map(i => i.name).join(' ')).toLowerCase().includes(term)));
+        const all = LocalDataService.getSales().filter(s => (!q.user || s.cashier === q.user) && (!q.from || s.date.slice(0, 10) >= q.from) && (!q.to || s.date.slice(0, 10) <= q.to) && (!term || (s.id + s.cashier + (s.customerName || '') + s.items.map(i => i.name).join(' ')).toLowerCase().includes(term)));
         const list = all.slice(0, q.limit), tot = all.reduce((a, s) => a + s.total, 0), box = document.getElementById('shList');
         const rf = s => s.refunds.reduce((a, r) => a + r.amount, 0);
         box.innerHTML = `<div class="sh-sum"><b>${all.length}</b> transactions · <b>${_f(tot)}</b> total</div>` + (list.map(s => { const r = rf(s), open = q.open === s.id; return `<div class="sh-card ${open ? 'open' : ''}">
