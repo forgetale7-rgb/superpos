@@ -3846,6 +3846,7 @@
         const canViewVariance = AuthService.can(AuthService.PERMISSIONS.VIEW_CASH_VARIANCE);
         const canViewSalesFig = AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_SALES);
         const currentUser = AuthService.getCurrentUser();
+        const isCashierRole = currentUser?.roleKey === AuthService.ROLES.CASHIER;
         const allShifts = LocalDataService.getShifts().filter(s => currentUser?.roleKey !== AuthService.ROLES.CASHIER || s.cashier === currentUser.name);
         const openShifts = allShifts.filter(s => s.status === 'open');
         const myOpenShift = LocalDataService.getOpenShift(currentUser?.name || '', currentUser?.terminal || 'T-03') || openShifts[0];
@@ -3909,7 +3910,7 @@
               <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
                 <button class="btn-secondary btn-sm" onclick="window.__openShiftOutflows('${s.id}')"><i class="fas fa-file-invoice-dollar"></i> Expenses & Suppliers</button>
                 ${canCashMove ? `<button class="btn-secondary btn-sm" onclick="window.__openCashMoveFor('${s.id}')"><i class="fas fa-money-bill-transfer"></i> Cash In/Out</button>` : ''}
-                <button class="btn-secondary btn-sm" onclick="window.__viewShiftDetails('${s.id}')"><i class="fas fa-receipt"></i> X-Report</button>
+                ${isCashierRole ? '' : `<button class="btn-secondary btn-sm" onclick="window.__viewShiftDetails('${s.id}')"><i class="fas fa-receipt"></i> X-Report</button>`}
                 <button class="btn-primary btn-sm" onclick="window.__closeShiftById('${s.id}')"><i class="fas fa-stop"></i> Close Shift</button>
               </div>
             </div>`;
@@ -3957,7 +3958,7 @@
               ${canViewVariance ? `<td style="color:${s.variance >= 0 ? '#10b981' : '#ef4444'};font-weight:700;">${s.variance >= 0 ? '+' : ''}${CS()}${(s.variance||0).toFixed(2)}</td>` : ''}
               <td><span class="recon-badge ${s.reconciledStatus}">${s.reconciledStatus}</span></td>
               ${canManageShift ? `<td><div class="table-actions"><button class="btn-secondary btn-sm" onclick="window.__editShift('${s.id}')"><i class="fas fa-pen"></i> Edit</button><button class="btn-secondary btn-sm" style="color:#dc2626" onclick="window.__delShift('${s.id}')"><i class="fas fa-trash"></i></button></div></td>` : ''}
-              <td style="text-align:right;"><button class="btn-icon" onclick="window.__viewShiftDetails('${s.id}')" title="View Z-Report"><i class="fas fa-print"></i></button></td>
+              <td style="text-align:right;">${isCashier ? '' : `<button class="btn-icon" onclick="window.__viewShiftDetails('${s.id}')" title="View Z-Report"><i class="fas fa-print"></i></button>`}</td>
             </tr>`).join('') || '<tr><td colspan="11" class="empty-state">No closed shifts for this selection.</td></tr>'}
           </tbody></table></div>`;
           const su = document.getElementById('shfUser'); if (su) su.onchange = e => { f.user = e.target.value; renderShiftsModule(); };
@@ -4297,7 +4298,7 @@
         const s = LocalDataService.getShift(id);
         if (!s) return;
         const me = AuthService.getCurrentUser(), P = AuthService.PERMISSIONS;
-        if (me?.roleKey === AuthService.ROLES.CASHIER && s.cashier !== me.name) { showToast('You can only view your own shifts.', 'error'); return; }
+        if (me?.roleKey === AuthService.ROLES.CASHIER) { showToast('Shift reports are available to managers and administrators only.', 'error'); return; }
         const canExp = AuthService.can(P.VIEW_CLOSING_CASH), canSales = AuthService.can(P.VIEW_CLOSING_SALES), open = s.status === 'open';
         const expected = LocalDataService.calculateExpectedCash(s), mobAuto = LocalDataService.getShiftMobileSalesBreakdown(id), mob = open ? mobAuto.total : (s.mobileSales || mobAuto.total), card = s.cardSales || 0;
         const ss = LocalDataService.getSales().filter(x => x.shift === id), refunds = ss.reduce((a, x) => a + x.refunds.reduce((r, y) => r + y.amount, 0), 0), disc = ss.reduce((a, x) => a + (x.discount || 0), 0);
