@@ -2307,7 +2307,7 @@
           if (sale.refunds.length) throw new Error('Sales with refunds cannot be edited.');
           const oldTotal = sale.total, oldMethod = sale.paymentMethod, items = [];
           sale.items.forEach((it, k) => { const q = upd.qtys[k]; if (q > 0) items.push({ ...it, qty: q }); const d = q - it.qty;
-            if (d !== 0 && settings.autoDeductStockOnSale && isOnline) LocalDataService.addStockMovement({ productId: it.productId, branchId: sale.branchId, qtyIn: d < 0 ? -d : 0, qtyOut: d > 0 ? d : 0, reason: `Sale edited (${saleId})`, user, reference: saleId }); });
+            if (d !== 0 && settings.autoDeductStockOnSale && !sale.offlineSale) LocalDataService.addStockMovement({ productId: it.productId, branchId: sale.branchId, qtyIn: d < 0 ? -d : 0, qtyOut: d > 0 ? d : 0, reason: `Sale edited (${saleId})`, user, reference: saleId }); });
           if (!items.length) throw new Error('A sale needs at least one item. Delete the sale instead.');
           const subtotal = items.reduce((a, i) => a + i.sellingPrice * i.qty, 0), discount = Math.min(upd.discount || 0, subtotal), total = subtotal - discount;
           const cost = items.reduce((a, i) => a + ((products.find(p => p.id === i.productId) || {}).purchaseCost || 0) * i.qty, 0);
@@ -2318,7 +2318,8 @@
         deleteSale: (saleId, reason, user) => {
           const i = sales.findIndex(s => s.id === saleId); if (i < 0) return; const sale = sales[i], rq = {};
           sale.refunds.forEach(r => (r.items || []).forEach(x => { rq[x.productId] = (rq[x.productId] || 0) + x.qty; }));
-          sale.items.forEach(it => { const q = it.qty - (rq[it.productId] || 0); if (q > 0 && settings.autoDeductStockOnSale && isOnline) LocalDataService.addStockMovement({ productId: it.productId, branchId: sale.branchId, qtyIn: q, qtyOut: 0, reason: `Sale deleted (${saleId}): ${reason}`, user, reference: saleId }); });
+          sale.items.forEach(it => { const q = it.qty - (rq[it.productId] || 0); if (q > 0 && settings.autoDeductStockOnSale && !sale.offlineSale) LocalDataService.addStockMovement({ productId: it.productId, branchId: sale.branchId, qtyIn: q, qtyOut: 0, reason: `Sale deleted (${saleId}): ${reason}`, user, reference: saleId }); });
+          if (sale.offlineSale) { const t = terminals.find(x => x.id === sale.terminal); if (t) sale.items.forEach(it => { if (t.stockAllocation[it.productId] !== undefined) t.stockAllocation[it.productId] += it.qty - (rq[it.productId] || 0); }); }
           const sh = shifts.find(x => x.id === sale.shift), rf = sale.refunds.reduce((a, r) => a + r.amount, 0);
           if (sh && sale.paymentMethod === 'cash' && rf) sh.cashRefunds -= rf;
           LocalDataService._shiftApply(sh, sale.paymentMethod, -sale.total);
@@ -3843,6 +3844,7 @@
         const canCashMove = AuthService.can(AuthService.PERMISSIONS.MANAGE_CASH_MOVEMENTS);
         const canViewExpected = AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_CASH);
         const canViewVariance = AuthService.can(AuthService.PERMISSIONS.VIEW_CASH_VARIANCE);
+        const canViewSalesFig = AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_SALES);
         const currentUser = AuthService.getCurrentUser();
         const allShifts = LocalDataService.getShifts().filter(s => currentUser?.roleKey !== AuthService.ROLES.CASHIER || s.cashier === currentUser.name);
         const openShifts = allShifts.filter(s => s.status === 'open');
@@ -3866,7 +3868,7 @@
           <div class="metrics-grid">
             <div class="metric-card"><div class="metric-label"><i class="fas fa-door-open"></i> Open Shifts</div><div class="metric-value">${openShifts.length}</div></div>
             ${canViewExpected ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-vault"></i> Active Drawer Cash</div><div class="metric-value">${CS()}${totalExpectedOpen.toFixed(2)}</div></div>` : ''}
-            <div class="metric-card"><div class="metric-label"><i class="fas fa-mobile-screen-button"></i> Active Mobile Money</div><div class="metric-value" style="color:#0284c7;">${CS()}${openShifts.reduce((sum, s) => sum + LocalDataService.getShiftMobileSalesBreakdown(s.id).total, 0).toFixed(2)}</div></div>
+            ${canViewSalesFig ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-mobile-screen-button"></i> Active Mobile Money</div><div class="metric-value" style="color:#0284c7;">${CS()}${openShifts.reduce((sum, s) => sum + LocalDataService.getShiftMobileSalesBreakdown(s.id).total, 0).toFixed(2)}</div></div>` : ''}
             ${canViewVariance ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-scale-balanced"></i> Net Shift Variance</div><div class="metric-value" style="color:${totalVariance >= 0 ? '#10b981' : '#ef4444'};">${totalVariance >= 0 ? '+' : ''}${CS()}${totalVariance.toFixed(2)}</div></div>` : ''}
           </div>
 
@@ -3897,9 +3899,9 @@
                 <div style="font-size:0.85rem;color:#64748b;">${s.branch} · Terminal ${s.terminal} · Opened ${s.openedAt}</div>
                 <div style="margin-top:0.65rem;display:flex;gap:1.25rem;font-size:0.84rem;flex-wrap:wrap;">
                   <span>Float: <strong>${CS()}${s.openingFloat.toFixed(2)}</strong></span>
-                  <span>Total Sales: <strong>${CS()}${(s.cashSales + (s.cardSales || 0) + (s.mobileSales || 0)).toFixed(2)}</strong></span>
+                  ${canViewSalesFig ? `<span>Total Sales: <strong>${CS()}${(s.cashSales + (s.cardSales || 0) + (s.mobileSales || 0)).toFixed(2)}</strong></span>
                   <span>Cash Sales: <strong>${CS()}${s.cashSales.toFixed(2)}</strong></span>
-                  <span>Mobile Money (Auto): <strong style="color:#0284c7;">${CS()}${mobData.total.toFixed(2)}</strong></span>
+                  <span>Mobile Money (Auto): <strong style="color:#0284c7;">${CS()}${mobData.total.toFixed(2)}</strong></span>` : ''}
                   <span>Cash Outflows (Exp/Supplier): <strong style="color:#ef4444;">-${CS()}${totalOutflows.toFixed(2)}</strong></span>
                   ${canViewExpected ? `<span>Expected Drawer: <strong style="color:#0b2b26;font-size:0.95rem;">${CS()}${expected.toFixed(2)}</strong></span>` : ''}
                 </div>
@@ -3944,12 +3946,12 @@
           const sold = s => (s.cashSales || 0) + (s.cardSales || 0) + (s.mobileSales || 0), loss = s => (s.variance || 0) < 0 ? -s.variance : 0, extra = s => (s.variance || 0) > 0 ? s.variance : 0;
           const sum = (arr, fn) => arr.reduce((a, s) => a + fn(s), 0), kc = (cls, ic, l, v) => `<div class="stk-card ${cls}"><i class="fas ${ic}"></i><div><span>${l}</span><b>${v}</b></div></div>`;
           const names = [...new Set(list.map(s => s.cashier))];
-          const perUser = !f.user && names.length > 1 ? `<div class="users-table-wrap" style="margin-bottom:1rem"><table class="data-table"><thead><tr><th>User</th><th>Shifts</th><th>Total sales</th>${canViewVariance ? '<th>Total loss</th><th>Total extra</th>' : ''}</tr></thead><tbody>${names.map(n => { const L = list.filter(s => s.cashier === n); return `<tr><td style="font-weight:600">${esc2(n)}</td><td>${L.length}</td><td class="price-cell">${_f(sum(L, sold))}</td>${canViewVariance ? `<td style="color:#dc2626;font-weight:700">${_f(sum(L, loss))}</td><td style="color:#059669;font-weight:700">${_f(sum(L, extra))}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '';
+          const perUser = !f.user && names.length > 1 ? `<div class="users-table-wrap" style="margin-bottom:1rem"><table class="data-table"><thead><tr><th>User</th><th>Shifts</th>${canViewSalesFig ? '<th>Total sales</th>' : ''}${canViewVariance ? '<th>Total loss</th><th>Total extra</th>' : ''}</tr></thead><tbody>${names.map(n => { const L = list.filter(s => s.cashier === n); return `<tr><td style="font-weight:600">${esc2(n)}</td><td>${L.length}</td>${canViewSalesFig ? `<td class="price-cell">${_f(sum(L, sold))}</td>` : ''}${canViewVariance ? `<td style="color:#dc2626;font-weight:700">${_f(sum(L, loss))}</td><td style="color:#059669;font-weight:700">${_f(sum(L, extra))}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '';
           container.innerHTML = `<div class="users-toolbar">${isCashier ? '' : `<div class="users-select"><i class="fas fa-user"></i><select id="shfUser" title="Filter by user"><option value="">All users</option>${_userNames().map(n => `<option value="${esc2(n)}" ${f.user === n ? 'selected' : ''}>${esc2(n)}</option>`).join('')}</select><i class="fas fa-chevron-down chev"></i></div>`}</div>${_chipsHtml(f)}
-          <div class="stk-cards" style="margin-top:.8rem">${kc('blue', 'fa-cash-register', 'Shifts', list.length)}${kc('violet', 'fa-sack-dollar', 'Total Sales', _f(sum(list, sold)))}${canViewVariance ? kc('red', 'fa-arrow-trend-down', 'Total Loss', _f(sum(list, loss))) + kc('green', 'fa-arrow-trend-up', 'Total Extra', _f(sum(list, extra))) : ''}</div>${perUser}
-          <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Shift</th><th>Cashier</th><th>Branch</th><th>Date</th><th>Total sales</th>${canViewExpected ? '<th>Expected</th>' : ''}<th>Physical</th>${canViewVariance ? '<th>Variance</th>' : ''}<th>Audit</th>${canManageShift ? '<th>Manage</th>' : ''}<th style="text-align:right;">Z-Report</th></tr></thead><tbody>
+          <div class="stk-cards" style="margin-top:.8rem">${kc('blue', 'fa-cash-register', 'Shifts', list.length)}${canViewSalesFig ? kc('violet', 'fa-sack-dollar', 'Total Sales', _f(sum(list, sold))) : ''}${canViewVariance ? kc('red', 'fa-arrow-trend-down', 'Total Loss', _f(sum(list, loss))) + kc('green', 'fa-arrow-trend-up', 'Total Extra', _f(sum(list, extra))) : ''}</div>${perUser}
+          <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Shift</th><th>Cashier</th><th>Branch</th><th>Date</th>${canViewSalesFig ? '<th>Total sales</th>' : ''}${canViewExpected ? '<th>Expected</th>' : ''}<th>Physical</th>${canViewVariance ? '<th>Variance</th>' : ''}<th>Audit</th>${canManageShift ? '<th>Manage</th>' : ''}<th style="text-align:right;">Z-Report</th></tr></thead><tbody>
             ${list.map(s => `<tr>
-              <td class="sku-mono">${s.id}</td><td>${s.cashier}</td><td>${s.branch}</td><td style="font-size:.8rem">${(s.openedAt || '').slice(0, 10)}</td><td class="price-cell">${CS()}${sold(s).toFixed(2)}</td>
+              <td class="sku-mono">${s.id}</td><td>${s.cashier}</td><td>${s.branch}</td><td style="font-size:.8rem">${(s.openedAt || '').slice(0, 10)}</td>${canViewSalesFig ? `<td class="price-cell">${CS()}${sold(s).toFixed(2)}</td>` : ''}
               ${canViewExpected ? `<td class="price-cell">${CS()}${s.expectedCash.toFixed(2)}</td>` : ''}
               <td class="price-cell">${CS()}${(s.physicalCount||0).toFixed(2)}</td>
               ${canViewVariance ? `<td style="color:${s.variance >= 0 ? '#10b981' : '#ef4444'};font-weight:700;">${s.variance >= 0 ? '+' : ''}${CS()}${(s.variance||0).toFixed(2)}</td>` : ''}
@@ -6170,7 +6172,7 @@ window.Engine=(function(){
  const saveTomb=()=>put('meta',[...tomb],'tomb').catch(()=>{});
  function applyOp(op){
   if(op.type==='del'){const k=op.kind+':'+op.id,had=tomb.has(k);tomb.add(k);if(!had)saveTomb();const arr=op.kind==='sale'?A().sales:A().shifts,i=arr.findIndex(x=>x.id===op.id);if(i>-1){arr.splice(i,1);return true}return false}
-  if(op.type==='sale'){const s=op.sale;if(tomb.has('sale:'+s.id)||A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus}));return true}
+  if(op.type==='sale'){const s=op.sale;if(tomb.has('sale:'+s.id)||A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus},op.cloud?{offlineSale:false}:{}));return true}
   if(op.type==='stock'){const m=op.mov;if(A().stockMovements.some(x=>x.id===m.id))return false;
    let sr=A().stockRecords.find(r=>r.productId===m.productId&&r.branchId===m.branchId);if(!sr){sr={productId:m.productId,branchId:m.branchId,quantity:0,expiryDate:''};A().stockRecords.push(sr)}
    const prev=sr.quantity;sr.quantity=prev+m.qtyIn-m.qtyOut;A().stockMovements.unshift(Object.assign(clone(m),{prevQty:prev,newQty:sr.quantity}));
@@ -6179,7 +6181,7 @@ window.Engine=(function(){
  /* --- local-first capture: every sale / stock change is written to IndexedDB immediately --- */
  function enqueue(op){op.opId=__uid('OP');op.ts=Date.now();op.dev=DEV;op.terminal=(AuthService.getCurrentUser()||{}).terminal||'';op.user=(AuthService.getCurrentUser()||{}).name||'';ob.push(op);put('outbox',op).catch(console.error);refresh();setTimeout(push,300);return op}
  LDS.createSale=(orig=>function(){const off=!LDS.getIsOnline(),s=orig.apply(this,arguments);
-  s.syncStatus='pending';const q=LDS.getSyncQueue();if(!q.some(x=>x.saleId===s.id))q.unshift({id:__uid('SQ'),saleId:s.id,status:'pending',createdAt:s.date,retries:0,conflict:null});
+  s.syncStatus='pending';s.offlineSale=off;const q=LDS.getSyncQueue();if(!q.some(x=>x.saleId===s.id))q.unshift({id:__uid('SQ'),saleId:s.id,status:'pending',createdAt:s.date,retries:0,conflict:null});
   enqueue({type:'sale',sale:clone(s),deduct:off});snapNow();return s})(LDS.createSale);
  LDS.addStockMovement=(orig=>function(){orig.apply(this,arguments);if(applying)return;const m=A().stockMovements[0];if(m)enqueue({type:'stock',mov:clone(m)})})(LDS.addStockMovement);
  const delWrap=(name,kind,list)=>{const o=LDS[name];LDS[name]=function(id){const rec=list().find(x=>x.id===id),r=o.apply(this,arguments);
@@ -6197,14 +6199,14 @@ window.Engine=(function(){
      if(op.type==='del'&&op.kind==='sale'){for(const d of [op.at-864e5,op.at,op.at+864e5]){try{for(const o of await f.list(`stores/${sid}/ops_${day(d)}`))if(o.type==='sale'&&o.sale&&o.sale.id===op.id)await f.del(`stores/${sid}/ops_${day(d)}/${o.opId}`)}catch(e){}}}
      await del('outbox',op.opId);ob=ob.filter(o=>o!==op);
      if(op.type==='sale'){const s=A().sales.find(x=>x.id===op.sale.id);if(s)s.syncStatus='synced';LDS.getSyncQueue().forEach(q=>{if(q.saleId===op.sale.id)q.status='synced'});
-      if(op.deduct)op.sale.items.forEach(i=>LDS.addStockMovement({productId:i.productId,branchId:op.sale.branchId,qtyIn:0,qtyOut:i.qty,reason:'POS Sale (synced after offline)',user:op.sale.cashier,reference:op.sale.id}))}}
+      if(op.deduct){if(s)s.offlineSale=false;op.sale.items.forEach(i=>LDS.addStockMovement({productId:i.productId,branchId:op.sale.branchId,qtyIn:0,qtyOut:i.qty,reason:'POS Sale (synced after offline)',user:op.sale.cashier,reference:op.sale.id}))}}}
     catch(e){op.tries=(op.tries||0)+1;op.next=Date.now()+Math.min(60000,2000*2**op.tries);await put('outbox',op);if(op.tries>=5&&op.type==='sale')LDS.getSyncQueue().forEach(q=>{if(q.saleId===op.sale.id){q.status='failed';q.conflict=q.conflict||'Could not upload: '+(e.message||e)}})}}
   }catch(e){console.warn('push',e)}finally{pushing=false;refresh()}}
  /* --- pull: merge what other terminals did (sales + stock deltas) --- */
  async function pull(full){if(pulling||!sid||!LDS.getIsOnline()||offlineBoot)return;pulling=true;
   try{const f=await fb();if(!f)return;const h=await f.get(`stores/${sid}/meta/head`);if(!full&&(!h||h.ts<=lastHead))return;
    const days=[];for(let i=(full?7:1);i>=0;i--)days.push(day(Date.now()-i*864e5));let n=0;
-   for(const d of days){const docs=(await f.list(`stores/${sid}/ops_${d}`)).sort((a,b)=>a.ts-b.ts);applying=true;try{docs.forEach(o=>{if(applyOp(o))n++})}finally{applying=false}}
+   for(const d of days){const docs=(await f.list(`stores/${sid}/ops_${d}`)).sort((a,b)=>a.ts-b.ts);applying=true;try{docs.forEach(o=>{o.cloud=true;if(applyOp(o))n++})}finally{applying=false}}
    if(h)lastHead=h.ts;if(n&&!full)showToast(`${n} update(s) received from other terminals.`,'info');if(n)refreshView()}
   catch(e){console.warn('pull',e)}finally{pulling=false}}
  function refreshView(){const m=document.querySelector('.nav-item.active')?.dataset.module;if(m&&!document.querySelector('.modal-overlay.active')&&!document.activeElement?.matches?.('input,textarea,select'))try{document.querySelector('.nav-item.active').click()}catch(e){}}
