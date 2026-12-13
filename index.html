@@ -559,6 +559,12 @@
     .audit-severity.critical { background: #fef2f2; color: #b91c1c; }
 
     /* POS CHECKOUT LAYOUT */
+.shift-gate{max-width:520px;margin:3rem auto;background:#fff;border:1px solid var(--border);border-radius:24px;padding:2.5rem 2rem;text-align:center;box-shadow:0 12px 30px rgba(15,23,42,.06)}
+    .shift-gate-ic{width:72px;height:72px;margin:0 auto 1rem;border-radius:50%;background:#fef3c7;color:#b45309;display:grid;place-items:center;font-size:1.8rem}
+    .shift-gate h3{font-size:1.35rem;margin:0 0 .5rem}.shift-gate p{color:#64748b;font-size:.9rem;line-height:1.6;margin:0 0 1.4rem}
+    .shift-gate-btn{font-size:1rem;padding:.85rem 2rem;border-radius:14px}
+    .shift-strip{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:.45rem .8rem;margin-bottom:.8rem;width:fit-content}
+    .shift-strip .dot{width:8px;height:8px;border-radius:50%;background:#10b981}
     .pos-layout {
       display: grid;
       grid-template-columns: 1fr 410px;
@@ -4114,15 +4120,15 @@
         };
       }
 
-      function openShiftModal() {
+      function openShiftModal(onDone) {
         const u = AuthService.getCurrentUser();
         const branchOpts = LocalDataService.getBranches().map(b => `<option value="${b.id}">${b.name}</option>`).join('');
         const termOpts = LocalDataService.getTerminals().map(t => t.id).map(t => `<option value="${t}">${t}</option>`).join('');
         modalContent.innerHTML = `
           <h3><i class="fas fa-play"></i> Open New Shift</h3>
           <div class="form-group"><label>Cashier</label><input type="text" value="${u?.name || ''}" readonly style="background:#f8fafc;"></div>
-          <div class="form-row"><div class="form-group"><label>Branch</label><select id="shBranch">${branchOpts}</select></div><div class="form-group"><label>Terminal</label><select id="shTerminal">${termOpts}</select></div></div>
-          <div class="form-group"><label>Opening Cash Float (${CS()})</label><input type="number" step="0.01" id="shFloat" value="200.00"></div>
+          <div class="form-row"><div class="form-group"><label>Branch</label><select id="shBranch">${LocalDataService.getBranches().map(b => `<option value="${b.id}" ${u?.branch === b.name ? 'selected' : ''}>${b.name}</option>`).join('')}</select></div><div class="form-group"><label>Terminal</label><select id="shTerminal">${LocalDataService.getTerminals().map(t => t.id).map(t => `<option value="${t}" ${u?.terminal === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+          <div class="form-group"><label>Opening Cash Float (${CS()})</label><input type="number" step="0.01" id="shFloat" value="0"></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Open Shift</button></div>`;
         modalOverlay.classList.add('active');
         document.getElementById('modalCancel').onclick = closeModal;
@@ -4134,7 +4140,7 @@
             openingFloat: parseFloat(document.getElementById('shFloat').value) || 0,
             user: u?.name || 'Staff'
           });
-          showToast(`Shift ${sh.id} opened.`, 'success'); closeModal(); renderShiftsModule();
+          showToast(`Shift ${sh.id} opened. You can start selling.`, 'success'); closeModal(); if (typeof onDone === 'function') onDone(); else renderShiftsModule();
         };
       }
 
@@ -4886,8 +4892,16 @@
         const container = document.getElementById('salesSubContent');
         const cats = LocalDataService.getCategories().filter(c => c.active);
         const canDiscount = AuthService.can(AuthService.PERMISSIONS.AUTHORIZE_DISCOUNT);
-
+        const me = AuthService.getCurrentUser(), myShift = LocalDataService.getShifts().find(s => s.status === 'open' && s.cashier === me?.name);
+        if (!myShift) {
+          container.innerHTML = `<div class="shift-gate"><div class="shift-gate-ic"><i class="fas fa-lock"></i></div><h3>Open your shift to start selling</h3>
+            <p>Every sale is recorded against your shift so your drawer cash, reports and performance figures stay accurate. Count your opening cash, then press the button below.</p>
+            <button class="btn-primary shift-gate-btn" id="posOpenShiftBtn"><i class="fas fa-play"></i> Open Shift</button></div>`;
+          document.getElementById('posOpenShiftBtn').onclick = () => openShiftModal(() => renderSalesModule());
+          return;
+        }
         container.innerHTML = `
+          <div class="shift-strip"><span class="dot"></span> Shift <b>${myShift.id}</b> open · ${myShift.terminal} · since ${String(myShift.openedAt || '').slice(11, 16)}</div>
           <div class="pos-layout">
             <div class="pos-left">
               <div class="pos-search-row">
@@ -4987,6 +5001,7 @@
       window.__addToCart = (id) => { const p = LocalDataService.getProduct(id); if (p) addProductToCart(p); };
 
       function addProductToCart(product) {
+        if (!LocalDataService.getShifts().some(s => s.status === 'open' && s.cashier === AuthService.getCurrentUser()?.name)) { showToast('Open your shift first to start selling.', 'warning'); return; }
         const online = LocalDataService.getIsOnline();
         const currentUser = AuthService.getCurrentUser();
         const avail = online ? (LocalDataService.getStockForProduct(product.id, __brId())?.quantity || 0) : LocalDataService.getTerminalAllocation(currentUser?.terminal || 'T-01', product.id);
