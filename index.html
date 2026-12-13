@@ -2191,6 +2191,22 @@
           return shifts;
         },
         getShift: (id) => (LocalDataService.getShifts(), shifts).find(s => s.id === id),
+        updateShift: (id, p, reason, user) => {
+          const sh = shifts.find(x => x.id === id); if (!sh) throw new Error('Shift not found.');
+          const before = `float ${sh.openingFloat}, cash ${sh.cashSales}, card ${sh.cardSales || 0}, mobile ${sh.mobileSales || 0}, counted ${sh.physicalCount}`;
+          Object.assign(sh, p);
+          sh.expectedCash = LocalDataService.calculateExpectedCash(sh);
+          if (sh.status === 'closed' && sh.physicalCount != null) sh.variance = sh.physicalCount - sh.expectedCash;
+          logAudit({ module: 'Shifts', action: 'Shift Edited', details: `${id} edited by ${user}: ${reason}. Before: ${before}`, severity: 'warning' });
+          return sh;
+        },
+        deleteShift: (id, reason, user) => {
+          const i = shifts.findIndex(x => x.id === id); if (i < 0) return;
+          if (shifts[i].status === 'open') throw new Error('Close the shift before deleting it.');
+          const sh = shifts.splice(i, 1)[0];
+          for (let j = cashMovements.length - 1; j >= 0; j--) if (cashMovements[j].shiftId === id) cashMovements.splice(j, 1);
+          logAudit({ module: 'Shifts', action: 'Shift Deleted', details: `${id} (${sh.cashier}, ${sh.openedAt}) deleted by ${user}: ${reason}`, severity: 'warning' });
+        },
         getOpenShift: (cashier, terminal) => (LocalDataService.getShifts(), shifts).find(s => s.status === 'open' && (s.cashier === cashier || s.terminal === terminal)),
         calculateExpectedCash: (s) => s.openingFloat + s.cashSales - s.cashRefunds - s.cashExpenses - (s.cashSupplierPayments || 0) + s.cashAdditions - s.cashWithdrawals,
         openShift: ({ cashier, branchId, terminal, openingFloat, user }) => {
@@ -3923,7 +3939,7 @@
             </tr>`).join('') || '<tr><td colspan="8" class="empty-state">No closed shifts awaiting reconciliation.</td></tr>'}
           </tbody></table></div>`;
         } else {
-          const f = window.__shf = window.__shf || { user: '', from: '', to: '' }, isCashier = currentUser?.roleKey === AuthService.ROLES.CASHIER;
+          const canManageShift = ['admin', 'manager'].includes(currentUser?.roleKey), f = window.__shf = window.__shf || { user: '', from: '', to: '' }, isCashier = currentUser?.roleKey === AuthService.ROLES.CASHIER;
           const list = closedShifts.filter(s => (!f.user || s.cashier === f.user) && (!f.from || (s.openedAt || '').slice(0, 10) >= f.from) && (!f.to || (s.openedAt || '').slice(0, 10) <= f.to));
           const sold = s => (s.cashSales || 0) + (s.cardSales || 0) + (s.mobileSales || 0), loss = s => (s.variance || 0) < 0 ? -s.variance : 0, extra = s => (s.variance || 0) > 0 ? s.variance : 0;
           const sum = (arr, fn) => arr.reduce((a, s) => a + fn(s), 0), kc = (cls, ic, l, v) => `<div class="stk-card ${cls}"><i class="fas ${ic}"></i><div><span>${l}</span><b>${v}</b></div></div>`;
@@ -3931,21 +3947,50 @@
           const perUser = !f.user && names.length > 1 ? `<div class="users-table-wrap" style="margin-bottom:1rem"><table class="data-table"><thead><tr><th>User</th><th>Shifts</th><th>Total sales</th>${canViewVariance ? '<th>Total loss</th><th>Total extra</th>' : ''}</tr></thead><tbody>${names.map(n => { const L = list.filter(s => s.cashier === n); return `<tr><td style="font-weight:600">${esc2(n)}</td><td>${L.length}</td><td class="price-cell">${_f(sum(L, sold))}</td>${canViewVariance ? `<td style="color:#dc2626;font-weight:700">${_f(sum(L, loss))}</td><td style="color:#059669;font-weight:700">${_f(sum(L, extra))}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '';
           container.innerHTML = `<div class="users-toolbar">${isCashier ? '' : `<div class="users-select"><i class="fas fa-user"></i><select id="shfUser" title="Filter by user"><option value="">All users</option>${_userNames().map(n => `<option value="${esc2(n)}" ${f.user === n ? 'selected' : ''}>${esc2(n)}</option>`).join('')}</select><i class="fas fa-chevron-down chev"></i></div>`}</div>${_chipsHtml(f)}
           <div class="stk-cards" style="margin-top:.8rem">${kc('blue', 'fa-cash-register', 'Shifts', list.length)}${kc('violet', 'fa-sack-dollar', 'Total Sales', _f(sum(list, sold)))}${canViewVariance ? kc('red', 'fa-arrow-trend-down', 'Total Loss', _f(sum(list, loss))) + kc('green', 'fa-arrow-trend-up', 'Total Extra', _f(sum(list, extra))) : ''}</div>${perUser}
-          <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Shift</th><th>Cashier</th><th>Branch</th><th>Date</th><th>Total sales</th>${canViewExpected ? '<th>Expected</th>' : ''}<th>Physical</th>${canViewVariance ? '<th>Variance</th>' : ''}<th>Audit</th><th style="text-align:right;">Z-Report</th></tr></thead><tbody>
+          <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Shift</th><th>Cashier</th><th>Branch</th><th>Date</th><th>Total sales</th>${canViewExpected ? '<th>Expected</th>' : ''}<th>Physical</th>${canViewVariance ? '<th>Variance</th>' : ''}<th>Audit</th>${canManageShift ? '<th>Manage</th>' : ''}<th style="text-align:right;">Z-Report</th></tr></thead><tbody>
             ${list.map(s => `<tr>
               <td class="sku-mono">${s.id}</td><td>${s.cashier}</td><td>${s.branch}</td><td style="font-size:.8rem">${(s.openedAt || '').slice(0, 10)}</td><td class="price-cell">${CS()}${sold(s).toFixed(2)}</td>
               ${canViewExpected ? `<td class="price-cell">${CS()}${s.expectedCash.toFixed(2)}</td>` : ''}
               <td class="price-cell">${CS()}${(s.physicalCount||0).toFixed(2)}</td>
               ${canViewVariance ? `<td style="color:${s.variance >= 0 ? '#10b981' : '#ef4444'};font-weight:700;">${s.variance >= 0 ? '+' : ''}${CS()}${(s.variance||0).toFixed(2)}</td>` : ''}
               <td><span class="recon-badge ${s.reconciledStatus}">${s.reconciledStatus}</span></td>
+              ${canManageShift ? `<td><div class="table-actions"><button class="btn-secondary btn-sm" onclick="window.__editShift('${s.id}')"><i class="fas fa-pen"></i> Edit</button><button class="btn-secondary btn-sm" style="color:#dc2626" onclick="window.__delShift('${s.id}')"><i class="fas fa-trash"></i></button></div></td>` : ''}
               <td style="text-align:right;"><button class="btn-icon" onclick="window.__viewShiftDetails('${s.id}')" title="View Z-Report"><i class="fas fa-print"></i></button></td>
-            </tr>`).join('') || '<tr><td colspan="10" class="empty-state">No closed shifts for this selection.</td></tr>'}
+            </tr>`).join('') || '<tr><td colspan="11" class="empty-state">No closed shifts for this selection.</td></tr>'}
           </tbody></table></div>`;
           const su = document.getElementById('shfUser'); if (su) su.onchange = e => { f.user = e.target.value; renderShiftsModule(); };
           _bindChips(f, renderShiftsModule);
         }
       }
 
+      window.__editShift = (id) => {
+        const sh = LocalDataService.getShift(id); if (!sh) return;
+        const fld = (k, l) => `<div class="form-group"><label>${l}</label><input type="number" step="0.01" id="esh_${k}" value="${sh[k] ?? 0}"></div>`;
+        modalContent.innerHTML = `<h3><i class="fas fa-pen"></i> Edit shift ${sh.id} · ${esc2(sh.cashier)}</h3>
+          <div class="form-row">${fld('openingFloat', 'Opening float')}${fld('physicalCount', 'Counted cash at close')}</div>
+          <div class="form-row">${fld('cashSales', 'Cash sales')}${fld('cardSales', 'Card sales')}</div>
+          <div class="form-row">${fld('mobileSales', 'Mobile money sales')}${fld('cashRefunds', 'Cash refunds')}</div>
+          <div class="form-row">${fld('cashExpenses', 'Cash expenses')}${fld('cashSupplierPayments', 'Cash supplier payments')}</div>
+          <div class="form-group"><label>Notes</label><input type="text" id="esh_notes" value="${esc2(sh.notes || '')}"></div>
+          <div class="form-group"><label>Reason for the change (required)</label><input type="text" id="esh_reason" placeholder="e.g. Counted cash was entered wrongly"></div>
+          <p style="font-size:.78rem;color:#64748b">Expected cash and variance are recalculated automatically. The change is recorded in the audit log.</p>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Save changes</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => {
+          const reason = document.getElementById('esh_reason').value.trim(); if (!reason) return showToast('Please give a reason.', 'error');
+          const p = { notes: document.getElementById('esh_notes').value.trim() };
+          ['openingFloat', 'physicalCount', 'cashSales', 'cardSales', 'mobileSales', 'cashRefunds', 'cashExpenses', 'cashSupplierPayments'].forEach(k => p[k] = parseFloat(document.getElementById('esh_' + k).value) || 0);
+          try { LocalDataService.updateShift(id, p, reason, AuthService.getCurrentUser()?.name || 'Manager'); showToast('Shift updated.', 'success'); closeModal(); renderShiftsModule(); } catch (e) { showToast(e.message, 'error'); }
+        };
+      };
+      window.__delShift = (id) => {
+        const sh = LocalDataService.getShift(id); if (!sh) return;
+        modalContent.innerHTML = `<h3 style="color:#b91c1c"><i class="fas fa-trash"></i> Delete shift ${sh.id}</h3><p style="font-size:.88rem;color:#475569;line-height:1.6">This permanently removes the shift of <b>${esc2(sh.cashier)}</b> (${esc2(String(sh.openedAt || ''))}) and its cash in/out records from all terminals. Sales made during the shift are kept. This cannot be undone and is recorded in the audit log.</p>
+          <div class="form-group"><label>Reason (required)</label><input id="dshReason" placeholder="e.g. Opened by mistake"></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave" style="background:#dc2626">Delete shift</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => { const r = document.getElementById('dshReason').value.trim(); if (!r) return showToast('Please give a reason.', 'error');
+          try { LocalDataService.deleteShift(id, r, AuthService.getCurrentUser()?.name || 'Manager'); showToast('Shift deleted.', 'success'); closeModal(); renderShiftsModule(); } catch (e) { showToast(e.message, 'error'); } };
+      };
       window.__openCashMoveFor = (shiftId) => openCashMovementModal(shiftId);
       window.__openShiftOutflows = (shiftId) => openShiftOutflowsModal(shiftId);
 
@@ -6108,7 +6153,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 window.Engine=(function(){
  const A=()=>__DB.arrays,LDS=LocalDataService,origSet=LDS.setIsOnline,origLoad=Sync.load,origStop=Sync.stop;
  const DEV=(()=>{try{let d=localStorage.getItem('spos_dev');if(!d){d=__uid('DEV');localStorage.setItem('spos_dev',d)}return d}catch(e){return __uid('DEV')}})();
- let db=null,sid=null,ob=[],manual=false,pushing=false,pulling=false,offlineBoot=false,lastHead=0,lastSnap='',tickN=0,timer=null,recovered=0,applying=false;
+ let tomb=new Set(),db=null,sid=null,ob=[],manual=false,pushing=false,pulling=false,offlineBoot=false,lastHead=0,lastSnap='',tickN=0,timer=null,recovered=0,applying=false;
  /* --- IndexedDB helpers --- */
  const open=id=>new Promise((res,rej)=>{const r=indexedDB.open('superpos_'+id,1);r.onupgradeneeded=()=>['outbox','snap','meta'].forEach(n=>r.result.createObjectStore(n,n==='outbox'?{keyPath:'opId'}:undefined));r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
  const tx=(st,m,fn)=>new Promise((res,rej)=>{if(!db)return res(null);const t=db.transaction(st,m),q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=t.onabort=()=>rej(t.error)});
@@ -6122,8 +6167,10 @@ window.Engine=(function(){
  /* --- apply an operation to local state (idempotent: safe for own replay and remote ops) --- */
  function conflict(m,sr,note){const q=LDS.getSyncQueue();if(q.some(x=>x.conflict&&x.productId===m.productId&&x.status==='failed'))return;
   q.unshift({id:__uid('SQ'),saleId:m.reference||m.id,productId:m.productId,status:'failed',createdAt:localISO(),retries:0,conflict:`Stock conflict: product #${m.productId} is now ${sr.quantity} after merging updates from ${m.user||'another terminal'}${note||''}. Recount and adjust stock.`})}
+ const saveTomb=()=>put('meta',[...tomb],'tomb').catch(()=>{});
  function applyOp(op){
-  if(op.type==='sale'){const s=op.sale;if(A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus}));return true}
+  if(op.type==='del'){const k=op.kind+':'+op.id,had=tomb.has(k);tomb.add(k);if(!had)saveTomb();const arr=op.kind==='sale'?A().sales:A().shifts,i=arr.findIndex(x=>x.id===op.id);if(i>-1){arr.splice(i,1);return true}return false}
+  if(op.type==='sale'){const s=op.sale;if(tomb.has('sale:'+s.id)||A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus}));return true}
   if(op.type==='stock'){const m=op.mov;if(A().stockMovements.some(x=>x.id===m.id))return false;
    let sr=A().stockRecords.find(r=>r.productId===m.productId&&r.branchId===m.branchId);if(!sr){sr={productId:m.productId,branchId:m.branchId,quantity:0,expiryDate:''};A().stockRecords.push(sr)}
    const prev=sr.quantity;sr.quantity=prev+m.qtyIn-m.qtyOut;A().stockMovements.unshift(Object.assign(clone(m),{prevQty:prev,newQty:sr.quantity}));
@@ -6135,6 +6182,10 @@ window.Engine=(function(){
   s.syncStatus='pending';const q=LDS.getSyncQueue();if(!q.some(x=>x.saleId===s.id))q.unshift({id:__uid('SQ'),saleId:s.id,status:'pending',createdAt:s.date,retries:0,conflict:null});
   enqueue({type:'sale',sale:clone(s),deduct:off});snapNow();return s})(LDS.createSale);
  LDS.addStockMovement=(orig=>function(){orig.apply(this,arguments);if(applying)return;const m=A().stockMovements[0];if(m)enqueue({type:'stock',mov:clone(m)})})(LDS.addStockMovement);
+ const delWrap=(name,kind,list)=>{const o=LDS[name];LDS[name]=function(id){const rec=list().find(x=>x.id===id),r=o.apply(this,arguments);
+  if(rec){tomb.add(kind+':'+id);saveTomb();ob.filter(p=>p.type==='sale'&&p.sale.id===id).forEach(p=>del('outbox',p.opId));ob=ob.filter(p=>!(p.type==='sale'&&p.sale.id===id));
+   enqueue({type:'del',kind,id,at:new Date(rec.date||rec.openedAt||Date.now()).getTime()||Date.now()});snapNow()}return r}};
+ delWrap('deleteSale','sale',()=>A().sales);delWrap('deleteShift','shift',()=>A().shifts);
  LDS.setIsOnline=v=>{manual=!v;origSet(!!v&&navigator.onLine);refresh();if(LDS.getIsOnline())kick()};
  LDS.processSync=()=>{if(!LDS.getIsOnline())return{error:'Cannot sync while terminal is offline.'};const n=ob.length;kick();return{synced:n,failed:0}};
  LDS.retrySyncQueueItem=(orig=>function(id){orig.apply(this,arguments);const it=LDS.getSyncQueue().find(x=>x.id===id);ob.forEach(o=>{if(it&&o.type==='sale'&&o.sale.id===it.saleId){o.tries=0;o.next=0;put('outbox',o)}});kick()})(LDS.retrySyncQueueItem);
@@ -6143,6 +6194,7 @@ window.Engine=(function(){
   try{const f=await fb();if(!f)throw new Error('Server unreachable');
    for(const op of ob.slice().sort((a,b)=>a.ts-b.ts)){if(op.tries>=5||(op.next&&op.next>Date.now()))continue;
     try{await f.set(`stores/${sid}/ops_${day(op.ts)}/${op.opId}`,op);await f.set(`stores/${sid}/meta/head`,{ts:Date.now(),dev:DEV});
+     if(op.type==='del'&&op.kind==='sale'){for(const d of [op.at-864e5,op.at,op.at+864e5]){try{for(const o of await f.list(`stores/${sid}/ops_${day(d)}`))if(o.type==='sale'&&o.sale&&o.sale.id===op.id)await f.del(`stores/${sid}/ops_${day(d)}/${o.opId}`)}catch(e){}}}
      await del('outbox',op.opId);ob=ob.filter(o=>o!==op);
      if(op.type==='sale'){const s=A().sales.find(x=>x.id===op.sale.id);if(s)s.syncStatus='synced';LDS.getSyncQueue().forEach(q=>{if(q.saleId===op.sale.id)q.status='synced'});
       if(op.deduct)op.sale.items.forEach(i=>LDS.addStockMovement({productId:i.productId,branchId:op.sale.branchId,qtyIn:0,qtyOut:i.qty,reason:'POS Sale (synced after offline)',user:op.sale.cashier,reference:op.sale.id}))}}
@@ -6161,7 +6213,7 @@ window.Engine=(function(){
  async function snapNow(){if(!db||!sid)return;try{const st={};Object.keys(A()).forEach(k=>st[k]=JSON.stringify(A()[k]));const j=JSON.stringify({st,settings:__DB.cfg(),roles:__ROLES,acct:window.__acct,user:AuthService.getCurrentUser(),savedAt:Date.now()});
   await put('snap',JSON.parse(j),'state');localStorage.setItem('spos_last_store',sid)}catch(e){console.warn('snap',e)}}
  async function boot(id){if(db&&sid===id){await replay();return}
-  sid=id;db=await open(id);ob=(await all('outbox'))||[];const run=await get('meta','run');offlineBoot=false;
+  sid=id;db=await open(id);ob=(await all('outbox'))||[];tomb=new Set((await get('meta','tomb'))||[]);const run=await get('meta','run');offlineBoot=false;
   await replay();if(run&&run.clean===false&&recovered)showToast(`Recovered ${recovered} unsynced transaction(s) after an unexpected shutdown.`,'success');
   await put('meta',{dev:DEV,at:Date.now(),clean:false},'run');try{localStorage.setItem('spos_last_store',id)}catch(e){}
   clearInterval(timer);timer=setInterval(tick,1000);pull(true).then(kick);refresh()}
@@ -6172,7 +6224,7 @@ window.Engine=(function(){
  /* offline restart: rebuild the app from the IndexedDB snapshot */
  async function offlineRestore(s){try{const id=localStorage.getItem('spos_last_store');if(!id)return null;sid=id;db=await open(id);const st=await get('snap','state');if(!st||!st.user||__lid(st.user)!==s.email)return null;
   Object.keys(A()).forEach(k=>{if(st.st[k]!=null)A()[k].splice(0,A()[k].length,...JSON.parse(st.st[k]))});Object.assign(__DB.cfg(),st.settings);Object.keys(st.roles||{}).forEach(r=>__ROLES[r]=st.roles[r]);
-  window.__acct=st.acct;window.__cur=__DB.cfg().currencyCode||'UGX';ob=(await all('outbox'))||[];offlineBoot=true;origSet(false);await replay();
+  window.__acct=st.acct;window.__cur=__DB.cfg().currencyCode||'UGX';ob=(await all('outbox'))||[];tomb=new Set((await get('meta','tomb'))||[]);offlineBoot=true;origSet(false);await replay();
   clearInterval(timer);timer=setInterval(tick,1000);return st.user}catch(e){console.error(e);return null}}
  async function stop(){clearInterval(timer);timer=null;if(db){try{await Promise.race([push(),new Promise(r=>setTimeout(r,3000))]);await put('meta',{dev:DEV,at:Date.now(),clean:true},'run')}catch(e){}db.close();db=null}sid=null;ob=[];offlineBoot=false;lastHead=0}
  Sync.load=async function(id){const ok=await origLoad.apply(this,arguments);if(ok){try{await boot(id)}catch(e){console.error('Engine boot',e)}}return ok};
