@@ -2652,7 +2652,7 @@
         userSearchTerm = ''; userRoleFilter = 'all'; permCategoryFilter = 'all'; activeUserSubTab = 'list';
         activeStockSubTab = 'overview'; stockBranchFilter = 'all';
         activeSettingsTab = 'general'; activeExpenseSubTab = 'list'; activeShiftSubTab = 'current'; activeSupplierSubTab = 'directory';
-        window.__sh = null; window.__shf = null; window.__sr = null; window.__rp = null; window.__pv = 'cat';
+        window.__sh = { q: '', user: '', from: '', to: '', open: null, limit: 60 }; window.__shf = null; window.__sr = null; window.__rp = null; window.__pv = 'cat';
         const gs = document.getElementById('globalSearch'); if (gs) gs.value = '';
         pageContent.innerHTML = '';
         closeModal();
