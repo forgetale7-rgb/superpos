@@ -1267,7 +1267,7 @@
         <div class="sidebar-logo"><i class="fas fa-bolt"></i></div>
         <div>
           <div class="sidebar-title">SuperPOS</div>
-          <span class="sidebar-sub">Enterprise Retail v2.6</span>
+          <span class="sidebar-sub">Enterprise Retail v3.0</span>
         </div>
       </div>
 
@@ -5292,7 +5292,7 @@
         const all = LocalDataService.getSales().filter(s => (!q.user || s.cashier === q.user) && (!q.from || s.date.slice(0, 10) >= q.from) && (!q.to || s.date.slice(0, 10) <= q.to) && (!term || (s.id + s.cashier + (s.customerName || '') + s.items.map(i => i.name).join(' ')).toLowerCase().includes(term)));
         const list = all.slice(0, q.limit), tot = all.reduce((a, s) => a + s.total, 0), box = document.getElementById('shList');
         const rf = s => s.refunds.reduce((a, r) => a + r.amount, 0);
-        box.innerHTML = `<div class="sh-sum"><b>${all.length}</b> transactions${AuthService.getCurrentUser()?.roleKey === AuthService.ROLES.CASHIER ? '' : ` · <b>${_f(tot)}</b> total`}</div>` + (list.map(s => { const r = rf(s), open = q.open === s.id; return `<div class="sh-card ${open ? 'open' : ''}">
+        box.innerHTML = `<div class="sh-sum"><b>${all.length}</b> transactions${AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_SALES) ? ` · <b>${_f(tot)}</b> total` : ''}</div>` + (list.map(s => { const r = rf(s), open = q.open === s.id; return `<div class="sh-card ${open ? 'open' : ''}">
           <div class="sh-row" onclick="__shToggle('${s.id}')"><i class="fas fa-chevron-right sh-chev"></i><span class="sku-mono sh-id">${s.id}</span><span class="sh-date">${new Date(s.date).toLocaleString()}</span><span class="sh-who">${esc2(s.cashier)}${s.customerName && s.customerName !== 'Walk-in' ? ' · ' + esc2(s.customerName) : ''}</span><span class="sh-n">${s.items.length} item${s.items.length === 1 ? '' : 's'}</span><span class="role-badge cashier">${s.paymentMethod}</span><span class="sh-total">${_f(s.total)}${r > 0 ? `<small>refunded -${_f(r)}</small>` : ''}</span></div>
           ${open ? `<div class="sh-detail"><div class="users-table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>${s.items.map(i => `<tr><td style="font-weight:600">${esc2(i.name)}</td><td>${i.qty}</td><td>${_f(i.sellingPrice)}</td><td class="price-cell">${_f(i.qty * i.sellingPrice)}</td></tr>`).join('')}</tbody></table></div>
             <div class="sh-foot"><div class="sh-tot"><span>Subtotal</span><b>${_f(s.subtotal)}</b><span>Discount</span><b>-${_f(s.discount || 0)}</b><span>Total</span><b>${_f(s.total)}</b></div>
