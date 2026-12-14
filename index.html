@@ -1553,6 +1553,7 @@
       const shifts = [
       ];
 
+      const supplierReturns = [];
       const cashMovements = [
       ];
 
@@ -1566,7 +1567,7 @@
       ];
       const paymentPlans = [];
       const sessions = [];
-      window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, expenseCategories, paymentPlans, sessions, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
+      window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, expenseCategories, paymentPlans, sessions, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs, supplierReturns }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
 
       function logAudit({ module, action, details, severity = 'info' }) {
         const u = AuthService.getCurrentUser();
@@ -1752,6 +1753,21 @@
         updateCategory: (id, data) => { const c = categories.find(x => x.id === id); if (c) Object.assign(c, data); },
         toggleCategoryActive: (id) => { const c = categories.find(x => x.id === id); if (c) c.active = !c.active; return c; },
 
+        getSupplierReturns: () => supplierReturns,
+        addSupplierReturn: (d, user) => {
+          const rec = { id: window.__uid('SR'), date: d.date, createdAt: localISO(), supplierId: d.supplierId, supplier: d.supplier, productId: d.productId, product: d.product, sku: d.sku || '', qty: d.qty, unitCost: d.unitCost, value: d.qty * d.unitCost, reason: d.reason, batch: d.batch || '', expiry: d.expiry || '', note: d.note || '', branchId: d.branchId, status: 'pending', statusNote: '', user, history: [{ at: localISO(), status: 'pending', by: user }] };
+          supplierReturns.unshift(rec);
+          LocalDataService.addStockMovement({ productId: d.productId, branchId: d.branchId, qtyIn: 0, qtyOut: d.qty, reason: `Returned to supplier (${d.reason}): ${d.supplier}`, user, reference: rec.id });
+          logAudit({ module: 'Products', action: 'Supplier Return', details: `${rec.id}: ${d.qty} x ${d.product} (${d.reason}) returned to ${d.supplier}, value ${CS()}${rec.value.toFixed(2)}`, severity: 'info' });
+          return rec;
+        },
+        updateSupplierReturn: (id, status, note, user) => {
+          const r = supplierReturns.find(x => x.id === id); if (!r) return;
+          if (status === 'replaced' && r.status !== 'replaced') LocalDataService.addStockMovement({ productId: r.productId, branchId: r.branchId, qtyIn: r.qty, qtyOut: 0, reason: `Replacement received from supplier (${r.id})`, user, reference: r.id });
+          if (r.status === 'replaced' && status !== 'replaced') LocalDataService.addStockMovement({ productId: r.productId, branchId: r.branchId, qtyIn: 0, qtyOut: r.qty, reason: `Replacement reversed (${r.id})`, user, reference: r.id });
+          r.status = status; r.statusNote = note || ''; (r.history = r.history || []).push({ at: localISO(), status, by: user, note: note || '' });
+          logAudit({ module: 'Products', action: 'Supplier Return Updated', details: `${r.id} marked ${status}${note ? ': ' + note : ''}`, severity: 'info' });
+        },
         getSuppliers: () => suppliers.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' })),
         getSupplier: (id) => suppliers.find(s => s.id === id),
         addSupplier: (data) => {
@@ -2636,6 +2652,7 @@
         userSearchTerm = ''; userRoleFilter = 'all'; permCategoryFilter = 'all'; activeUserSubTab = 'list';
         activeStockSubTab = 'overview'; stockBranchFilter = 'all';
         activeSettingsTab = 'general'; activeExpenseSubTab = 'list'; activeShiftSubTab = 'current'; activeSupplierSubTab = 'directory';
+        window.__sh = null; window.__shf = null; window.__sr = null; window.__rp = null; window.__pv = 'cat';
         const gs = document.getElementById('globalSearch'); if (gs) gs.value = '';
         pageContent.innerHTML = '';
         closeModal();
@@ -4929,7 +4946,6 @@
             ${canProcessSale ? `<button class="sub-tab ${activeSalesSubTab === 'pos' ? 'active' : ''}" data-stab="pos"><i class="fas fa-cash-register"></i> POS Checkout</button>` : ''}
             <button class="sub-tab ${activeSalesSubTab === 'held' ? 'active' : ''}" data-stab="held"><i class="fas fa-pause-circle"></i> Held Sales (${heldCount})</button>
             <button class="sub-tab ${activeSalesSubTab === 'history' ? 'active' : ''}" data-stab="history"><i class="fas fa-receipt"></i> Sales History</button>
-            <button class="sub-tab ${activeSalesSubTab === 'returns' ? 'active' : ''}" data-stab="returns"><i class="fas fa-rotate-left"></i> Returns</button>
           </div>
           <div id="salesSubContent"></div>`;
 
@@ -4940,7 +4956,6 @@
 
         if (activeSalesSubTab === 'pos') renderPOSCheckout();
         else if (activeSalesSubTab === 'held') renderHeldSales();
-        else if (activeSalesSubTab === 'returns') renderReturns();
         else renderSalesHistory();
       }
 
@@ -5418,8 +5433,8 @@
         modalContent.innerHTML = `
           <h3><i class="fas fa-undo"></i> Refund Sale — ${sale.id}</h3>
           <div class="form-group"><label>Reason for Refund</label><input type="text" id="refundReason" placeholder="Defective item / wrong product" required></div>
-          <table class="data-table"><thead><tr><th>Item</th><th>Qty Sold</th><th>Refund Qty</th><th>Condition</th></tr></thead><tbody>
-            ${sale.items.map((item, idx) => `<tr><td>${item.name} (${CS()}${item.sellingPrice.toFixed(2)})</td><td>${item.qty}</td><td><input type="number" class="ref-qty" data-idx="${idx}" value="${item.qty}" min="0" max="${item.qty}" style="width:65px;padding:0.4rem;border:1px solid #cbd5e1;border-radius:8px;"></td><td><select class="ref-cond" data-idx="${idx}"><option value="resellable">Resellable (restock)</option><option value="damaged">Damaged (no restock)</option><option value="expired">Expired (no restock)</option></select></td></tr>`).join('')}
+          <table class="data-table"><thead><tr><th>Item</th><th>Qty Sold</th><th>Refund Qty</th></tr></thead><tbody>
+            ${sale.items.map((item, idx) => `<tr><td>${item.name} (${CS()}${item.sellingPrice.toFixed(2)})</td><td>${item.qty}</td><td><input type="number" class="ref-qty" data-idx="${idx}" value="${item.qty}" min="0" max="${item.qty}" style="width:65px;padding:0.4rem;border:1px solid #cbd5e1;border-radius:8px;"></td></tr>`).join('')}
           </tbody></table>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Process Refund</button></div>`;
         modalOverlay.classList.add('active');
@@ -5431,7 +5446,7 @@
           document.querySelectorAll('.ref-qty').forEach(inp => {
             const qty = parseInt(inp.value) || 0;
             const idx = Number(inp.dataset.idx);
-            if (qty > 0) itemsToRefund.push({ ...sale.items[idx], qty, condition: document.querySelector('.ref-cond[data-idx="' + idx + '"]')?.value || 'resellable' });
+            if (qty > 0) itemsToRefund.push({ ...sale.items[idx], qty });
           });
           if (!itemsToRefund.length) { showToast('Select at least one item to refund.', 'error'); return; }
           LocalDataService.refundSale(id, itemsToRefund, reason, AuthService.getCurrentUser()?.name || 'Supervisor');
@@ -5449,6 +5464,7 @@
             <div class="empty-state" style="background:#fff;border-radius:24px;padding:4rem;"><i class="fas fa-lock"></i><span>This area is not available for your role.</span></div>`;
           return;
         }
+        if (window.__pv === 'returns') return renderSupplierReturns();
         const canManage = AuthService.can(AuthService.PERMISSIONS.MANAGE_PRODUCTS);
         const canViewCosts = AuthService.can(AuthService.PERMISSIONS.VIEW_PRODUCT_COSTS);
         const cats = LocalDataService.getCategories();
@@ -5459,6 +5475,7 @@
             <div><h2>Products</h2><p class="sub">Manage catalogue, pricing, barcodes & packaging units</p></div>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;"><button class="btn-secondary" onclick="window.__ioModal('products')"><i class="fas fa-file-excel"></i> Import / Export</button>${canManage ? `<button class="btn-primary" id="addProductBtn"><i class="fas fa-plus"></i> Add Product</button>` : ''}</div>
           </div>
+          ${_prodTabs('cat')}
           <div class="users-toolbar">
             <div class="users-search"><i class="fas fa-magnifying-glass"></i><input type="text" id="productSearchInput" value="${productSearchTerm}" placeholder="Search name, SKU, or barcode…"></div>
             <select class="filter-select" id="productCatFilter"><option value="all">All categories</option>${catOptions}</select>
@@ -5472,6 +5489,70 @@
         document.getElementById('productCatFilter')?.addEventListener('change', (e) => { productCategoryFilter = e.target.value; renderProductsTable(canManage, canViewCosts); });
         if (canManage) document.getElementById('addProductBtn')?.addEventListener('click', () => openProductModal());
       }
+
+
+      const _prodTabs = v => `<div class="sub-tabs"><button class="sub-tab ${v === 'cat' ? 'active' : ''}" onclick="window.__pv='cat';renderProductsModule()"><i class="fas fa-boxes-stacked"></i> Catalogue</button><button class="sub-tab ${v === 'returns' ? 'active' : ''}" onclick="window.__pv='returns';renderProductsModule()"><i class="fas fa-truck-ramp-box"></i> Supplier Returns</button></div>`;
+      window.renderProductsModule = () => renderProductsModule();
+
+      /* ---------- Supplier returns: damaged / expired stock sent back to suppliers ---------- */
+      const SR_ST = { pending: 'Awaiting credit', credited: 'Credit note received', replaced: 'Replaced with new stock', rejected: 'Rejected by supplier' };
+      function renderSupplierReturns() {
+        const canManage = AuthService.can(AuthService.PERMISSIONS.MANAGE_PRODUCTS), canCost = AuthService.can(AuthService.PERMISSIONS.VIEW_PRODUCT_COSTS);
+        const q = window.__sr = window.__sr || { q: '', sup: '', st: '', from: '', to: '' };
+        const sups = [...new Set(LocalDataService.getSupplierReturns().map(r => r.supplier))].sort((a, b) => a.localeCompare(b));
+        pageContent.innerHTML = `<div class="page-header"><div><h2>Products</h2><p class="sub">Damaged and expired stock returned to suppliers, with full history</p></div>
+          ${canManage ? '<button class="btn-primary" id="srNew"><i class="fas fa-plus"></i> Return to Supplier</button>' : ''}</div>${_prodTabs('returns')}
+          <div class="users-toolbar"><div class="users-search"><i class="fas fa-magnifying-glass"></i><input id="srQ" placeholder="Search product, supplier, return no. or batch…" value="${esc2(q.q)}"></div>
+            <select class="filter-select" id="srFSup"><option value="">All suppliers</option>${sups.map(n => `<option ${q.sup === n ? 'selected' : ''}>${esc2(n)}</option>`).join('')}</select>
+            <select class="filter-select" id="srFSt"><option value="">All statuses</option>${Object.entries(SR_ST).map(([k, v]) => `<option value="${k}" ${q.st === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+          ${_chipsHtml(q)}<div id="srBody"></div>`;
+        const draw = () => {
+          const t = q.q.toLowerCase(), L = LocalDataService.getSupplierReturns().filter(r => (!t || [r.id, r.product, r.supplier, r.batch, r.sku].some(x => String(x || '').toLowerCase().includes(t))) && (!q.sup || r.supplier === q.sup) && (!q.st || r.status === q.st) && (!q.from || r.date >= q.from) && (!q.to || r.date <= q.to));
+          const sum = f => L.filter(f).reduce((a, r) => a + r.value, 0);
+          const badge = r => `<span class="recon-badge ${r.status === 'pending' ? 'pending' : r.status === 'rejected' ? 'short' : 'balanced'}">${SR_ST[r.status]}</span>`;
+          document.getElementById('srBody').innerHTML = `<div class="pf-grid"><div class="pf-k"><span>Returns</span><b>${L.length}</b></div><div class="pf-k"><span>Units returned</span><b>${L.reduce((a, r) => a + r.qty, 0)}</b></div>${canCost ? `<div class="pf-k"><span>Total value (cost)</span><b>${_f(sum(() => true))}</b></div><div class="pf-k"><span>Still awaiting credit</span><b style="color:#d97706">${_f(sum(r => r.status === 'pending'))}</b></div><div class="pf-k"><span>Credited</span><b style="color:#059669">${_f(sum(r => r.status === 'credited'))}</b></div><div class="pf-k"><span>Rejected (loss)</span><b style="color:#dc2626">${_f(sum(r => r.status === 'rejected'))}</b></div>` : ''}</div>
+            <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Return no.</th><th>Supplier</th><th>Product</th><th>Qty</th><th>Reason</th><th>Batch / Expiry</th>${canCost ? '<th>Value</th>' : ''}<th>Status</th><th>By</th><th></th></tr></thead><tbody>${L.map(r => `<tr><td style="font-size:.8rem">${r.date}</td><td class="sku-mono">${r.id}</td><td>${esc2(r.supplier)}</td><td>${esc2(r.product)}</td><td>${r.qty}</td><td>${esc2(r.reason)}${r.note ? `<div class="u-email">${esc2(r.note)}</div>` : ''}</td><td style="font-size:.8rem">${esc2(r.batch || '—')}${r.expiry ? ` · ${r.expiry}` : ''}</td>${canCost ? `<td class="price-cell">${_f(r.value)}</td>` : ''}<td>${badge(r)}${r.statusNote ? `<div class="u-email">${esc2(r.statusNote)}</div>` : ''}</td><td>${esc2(r.user || '')}</td><td style="white-space:nowrap"><button class="btn-secondary btn-sm" onclick="__srHist('${r.id}')">History</button>${canManage ? ` <button class="btn-secondary btn-sm" onclick="__srUpd('${r.id}')">Update</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="11" class="empty-state">No supplier returns recorded yet.</td></tr>'}</tbody></table></div>`;
+        };
+        draw();
+        document.getElementById('srQ').oninput = e => { q.q = e.target.value; draw(); };
+        document.getElementById('srFSup').onchange = e => { q.sup = e.target.value; draw(); };
+        document.getElementById('srFSt').onchange = e => { q.st = e.target.value; draw(); };
+        _bindChips(q, renderSupplierReturns);
+        const nb = document.getElementById('srNew'); if (nb) nb.onclick = openSupplierReturnModal;
+      }
+      function openSupplierReturnModal() {
+        const prods = LocalDataService.getProducts().filter(p => p.active !== false).slice().sort((a, b) => a.name.localeCompare(b.name)), sups = LocalDataService.getSuppliers(), br = window.__brId(), today = localISO().slice(0, 10);
+        const stock = p => LocalDataService.getStockForProduct(p.id, br)?.quantity || 0;
+        modalContent.innerHTML = `<h3><i class="fas fa-truck-ramp-box"></i> Return stock to supplier</h3>
+          <div class="form-row"><div class="form-group"><label>Supplier</label><select id="srSupplier"><option value="">Select supplier…</option>${sups.map(x => `<option value="${x.id}">${esc2(x.name)}</option>`).join('')}</select></div><div class="form-group"><label>Date</label><input type="date" id="srDate" value="${today}"></div></div>
+          <div class="form-group"><label>Product (type to search)</label><input id="srProd" list="srProdList" placeholder="Type product name or SKU" autocomplete="off"><datalist id="srProdList">${prods.map(p => `<option value="${esc2(p.name)}${p.sku ? ' · ' + esc2(p.sku) : ''}"></option>`).join('')}</datalist><small id="srAvail" style="color:#64748b"></small></div>
+          <div class="form-row"><div class="form-group"><label>Quantity returned</label><input type="number" id="srQty" min="1" step="1"></div><div class="form-group"><label>Reason</label><select id="srReason"><option>Damaged</option><option>Expired</option><option>Near expiry</option><option>Wrong item delivered</option><option>Other</option></select></div></div>
+          <div class="form-row"><div class="form-group"><label>Batch no. (optional)</label><input id="srBatch"></div><div class="form-group"><label>Expiry date (optional)</label><input type="date" id="srExp"></div></div>
+          <div class="form-row"><div class="form-group"><label>Unit cost (${CS()})</label><input type="number" step="0.01" id="srCost"></div><div class="form-group"><label>Reference / note</label><input id="srNote" placeholder="Delivery note, driver, etc."></div></div>
+          <p style="font-size:.78rem;color:#64748b">Saving removes the quantity from this branch's stock and records it in the return history until the supplier credits or replaces it.</p>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Save return</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const find = () => { const v = document.getElementById('srProd').value.trim().toLowerCase(); return prods.find(p => (p.name + (p.sku ? ' · ' + p.sku : '')).toLowerCase() === v) || prods.find(p => p.name.toLowerCase() === v) || prods.find(p => p.sku && p.sku.toLowerCase() === v); };
+        document.getElementById('srProd').oninput = () => { const p = find(); document.getElementById('srAvail').textContent = p ? `In stock here: ${stock(p)} ${p.unit || ''}` : ''; if (p) document.getElementById('srCost').value = p.purchaseCost || 0; };
+        document.getElementById('modalSave').onclick = () => {
+          const sid = document.getElementById('srSupplier').value, sup = sups.find(x => String(x.id) === sid), p = find(), qty = parseInt(document.getElementById('srQty').value) || 0, cost = parseFloat(document.getElementById('srCost').value) || 0;
+          if (!sup) return showToast('Select the supplier.', 'error'); if (!p) return showToast('Pick a product from the list.', 'error'); if (qty < 1) return showToast('Enter the quantity returned.', 'error');
+          if (qty > stock(p)) return showToast(`Only ${stock(p)} in stock at this branch.`, 'error');
+          LocalDataService.addSupplierReturn({ date: document.getElementById('srDate').value || today, supplierId: sup.id, supplier: sup.name, productId: p.id, product: p.name, sku: p.sku, qty, unitCost: cost, reason: document.getElementById('srReason').value, batch: document.getElementById('srBatch').value.trim(), expiry: document.getElementById('srExp').value, note: document.getElementById('srNote').value.trim(), branchId: br }, AuthService.getCurrentUser()?.name || 'User');
+          showToast('Return recorded and stock updated.', 'success'); closeModal(); renderSupplierReturns();
+        };
+      }
+      window.__srUpd = id => {
+        const r = LocalDataService.getSupplierReturns().find(x => x.id === id); if (!r) return;
+        modalContent.innerHTML = `<h3>Update ${r.id}</h3><p style="font-size:.85rem;color:#64748b">${r.qty} x ${esc2(r.product)} returned to ${esc2(r.supplier)}</p><div class="form-group"><label>Status</label><select id="srSt">${Object.entries(SR_ST).map(([k, v]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div><div class="form-group"><label>Note (credit note number, amount, reason…)</label><input id="srStNote" value="${esc2(r.statusNote || '')}"></div><p style="font-size:.78rem;color:#64748b">Choosing “Replaced with new stock” adds the quantity back to stock.</p><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Save</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => { LocalDataService.updateSupplierReturn(id, document.getElementById('srSt').value, document.getElementById('srStNote').value.trim(), AuthService.getCurrentUser()?.name || 'User'); closeModal(); renderSupplierReturns(); showToast('Return updated.', 'success'); };
+      };
+      window.__srHist = id => {
+        const r = LocalDataService.getSupplierReturns().find(x => x.id === id); if (!r) return;
+        modalContent.innerHTML = `<h3><i class="fas fa-clock-rotate-left"></i> ${r.id} history</h3><p style="font-size:.85rem;color:#475569">${r.qty} x <b>${esc2(r.product)}</b> · ${esc2(r.reason)} · ${esc2(r.supplier)}</p>${(r.history || []).map(h => `<div class="aud ok" style="border-left-color:#3b82f6;background:#fff"><b>${SR_ST[h.status] || h.status}</b><small>${new Date(h.at).toLocaleString()} · ${esc2(h.by || '')}${h.note ? ' · ' + esc2(h.note) : ''}</small></div>`).join('')}<div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+      };
 
       function renderProductsTable(canManage, canViewCosts) {
         const tbody = document.getElementById('productsTableBody');
@@ -5856,27 +5937,6 @@
         setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 350);
       };
 
-      /* ---------- Returns register ---------- */
-      function renderReturns() {
-        const c = document.getElementById('salesSubContent'), q = window.__rt = window.__rt || { q: '' }, prods = LocalDataService.getProducts(), canRefund = AuthService.can(AuthService.PERMISSIONS.AUTHORIZE_REFUND);
-        const rows = []; LocalDataService.getSales().forEach(s => (s.refunds || []).forEach((r, ri) => { const its = r.items && r.items.length ? r.items : [{ qty: 0, name: '—' }]; its.forEach((it, k) => rows.push({ s, r, it, first: k === 0, ri })); }));
-        rows.sort((a, b) => String(b.r.date).localeCompare(String(a.r.date)));
-        const nm = it => it.name || prods.find(p => p.id === it.productId)?.name || '—', cond = it => it.condition || 'resellable';
-        const draw = () => {
-          const t = q.q.toLowerCase(), L = rows.filter(x => !t || (x.r.id || '').toLowerCase().includes(t) || x.s.id.toLowerCase().includes(t) || nm(x.it).toLowerCase().includes(t) || (x.r.reason || '').toLowerCase().includes(t) || (x.r.user || '').toLowerCase().includes(t));
-          const val = L.filter(x => x.first).reduce((a, x) => a + x.r.amount, 0), bad = L.filter(x => cond(x.it) !== 'resellable').reduce((a, x) => a + x.it.qty, 0), good = L.filter(x => cond(x.it) === 'resellable').reduce((a, x) => a + x.it.qty, 0);
-          document.getElementById('rtBody').innerHTML = `<div class="pf-grid"><div class="pf-k"><span>Returns</span><b>${L.filter(x => x.first).length}</b></div><div class="pf-k"><span>Value refunded</span><b>${_f(val)}</b></div><div class="pf-k"><span>Restocked (resellable)</span><b>${good}</b></div><div class="pf-k"><span>Damaged / expired (not restocked)</span><b>${bad}</b></div></div>
-            <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Return ID</th><th>Receipt</th><th>Item</th><th>Qty</th><th>Condition</th><th>Reason</th><th>Refund</th><th>By</th></tr></thead><tbody>${L.map(x => `<tr><td style="font-size:.8rem">${new Date(x.r.date).toLocaleString()}</td><td class="sku-mono">${x.r.id || '—'}</td><td class="sku-mono">${x.s.id}</td><td>${esc2(nm(x.it))}</td><td>${x.it.qty}</td><td><span class="recon-badge ${cond(x.it) === 'resellable' ? 'balanced' : 'short'}">${cond(x.it) === 'resellable' ? 'Restocked' : cond(x.it)}</span></td><td>${esc2(x.r.reason || '')}</td><td class="price-cell">${x.first ? _f(x.r.amount) : ''}</td><td>${esc2(x.r.user || '')}</td></tr>`).join('') || '<tr><td colspan="9" class="empty-state">No returns recorded.</td></tr>'}</tbody></table></div>`;
-        };
-        c.innerHTML = `<div class="users-toolbar"><div class="users-search"><i class="fas fa-search"></i><input id="rtQ" placeholder="Search return, receipt, item, reason or user…" value="${esc2(q.q)}"></div>${canRefund ? '<button class="btn-primary" id="rtNew"><i class="fas fa-plus"></i> New Return</button>' : ''}</div><div id="rtBody"></div>`;
-        document.getElementById('rtQ').oninput = e => { q.q = e.target.value; draw(); }; draw();
-        const nb = document.getElementById('rtNew'); if (nb) nb.onclick = () => {
-          modalContent.innerHTML = `<h3><i class="fas fa-rotate-left"></i> New return</h3><div class="form-group"><label>Receipt number</label><input id="rtRec" list="rtList" placeholder="Type or pick a receipt" autocomplete="off"><datalist id="rtList">${LocalDataService.getSales().slice(0, 300).map(s => `<option value="${s.id}">${new Date(s.date).toLocaleDateString()} · ${esc2(s.cashier)} · ${_f(s.total)}</option>`).join('')}</datalist></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="rtGo">Continue</button></div>`;
-          modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
-          document.getElementById('rtGo').onclick = () => { const id = document.getElementById('rtRec').value.trim(); if (!LocalDataService.getSale(id)) return showToast('Receipt not found.', 'error'); window.__refundSale(id); };
-        };
-      }
-
       /* ---------- Performance summary (owner) ---------- */
       window.__perfSummary = () => {
         const day = n => localISO(new Date(Date.now() - n * 864e5)).slice(0, 10), now = day(0);
@@ -5925,8 +5985,9 @@
         const thin = prods.filter(p => p.active !== false && p.purchaseCost > 0 && (p.sellingPrice - p.purchaseCost) / p.sellingPrice < 0.05); if (thin.length) add('low', `${thin.length} product(s) with margin under 5%`, thin.slice(0, 6).map(p => p.name).join(', '), 'Review the price list; very thin margins cannot absorb any wastage.');
         // 5 stock
         const neg = A.stockRecords.filter(r => r.quantity < 0); if (neg.length) add('high', `${neg.length} stock record(s) are negative`, neg.slice(0, 5).map(r => pm.get(r.productId)?.name || r.productId).join(', '), 'Negative stock means goods left without being received, or sales were not recorded. Count these items and post the receipt of stock.');
-        const adj = A.stockMovements.filter(m => inR(m.date || m.timestamp) && m.qtyOut > 0 && /adjust|damag|expir|write|loss|waste|shrink/i.test(m.reason || ''));
+        const adj = A.stockMovements.filter(m => inR(m.date || m.timestamp) && m.qtyOut > 0 && !/Returned to supplier/i.test(m.reason || '') && /adjust|damag|expir|write|loss|waste|shrink/i.test(m.reason || ''));
         Object.entries(by(adj, m => m.user || 'Unknown')).forEach(([u, l]) => { const v = l.reduce((a, m) => a + m.qtyOut * (pm.get(m.productId)?.purchaseCost || 0), 0); if (v > 0.01 * revAll) add(v > 0.03 * revAll ? 'high' : 'med', `${u}: stock written off worth ${_f(v)} (${l.length} adjustments)`, 'Write-offs and adjustments are often used to cover stolen stock.', 'Physically verify damaged/expired goods before approving adjustments and require a second signature.'); });
+        const stale = (A.supplierReturns || []).filter(r => r.status === 'pending' && Date.now() - new Date(r.date).getTime() > 30 * 864e5); if (stale.length) add('med', `${stale.length} supplier return(s) still pending after 30 days (${_f(stale.reduce((a, r) => a + r.value, 0))})`, stale.slice(0, 4).map(r => `${r.id} ${r.product} → ${r.supplier}`).join(', '), 'Follow up with the supplier for the credit note or replacement stock; unclaimed returns are lost money.');
         // 6 expenses
         const ex = A.expenses.filter(e => inR(e.date)), exT = ex.reduce((a, e) => a + (+e.amount || 0), 0); if (exT > 0.1 * revAll) add('med', `Expenses are ${(exT / revAll * 100).toFixed(1)}% of sales`, `${_f(exT)} in 30 days.`, 'Check receipts for the biggest expenses and look for unusual categories.');
         const big = ex.filter(e => +e.amount > 0.03 * revAll); if (big.length) add('low', `${big.length} large expense(s)`, big.slice(0, 4).map(e => `${e.category || e.description || 'Expense'} ${_f(e.amount)}`).join(', '), 'Make sure each large expense has an invoice or receipt attached.');
