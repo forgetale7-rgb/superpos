@@ -565,6 +565,11 @@
     .shift-gate-btn{font-size:1rem;padding:.85rem 2rem;border-radius:14px}
     .shift-strip{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:.45rem .8rem;margin-bottom:.8rem;width:fit-content}
     .shift-strip .dot{width:8px;height:8px;border-radius:50%;background:#10b981}
+.margin-box{margin:-.2rem 0 .9rem;padding:.55rem .8rem;border-radius:10px;font-size:.82rem;background:#f1f5f9;color:#475569}
+    .sel-filter{width:100%;margin-bottom:.35rem;padding:.5rem .75rem;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:.82rem}
+    .aud{border:1px solid var(--border);border-left:5px solid #94a3b8;border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem;background:#fff}.aud.high{border-left-color:#dc2626;background:#fef2f2}.aud.med{border-left-color:#f59e0b;background:#fffbeb}.aud.low{border-left-color:#3b82f6}.aud.ok{border-left-color:#10b981;background:#ecfdf5}
+    .aud b{display:block;margin-bottom:.15rem}.aud small{display:block;color:#64748b;line-height:1.5}.aud .chk{color:#0f172a;margin-top:.25rem}
+    .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.8rem 0}.pf-k{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:.65rem .8rem}.pf-k span{font-size:.72rem;color:#64748b;display:block}.pf-k b{font-size:1.05rem}
     .pos-layout {
       display: grid;
       grid-template-columns: 1fr 410px;
@@ -1339,6 +1344,7 @@
     /* ============================================================
        AUTH & RBAC SERVICE
        ============================================================ */
+    (function () { const D = Date; class LD extends D { constructor(...a) { if (a.length === 1 && typeof a[0] === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/.test(a[0])) a[0] = a[0].slice(0, -1); super(...a); } } window.Date = LD; })();
     function localISO(d = new Date()) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString(); }
     const CURRENCIES = [['UGX','USh','Ugandan Shilling','East Africa'],['KES','KSh','Kenyan Shilling','East Africa'],['TZS','TSh','Tanzanian Shilling','East Africa'],['RWF','FRw','Rwandan Franc','East Africa'],['BIF','FBu','Burundian Franc','East Africa'],['SSP','SSP','South Sudanese Pound','East Africa'],['ETB','Br','Ethiopian Birr','East Africa'],['SOS','Sh.So.','Somali Shilling','East Africa'],['DJF','Fdj','Djiboutian Franc','East Africa'],['ERN','Nfk','Eritrean Nakfa','East Africa'],['KMF','CF','Comorian Franc','East Africa'],['USD','$','US Dollar','Other'],['EUR','€','Euro','Other'],['GBP','£','British Pound','Other']];
     try { window.__cur = localStorage.getItem('spos_currency') || 'UGX'; } catch (e) { window.__cur = 'UGX'; }
@@ -1746,7 +1752,7 @@
         updateCategory: (id, data) => { const c = categories.find(x => x.id === id); if (c) Object.assign(c, data); },
         toggleCategoryActive: (id) => { const c = categories.find(x => x.id === id); if (c) c.active = !c.active; return c; },
 
-        getSuppliers: () => suppliers,
+        getSuppliers: () => suppliers.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' })),
         getSupplier: (id) => suppliers.find(s => s.id === id),
         addSupplier: (data) => {
           const s = { id: suppliers.length ? Math.max(...suppliers.map(x => x.id)) + 1 : 1, active: true, ...data };
@@ -1968,7 +1974,7 @@
           let refundTotal = 0;
           itemsToRefund.forEach(item => {
             refundTotal += item.sellingPrice * item.qty;
-            LocalDataService.addStockMovement({
+            if ((item.condition || 'resellable') === 'resellable') LocalDataService.addStockMovement({
               productId: item.productId,
               branchId: sale.branchId,
               qtyIn: item.qty,
@@ -1978,7 +1984,7 @@
               reference: saleId
             });
           });
-          sale.refunds.push({ date: localISO(), amount: refundTotal, reason, user, items: itemsToRefund.map(i => ({ productId: i.productId, qty: i.qty })) });
+          sale.refunds.push({ id: window.__uid('RET'), date: localISO(), amount: refundTotal, reason, user, items: itemsToRefund.map(i => ({ productId: i.productId, qty: i.qty, name: i.name, condition: i.condition || 'resellable' })) });
           if (sale.paymentMethod === 'cash') {
             const targetShift = shifts.find(sh => sh.id === sale.shift) || shifts.find(sh => sh.status === 'open' && sh.branchId === sale.branchId);
             if (targetShift) {
@@ -2075,7 +2081,7 @@
         getExpenses: () => expenses,
         addExpense: (data) => {
           const b = branches.find(x => x.id === data.branchId);
-          const exp = { id: 'EXP-00' + (expenses.length + 1), branch: b ? b.name : data.branchId, ...data };
+          const exp = { id: window.__uid('EXP'), branch: b ? b.name : data.branchId, ...data };
           expenses.unshift(exp);
           if (data.shiftId) {
             const sh = shifts.find(s => s.id === data.shiftId);
@@ -2976,7 +2982,8 @@
         const now = localISO().slice(0, 10), q = window.__rp = window.__rp || { id: null, from: now.slice(0, 8) + '01', to: now, branch: '' };
         const list = REPORTS.filter(r => !r.p || AuthService.can(Pm[r.p]));
         if (!q.id || !list.some(r => r.id === q.id)) {
-          pageContent.innerHTML = `<div class="page-header"><div><h2>Reports</h2><p class="sub">Select a report to view, export or print.</p></div></div>
+          pageContent.innerHTML = `<div class="page-header"><div><h2>Reports</h2><p class="sub">Select a report to view, export or print.</p></div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn-secondary" onclick="__perfSummary()"><i class="fas fa-chart-line"></i> Performance Summary</button><button class="btn-primary" onclick="__runAudit()"><i class="fas fa-shield-halved"></i> Run Audit</button></div></div>
             ${['Sales', 'Purchase', 'Stock', 'Financial'].map(g => { const items = list.filter(r => r.g === g); return items.length ? `<h3 class="rp-h">${g}</h3><div class="rp-grid">${items.map(r => `<button class="rp-item" onclick="__rpOpen('${r.id}')"><i class="far fa-clipboard"></i>${r.t}</button>`).join('')}</div>` : ''; }).join('')}`;
           return;
         }
@@ -3127,7 +3134,7 @@
         pageContent.innerHTML = `
           <div class="page-header">
             <div><h2>Settings</h2><p class="sub">Configure store identity, POS checkout rules, receipts, inventory & security</p></div>
-            <button class="btn-primary" id="saveAllSettingsBtn"><i class="fas fa-floppy-disk"></i> Save Changes</button>
+            ${AuthService.getCurrentUser()?.roleKey === 'admin' ? '<button class="btn-secondary" style="color:#dc2626;border-color:#fca5a5;margin-right:.5rem" onclick="window.__resetApp()"><i class="fas fa-triangle-exclamation"></i> Reset App</button>' : ''}<button class="btn-primary" id="saveAllSettingsBtn"><i class="fas fa-floppy-disk"></i> Save Changes</button>
           </div>
           <div class="sub-tabs" id="settingsSubTabs">
             <button class="sub-tab ${activeSettingsTab === 'general' ? 'active' : ''}" data-stab="general"><i class="fas fa-store"></i> General & Store</button>
@@ -4922,6 +4929,7 @@
             ${canProcessSale ? `<button class="sub-tab ${activeSalesSubTab === 'pos' ? 'active' : ''}" data-stab="pos"><i class="fas fa-cash-register"></i> POS Checkout</button>` : ''}
             <button class="sub-tab ${activeSalesSubTab === 'held' ? 'active' : ''}" data-stab="held"><i class="fas fa-pause-circle"></i> Held Sales (${heldCount})</button>
             <button class="sub-tab ${activeSalesSubTab === 'history' ? 'active' : ''}" data-stab="history"><i class="fas fa-receipt"></i> Sales History</button>
+            <button class="sub-tab ${activeSalesSubTab === 'returns' ? 'active' : ''}" data-stab="returns"><i class="fas fa-rotate-left"></i> Returns</button>
           </div>
           <div id="salesSubContent"></div>`;
 
@@ -4932,6 +4940,7 @@
 
         if (activeSalesSubTab === 'pos') renderPOSCheckout();
         else if (activeSalesSubTab === 'held') renderHeldSales();
+        else if (activeSalesSubTab === 'returns') renderReturns();
         else renderSalesHistory();
       }
 
@@ -5208,7 +5217,7 @@
             <div class="r-line"></div>
             <div class="r-center" style="font-size:0.7rem;">${s.receiptFooter}</div>
           </div>
-          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button><button class="btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print</button></div>`;
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button><button class="btn-primary" onclick="window.__printReceipt()"><i class="fas fa-print"></i> Print</button></div>`;
         modalOverlay.classList.add('active');
         document.getElementById('modalCancel').onclick = closeModal;
       }
@@ -5268,7 +5277,7 @@
         const all = LocalDataService.getSales().filter(s => (!q.user || s.cashier === q.user) && (!q.from || s.date.slice(0, 10) >= q.from) && (!q.to || s.date.slice(0, 10) <= q.to) && (!term || (s.id + s.cashier + (s.customerName || '') + s.items.map(i => i.name).join(' ')).toLowerCase().includes(term)));
         const list = all.slice(0, q.limit), tot = all.reduce((a, s) => a + s.total, 0), box = document.getElementById('shList');
         const rf = s => s.refunds.reduce((a, r) => a + r.amount, 0);
-        box.innerHTML = `<div class="sh-sum"><b>${all.length}</b> transactions · <b>${_f(tot)}</b> total</div>` + (list.map(s => { const r = rf(s), open = q.open === s.id; return `<div class="sh-card ${open ? 'open' : ''}">
+        box.innerHTML = `<div class="sh-sum"><b>${all.length}</b> transactions${AuthService.getCurrentUser()?.roleKey === AuthService.ROLES.CASHIER ? '' : ` · <b>${_f(tot)}</b> total`}</div>` + (list.map(s => { const r = rf(s), open = q.open === s.id; return `<div class="sh-card ${open ? 'open' : ''}">
           <div class="sh-row" onclick="__shToggle('${s.id}')"><i class="fas fa-chevron-right sh-chev"></i><span class="sku-mono sh-id">${s.id}</span><span class="sh-date">${new Date(s.date).toLocaleString()}</span><span class="sh-who">${esc2(s.cashier)}${s.customerName && s.customerName !== 'Walk-in' ? ' · ' + esc2(s.customerName) : ''}</span><span class="sh-n">${s.items.length} item${s.items.length === 1 ? '' : 's'}</span><span class="role-badge cashier">${s.paymentMethod}</span><span class="sh-total">${_f(s.total)}${r > 0 ? `<small>refunded -${_f(r)}</small>` : ''}</span></div>
           ${open ? `<div class="sh-detail"><div class="users-table-wrap"><table class="data-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr></thead><tbody>${s.items.map(i => `<tr><td style="font-weight:600">${esc2(i.name)}</td><td>${i.qty}</td><td>${_f(i.sellingPrice)}</td><td class="price-cell">${_f(i.qty * i.sellingPrice)}</td></tr>`).join('')}</tbody></table></div>
             <div class="sh-foot"><div class="sh-tot"><span>Subtotal</span><b>${_f(s.subtotal)}</b><span>Discount</span><b>-${_f(s.discount || 0)}</b><span>Total</span><b>${_f(s.total)}</b></div>
@@ -5409,8 +5418,8 @@
         modalContent.innerHTML = `
           <h3><i class="fas fa-undo"></i> Refund Sale — ${sale.id}</h3>
           <div class="form-group"><label>Reason for Refund</label><input type="text" id="refundReason" placeholder="Defective item / wrong product" required></div>
-          <table class="data-table"><thead><tr><th>Item</th><th>Qty Sold</th><th>Refund Qty</th></tr></thead><tbody>
-            ${sale.items.map((item, idx) => `<tr><td>${item.name} (${CS()}${item.sellingPrice.toFixed(2)})</td><td>${item.qty}</td><td><input type="number" class="ref-qty" data-idx="${idx}" value="${item.qty}" min="0" max="${item.qty}" style="width:65px;padding:0.4rem;border:1px solid #cbd5e1;border-radius:8px;"></td></tr>`).join('')}
+          <table class="data-table"><thead><tr><th>Item</th><th>Qty Sold</th><th>Refund Qty</th><th>Condition</th></tr></thead><tbody>
+            ${sale.items.map((item, idx) => `<tr><td>${item.name} (${CS()}${item.sellingPrice.toFixed(2)})</td><td>${item.qty}</td><td><input type="number" class="ref-qty" data-idx="${idx}" value="${item.qty}" min="0" max="${item.qty}" style="width:65px;padding:0.4rem;border:1px solid #cbd5e1;border-radius:8px;"></td><td><select class="ref-cond" data-idx="${idx}"><option value="resellable">Resellable (restock)</option><option value="damaged">Damaged (no restock)</option><option value="expired">Expired (no restock)</option></select></td></tr>`).join('')}
           </tbody></table>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Process Refund</button></div>`;
         modalOverlay.classList.add('active');
@@ -5422,7 +5431,7 @@
           document.querySelectorAll('.ref-qty').forEach(inp => {
             const qty = parseInt(inp.value) || 0;
             const idx = Number(inp.dataset.idx);
-            if (qty > 0) itemsToRefund.push({ ...sale.items[idx], qty });
+            if (qty > 0) itemsToRefund.push({ ...sale.items[idx], qty, condition: document.querySelector('.ref-cond[data-idx="' + idx + '"]')?.value || 'resellable' });
           });
           if (!itemsToRefund.length) { showToast('Select at least one item to refund.', 'error'); return; }
           LocalDataService.refundSale(id, itemsToRefund, reason, AuthService.getCurrentUser()?.name || 'Supervisor');
@@ -5515,6 +5524,7 @@
             <div class="form-row"><div class="form-group"><label>Primary Barcode</label><input type="text" id="pfBarcode" value="${p ? p.barcode : ''}"></div><div class="form-group"><label>Alt Barcode</label><input type="text" id="pfAltBarcode" value="${p ? p.altBarcode || '' : ''}"></div></div>
             <div class="form-row"><div class="form-group"><label>Category</label><select id="pfCategory">${cats}</select></div><div class="form-group"><label>Supplier</label><select id="pfSupplier">${sups}</select></div></div>
             <div class="form-row"><div class="form-group"><label>Purchase Cost (${CS()})</label><input type="number" step="0.01" id="pfCost" value="${p ? p.purchaseCost : ''}" required></div><div class="form-group"><label>Selling Price (${CS()})</label><input type="number" step="0.01" id="pfPrice" value="${p ? p.sellingPrice : ''}" required></div></div>
+            <div id="pfMargin" class="margin-box"></div>
             <div class="form-row"><div class="form-group"><label>Min Selling Price (${CS()})</label><input type="number" step="0.01" id="pfMinPrice" value="${p ? p.minSellingPrice : ''}"></div><div class="form-group"><label>Unit of Measure</label><input type="text" id="pfUnit" value="${p ? p.unit : 'piece'}"></div></div>
             <div class="form-row"><div class="form-group"><label>Min Stock Alert</label><input type="number" id="pfMinStock" value="${p ? p.minStock : 10}"></div><div class="form-group"><label>Tax Category</label><select id="pfTax"><option value="Standard" ${p && p.taxCategory === 'Standard' ? 'selected' : ''}>Standard</option><option value="Zero-Rated" ${p && p.taxCategory === 'Zero-Rated' ? 'selected' : ''}>Zero-Rated</option></select></div></div>
             <div class="form-group">
@@ -5818,6 +5828,141 @@
           closeModal(); showToast(`Password for ${u.name} has been reset.`, 'success');
         };
       };
+
+      /* ---------- Reset app (admin) ---------- */
+      window.__resetApp = () => {
+        if (AuthService.getCurrentUser()?.roleKey !== 'admin') return;
+        modalContent.innerHTML = `<h3 style="color:#b91c1c"><i class="fas fa-triangle-exclamation"></i> Reset the whole app</h3>
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:.8rem 1rem;font-size:.86rem;line-height:1.6;color:#7f1d1d">This permanently deletes <b>everything</b> for this business, on this device <b>and on the server</b>: products, stock, sales, returns, shifts, expenses, suppliers, purchases, staff users and their logins, settings, audit logs and the dashboard history. Every terminal will start from a brand-new app. <b>This cannot be undone.</b> Download any backups you need first.</div>
+          <div class="form-group" style="margin-top:1rem"><label>Type <b>RESET</b> to confirm</label><input id="rstTxt" autocomplete="off" placeholder="RESET"></div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="rstGo" style="background:#dc2626" disabled>Erase everything</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const go = document.getElementById('rstGo'); document.getElementById('rstTxt').oninput = e => { go.disabled = e.target.value.trim() !== 'RESET'; };
+        go.onclick = async () => {
+          if (!confirm('Last chance: erase ALL data for this business, on every terminal and on the server?')) return;
+          go.disabled = true; go.textContent = 'Erasing…';
+          try { await SA.wipeStore(users.map(__lid)); showToast('Everything has been erased. Restarting…', 'success'); setTimeout(() => location.reload(), 900); }
+          catch (e) { console.error(e); go.disabled = false; go.textContent = 'Erase everything'; showToast(e.message || 'Reset failed. Nothing more was changed; try again.', 'error'); }
+        };
+      };
+
+      /* ---------- Receipt printing: prints the receipt template directly via a hidden frame ---------- */
+      window.__printReceipt = () => {
+        const el = modalContent.querySelector('.receipt-preview'); if (!el) return;
+        document.getElementById('printFrame')?.remove();
+        const f = document.createElement('iframe'); f.id = 'printFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
+        const w = LocalDataService.getSettings().receiptPaperWidth === '58mm' ? '58mm' : '80mm', css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), d = f.contentWindow.document;
+        d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style>@page{size:${w} auto;margin:0}html,body{background:#fff!important;margin:0;padding:0;display:block!important}.receipt-preview{max-width:none!important;width:${w};margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:3mm!important}</style></head><body>${el.outerHTML}</body></html>`); d.close();
+        setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 350);
+      };
+
+      /* ---------- Returns register ---------- */
+      function renderReturns() {
+        const c = document.getElementById('salesSubContent'), q = window.__rt = window.__rt || { q: '' }, prods = LocalDataService.getProducts(), canRefund = AuthService.can(AuthService.PERMISSIONS.AUTHORIZE_REFUND);
+        const rows = []; LocalDataService.getSales().forEach(s => (s.refunds || []).forEach((r, ri) => { const its = r.items && r.items.length ? r.items : [{ qty: 0, name: '—' }]; its.forEach((it, k) => rows.push({ s, r, it, first: k === 0, ri })); }));
+        rows.sort((a, b) => String(b.r.date).localeCompare(String(a.r.date)));
+        const nm = it => it.name || prods.find(p => p.id === it.productId)?.name || '—', cond = it => it.condition || 'resellable';
+        const draw = () => {
+          const t = q.q.toLowerCase(), L = rows.filter(x => !t || (x.r.id || '').toLowerCase().includes(t) || x.s.id.toLowerCase().includes(t) || nm(x.it).toLowerCase().includes(t) || (x.r.reason || '').toLowerCase().includes(t) || (x.r.user || '').toLowerCase().includes(t));
+          const val = L.filter(x => x.first).reduce((a, x) => a + x.r.amount, 0), bad = L.filter(x => cond(x.it) !== 'resellable').reduce((a, x) => a + x.it.qty, 0), good = L.filter(x => cond(x.it) === 'resellable').reduce((a, x) => a + x.it.qty, 0);
+          document.getElementById('rtBody').innerHTML = `<div class="pf-grid"><div class="pf-k"><span>Returns</span><b>${L.filter(x => x.first).length}</b></div><div class="pf-k"><span>Value refunded</span><b>${_f(val)}</b></div><div class="pf-k"><span>Restocked (resellable)</span><b>${good}</b></div><div class="pf-k"><span>Damaged / expired (not restocked)</span><b>${bad}</b></div></div>
+            <div class="users-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Return ID</th><th>Receipt</th><th>Item</th><th>Qty</th><th>Condition</th><th>Reason</th><th>Refund</th><th>By</th></tr></thead><tbody>${L.map(x => `<tr><td style="font-size:.8rem">${new Date(x.r.date).toLocaleString()}</td><td class="sku-mono">${x.r.id || '—'}</td><td class="sku-mono">${x.s.id}</td><td>${esc2(nm(x.it))}</td><td>${x.it.qty}</td><td><span class="recon-badge ${cond(x.it) === 'resellable' ? 'balanced' : 'short'}">${cond(x.it) === 'resellable' ? 'Restocked' : cond(x.it)}</span></td><td>${esc2(x.r.reason || '')}</td><td class="price-cell">${x.first ? _f(x.r.amount) : ''}</td><td>${esc2(x.r.user || '')}</td></tr>`).join('') || '<tr><td colspan="9" class="empty-state">No returns recorded.</td></tr>'}</tbody></table></div>`;
+        };
+        c.innerHTML = `<div class="users-toolbar"><div class="users-search"><i class="fas fa-search"></i><input id="rtQ" placeholder="Search return, receipt, item, reason or user…" value="${esc2(q.q)}"></div>${canRefund ? '<button class="btn-primary" id="rtNew"><i class="fas fa-plus"></i> New Return</button>' : ''}</div><div id="rtBody"></div>`;
+        document.getElementById('rtQ').oninput = e => { q.q = e.target.value; draw(); }; draw();
+        const nb = document.getElementById('rtNew'); if (nb) nb.onclick = () => {
+          modalContent.innerHTML = `<h3><i class="fas fa-rotate-left"></i> New return</h3><div class="form-group"><label>Receipt number</label><input id="rtRec" list="rtList" placeholder="Type or pick a receipt" autocomplete="off"><datalist id="rtList">${LocalDataService.getSales().slice(0, 300).map(s => `<option value="${s.id}">${new Date(s.date).toLocaleDateString()} · ${esc2(s.cashier)} · ${_f(s.total)}</option>`).join('')}</datalist></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="rtGo">Continue</button></div>`;
+          modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+          document.getElementById('rtGo').onclick = () => { const id = document.getElementById('rtRec').value.trim(); if (!LocalDataService.getSale(id)) return showToast('Receipt not found.', 'error'); window.__refundSale(id); };
+        };
+      }
+
+      /* ---------- Performance summary (owner) ---------- */
+      window.__perfSummary = () => {
+        const day = n => localISO(new Date(Date.now() - n * 864e5)).slice(0, 10), now = day(0);
+        const P = { today: [now, now], '7': [day(6), now], month: [now.slice(0, 8) + '01', now], '30': [day(29), now], year: [now.slice(0, 4) + '-01-01', now], all: ['', '9999'] };
+        modalContent.classList.add('wide');
+        modalContent.innerHTML = `<h3><i class="fas fa-chart-line"></i> Business performance summary</h3><div class="users-toolbar"><select id="pfRange" class="filter-select"><option value="today">Today</option><option value="7">Last 7 days</option><option value="month" selected>This month</option><option value="30">Last 30 days</option><option value="year">This year</option><option value="all">All time</option></select></div><div id="pfBody"></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const draw = () => {
+          const [from, to] = P[document.getElementById('pfRange').value], inR = d => { const x = String(d || '').slice(0, 10); return x >= from && x <= to; };
+          const prods = LocalDataService.getProducts(), pm = new Map(prods.map(p => [p.id, p])), sales = LocalDataService.getSales().filter(s => inR(s.date));
+          let rev = 0, cogs = 0, ret = 0, items = 0; const byP = {}, byU = {}, byM = {}, byD = {};
+          sales.forEach(s => { const rf = (s.refunds || []).reduce((a, r) => a + r.amount, 0); rev += s.total; ret += rf; byM[s.paymentMethod] = (byM[s.paymentMethod] || 0) + s.total; byD[String(s.date).slice(0, 10)] = (byD[String(s.date).slice(0, 10)] || 0) + s.total; const u = byU[s.cashier] = byU[s.cashier] || { n: 0, v: 0 }; u.n++; u.v += s.total;
+            const f = s.subtotal ? s.total / s.subtotal : 1; s.items.forEach(i => { const cost = (pm.get(i.productId)?.purchaseCost || 0) * i.qty; cogs += cost; items += i.qty; const p = byP[i.name] = byP[i.name] || { q: 0, r: 0, g: 0 }; p.q += i.qty; p.r += i.sellingPrice * i.qty * f; p.g += i.sellingPrice * i.qty * f - cost; }); });
+          const exp = window.__DB.arrays.expenses.filter(e => inR(e.date)).reduce((a, e) => a + (+e.amount || 0), 0), net = rev - ret, gp = net - cogs, shifts = LocalDataService.getShifts().filter(x => x.status === 'closed' && inR(x.openedAt));
+          const loss = shifts.reduce((a, x) => a + ((x.variance || 0) < 0 ? -x.variance : 0), 0), extra = shifts.reduce((a, x) => a + ((x.variance || 0) > 0 ? x.variance : 0), 0);
+          const sr = window.__DB.arrays.stockRecords, sv = sr.reduce((a, r) => a + Math.max(0, r.quantity) * (pm.get(r.productId)?.purchaseCost || 0), 0), qtyBy = {}; sr.forEach(r => qtyBy[r.productId] = (qtyBy[r.productId] || 0) + r.quantity);
+          const low = prods.filter(p => p.active !== false && qtyBy[p.id] > 0 && qtyBy[p.id] <= (p.minStock || 10)).length, out = prods.filter(p => p.active !== false && (qtyBy[p.id] || 0) <= 0).length;
+          const k = (l, v, c) => `<div class="pf-k"><span>${l}</span><b${c ? ` style="color:${c}"` : ''}>${v}</b></div>`, top = (o, f, n) => Object.entries(o).sort((a, b) => f(b[1]) - f(a[1])).slice(0, n);
+          document.getElementById('pfBody').innerHTML = `<div class="pf-grid">${k('Net sales', _f(net))}${k('Gross profit', _f(gp), gp < 0 ? '#dc2626' : '#059669')}${k('Gross margin', (net ? gp / net * 100 : 0).toFixed(1) + '%')}${k('Expenses', _f(exp))}${k('Estimated net profit', _f(gp - exp), gp - exp < 0 ? '#dc2626' : '#059669')}${k('Transactions', sales.length)}${k('Average basket', _f(sales.length ? rev / sales.length : 0))}${k('Items sold', items.toLocaleString())}${k('Returns', _f(ret))}${k('Cash shortages', _f(loss), loss ? '#dc2626' : '')}${k('Cash overages', _f(extra))}${k('Stock value (at cost)', _f(sv))}${k('Low stock items', low, low ? '#d97706' : '')}${k('Out of stock', out, out ? '#dc2626' : '')}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem">
+            <div><h4>Top products (by revenue)</h4><table class="data-table"><tbody>${top(byP, x => x.r, 6).map(([n, x]) => `<tr><td>${esc2(n)}</td><td>${x.q}</td><td class="price-cell">${_f(x.r)}</td></tr>`).join('') || '<tr><td class="empty-state">No sales</td></tr>'}</tbody></table></div>
+            <div><h4>Most profitable products</h4><table class="data-table"><tbody>${top(byP, x => x.g, 6).map(([n, x]) => `<tr><td>${esc2(n)}</td><td class="price-cell">${_f(x.g)}</td></tr>`).join('') || '<tr><td class="empty-state">No sales</td></tr>'}</tbody></table></div>
+            <div><h4>Staff performance</h4><table class="data-table"><tbody>${top(byU, x => x.v, 8).map(([n, x]) => `<tr><td>${esc2(n)}</td><td>${x.n} sales</td><td class="price-cell">${_f(x.v)}</td></tr>`).join('') || '<tr><td class="empty-state">No sales</td></tr>'}</tbody></table></div>
+            <div><h4>Payment methods</h4><table class="data-table"><tbody>${top(byM, x => x, 6).map(([n, x]) => `<tr><td style="text-transform:capitalize">${esc2(n)}</td><td class="price-cell">${_f(x)}</td></tr>`).join('') || '<tr><td class="empty-state">No sales</td></tr>'}</tbody></table></div></div>
+            ${(() => { const d = top(byD, x => x, 1)[0]; return d ? `<p style="font-size:.85rem;color:#475569;margin-top:.8rem">Best day: <b>${d[0]}</b> with ${_f(d[1])}.</p>` : ''; })()}`;
+        };
+        document.getElementById('pfRange').onchange = draw; draw();
+      };
+
+      /* ---------- Audit: scans the accounts and reports red flags ---------- */
+      window.__runAudit = () => {
+        const A = window.__DB.arrays, from = localISO(new Date(Date.now() - 30 * 864e5)).slice(0, 10), inR = d => String(d || '').slice(0, 10) >= from, F = [], add = (sev, title, detail, check) => F.push({ sev, title, detail, check });
+        const prods = LocalDataService.getProducts(), pm = new Map(prods.map(p => [p.id, p])), sales = A.sales.filter(s => inR(s.date)), logs = A.auditLogs.filter(l => inR(l.timestamp));
+        const by = (arr, f) => arr.reduce((o, x) => { const k = f(x); (o[k] = o[k] || []).push(x); return o; }, {}), tot = arr => arr.reduce((a, s) => a + s.total, 0), revAll = tot(sales) || 1;
+        // 1 deleted / edited sales
+        Object.entries(by(logs.filter(l => /Sale (Deleted|Edited)/i.test(l.action)), l => l.user)).forEach(([u, l]) => { const d = l.filter(x => /Deleted/i.test(x.action)).length; if (l.length >= 3) add(d >= 2 ? 'high' : 'med', `${u}: ${d} sales deleted, ${l.length - d} edited (30 days)`, 'Deleting or editing sales after payment is the most common way cash is hidden.', 'Compare the deleted receipts with the cash in the drawer and ask the cashier for the reason on each one.'); });
+        // 2 refunds per cashier
+        Object.entries(by(sales, s => s.cashier)).forEach(([u, l]) => { const rf = l.reduce((a, s) => a + (s.refunds || []).reduce((x, r) => x + r.amount, 0), 0), cnt = l.filter(s => (s.refunds || []).length).length, sv = tot(l) || 1; if (rf / sv > 0.05 && cnt >= 2) add(rf / sv > 0.1 ? 'high' : 'med', `${u}: refunds are ${(rf / sv * 100).toFixed(1)}% of their sales (${cnt} receipts)`, 'A high refund rate can mean fake refunds or items taken without payment.', 'Open the Returns register, confirm the returned goods physically exist and that damaged returns are genuine.');
+          const ds = l.reduce((a, s) => a + (s.discount || 0), 0); if (ds / sv > 0.05) add('med', `${u}: discounts are ${(ds / sv * 100).toFixed(1)}% of their sales`, 'Frequent discounts may be given to friends or to cover missing cash.', 'Review discounted receipts and check who authorised them.'); });
+        // 3 cash shortages
+        const sh = A.shifts.filter(x => x.status === 'closed' && inR(x.openedAt));
+        Object.entries(by(sh, x => x.cashier)).forEach(([u, l]) => { const sh2 = l.filter(x => (x.variance || 0) < 0), lo = sh2.reduce((a, x) => a - x.variance, 0); if (sh2.length >= 2 || lo > 0.01 * revAll) add(sh2.length >= 3 ? 'high' : 'med', `${u}: short in ${sh2.length} of ${l.length} shifts, total ${_f(lo)}`, 'Repeated small shortages by the same person are a classic leakage pattern.', 'Do surprise counts, compare Total Sales vs counted cash, and check cash outflows recorded in those shifts.'); });
+        const open = A.shifts.filter(x => x.status === 'open' && Date.now() - new Date(x.openedAt.replace(' ', 'T')).getTime() > 16 * 36e5); if (open.length) add('med', `${open.length} shift(s) open for more than 16 hours`, open.map(x => `${x.id} (${x.cashier})`).join(', '), 'Close shifts at the end of each day so cash is counted while the sales are fresh.');
+        // 4 pricing
+        const below = new Set(); sales.forEach(s => s.items.forEach(i => { const c = pm.get(i.productId)?.purchaseCost || 0; if (c > 0 && i.sellingPrice < c) below.add(i.name); })); if (below.size) add('high', `${below.size} product(s) sold below cost`, [...below].slice(0, 6).join(', ') + (below.size > 6 ? '…' : ''), 'Correct the selling prices or find out who overrode them.');
+        const thin = prods.filter(p => p.active !== false && p.purchaseCost > 0 && (p.sellingPrice - p.purchaseCost) / p.sellingPrice < 0.05); if (thin.length) add('low', `${thin.length} product(s) with margin under 5%`, thin.slice(0, 6).map(p => p.name).join(', '), 'Review the price list; very thin margins cannot absorb any wastage.');
+        // 5 stock
+        const neg = A.stockRecords.filter(r => r.quantity < 0); if (neg.length) add('high', `${neg.length} stock record(s) are negative`, neg.slice(0, 5).map(r => pm.get(r.productId)?.name || r.productId).join(', '), 'Negative stock means goods left without being received, or sales were not recorded. Count these items and post the receipt of stock.');
+        const adj = A.stockMovements.filter(m => inR(m.date || m.timestamp) && m.qtyOut > 0 && /adjust|damag|expir|write|loss|waste|shrink/i.test(m.reason || ''));
+        Object.entries(by(adj, m => m.user || 'Unknown')).forEach(([u, l]) => { const v = l.reduce((a, m) => a + m.qtyOut * (pm.get(m.productId)?.purchaseCost || 0), 0); if (v > 0.01 * revAll) add(v > 0.03 * revAll ? 'high' : 'med', `${u}: stock written off worth ${_f(v)} (${l.length} adjustments)`, 'Write-offs and adjustments are often used to cover stolen stock.', 'Physically verify damaged/expired goods before approving adjustments and require a second signature.'); });
+        // 6 expenses
+        const ex = A.expenses.filter(e => inR(e.date)), exT = ex.reduce((a, e) => a + (+e.amount || 0), 0); if (exT > 0.1 * revAll) add('med', `Expenses are ${(exT / revAll * 100).toFixed(1)}% of sales`, `${_f(exT)} in 30 days.`, 'Check receipts for the biggest expenses and look for unusual categories.');
+        const big = ex.filter(e => +e.amount > 0.03 * revAll); if (big.length) add('low', `${big.length} large expense(s)`, big.slice(0, 4).map(e => `${e.category || e.description || 'Expense'} ${_f(e.amount)}`).join(', '), 'Make sure each large expense has an invoice or receipt attached.');
+        // 7 process leaks
+        const noSh = sales.filter(s => !s.shift); if (noSh.length) add('high', `${noSh.length} sale(s) were made outside any shift (${_f(tot(noSh))})`, 'These sales are not in any drawer or Z-report.', 'Always open a shift before selling.');
+        const late = sales.filter(s => { const h = new Date(s.date).getHours(); return h < 6 || h >= 22; }); if (late.length >= 3) add('med', `${late.length} sale(s) outside normal hours (before 6am / after 10pm)`, _f(tot(late)), 'Confirm the store was open and who was on duty.');
+        const fail = A.sales.filter(s => s.syncStatus === 'failed').length; if (fail) add('low', `${fail} sale(s) failed to sync`, 'Some sales may not be visible on other terminals.', 'Open Sync Center and retry.');
+        const order = { high: 0, med: 1, low: 2, ok: 3 }; F.sort((a, b) => order[a.sev] - order[b.sev]); if (!F.length) add('ok', 'No red flags found in the last 30 days', 'Nothing unusual was found in refunds, deletions, cash variances, pricing, stock or expenses.', 'Keep doing regular surprise stock counts and daily shift counts.');
+        const h = F.filter(x => x.sev === 'high').length, m = F.filter(x => x.sev === 'med').length, lab = { high: 'HIGH RISK', med: 'WATCH', low: 'NOTE', ok: 'ALL CLEAR' };
+        modalContent.classList.add('wide');
+        modalContent.innerHTML = `<h3><i class="fas fa-shield-halved"></i> Audit results · last 30 days</h3><p style="font-size:.85rem;color:#475569">Reviewed ${sales.length} sales, ${sh.length} closed shifts, ${ex.length} expenses and ${logs.length} audit entries. <b>${h}</b> high-risk and <b>${m}</b> watch items found. These are warning signs to investigate, not proof of theft.</p>
+          ${F.map(x => `<div class="aud ${x.sev}"><b>${lab[x.sev]} · ${esc2(x.title)}</b><small>${esc2(x.detail)}</small><small class="chk"><i class="fas fa-magnifying-glass"></i> What to check: ${esc2(x.check)}</small></div>`).join('')}
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+      };
+
+      /* ---------- Quick enhancements: supplier type-to-filter and live product margin ---------- */
+      (() => {
+        let raf = 0;
+        const enhance = () => {
+          document.querySelectorAll('select[id*="upplier"]:not([data-flt])').forEach(sel => {
+            sel.dataset.flt = 1; if (sel.options.length < 4) return;
+            const inp = document.createElement('input'); inp.type = 'search'; inp.className = 'sel-filter'; inp.placeholder = 'Type to filter suppliers…'; sel.parentNode.insertBefore(inp, sel);
+            const all = [...sel.options].map(o => ({ v: o.value, t: o.textContent }));
+            inp.oninput = () => { const q = inp.value.trim().toLowerCase(), cur = sel.value; sel.innerHTML = ''; all.filter(o => !q || !o.v || o.t.toLowerCase().includes(q)).forEach(o => { const e = document.createElement('option'); e.value = o.v; e.textContent = o.t; if (o.v === cur) e.selected = true; sel.appendChild(e); }); if (q && sel.options.length > 1 && !sel.options[sel.selectedIndex]?.value) sel.selectedIndex = [...sel.options].findIndex(o => o.value); sel.dispatchEvent(new Event('change')); };
+          });
+          const m = document.getElementById('pfMargin'); if (m && !m.dataset.b) {
+            m.dataset.b = 1; const co = document.getElementById('pfCost'), pr = document.getElementById('pfPrice');
+            const upd = () => { const c = parseFloat(co.value) || 0, p = parseFloat(pr.value) || 0, g = p - c; if (!(p > 0)) { m.style.background = '#f1f5f9'; m.style.color = '#475569'; m.textContent = 'Enter cost and selling price to see the margin.'; return; }
+              const pc = g / p * 100; m.style.background = g < 0 ? '#fee2e2' : pc < 10 ? '#fef3c7' : '#dcfce7'; m.style.color = g < 0 ? '#b91c1c' : pc < 10 ? '#92400e' : '#166534';
+              m.innerHTML = `Profit per unit: <b>${CS()}${g.toFixed(2)}</b> · Margin: <b>${pc.toFixed(1)}%</b> · Markup: <b>${(c > 0 ? g / c * 100 : 0).toFixed(1)}%</b>${g < 0 ? ' · <b>selling below cost!</b>' : ''}`; };
+            co.addEventListener('input', upd); pr.addEventListener('input', upd); upd();
+          }
+        };
+        new MutationObserver(() => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; enhance(); }); }).observe(document.body, { childList: true, subtree: true });
+      })();
       // Any signed-in user changes their own password
       window.__changeMyPassword = () => {
         modalContent.innerHTML = `
@@ -6078,6 +6223,15 @@ async function contact(){const v=i=>($(i)||{}).value||'',n=v('ctName').trim(),e=
   const j=await r.json().catch(()=>({}));if(!r.ok||j.success==='false')throw new Error(j.message||'failed');
   $('ctForm').innerHTML='<div style="text-align:center;padding:1rem"><i class="fas fa-circle-check" style="font-size:2.5rem;color:#10b981"></i><h3 style="margin:.6rem 0">Message sent</h3><p style="color:#64748b">Thank you. We will get back to you shortly.</p></div>'}
  catch(x){b.disabled=false;b.textContent='Send message';toast('Could not send your message. Please try again.','error')}}
+async function wipeStore(lids){const a=window.__acct;if(!a)throw new Error('Not connected to the account.');const f=await fb();if(!f)throw new Error('Cannot reach the server. Connect to the internet and try again.');
+ const id=a.id;await Sync.stop();
+ for(const l of lids||[])try{await f.del('logins/'+KEY(l))}catch(e){}
+ for(const d of await f.list(`stores/${id}/data`))await f.del(`stores/${id}/data/${d.id}`);
+ const days=[];for(let i=0;i<150;i++)days.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10).replace(/-/g,''));
+ for(let i=0;i<days.length;i+=10)await Promise.all(days.slice(i,i+10).map(async d=>{let l=[];try{l=await f.list(`stores/${id}/ops_${d}`)}catch(e){}for(const o of l)await f.del(`stores/${id}/ops_${d}/${o.id}`)}));
+ try{await f.del(`stores/${id}/meta/head`)}catch(e){}
+ forget();try{localStorage.removeItem('spos_last_store')}catch(e){}
+ await new Promise(r=>{const q=indexedDB.deleteDatabase('superpos_'+id);q.onsuccess=q.onerror=q.onblocked=()=>r()})}
 /* Called on page load: signs the saved user straight back in (re-checks account status, subscription and password hash) */
 async function restore(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
@@ -6134,7 +6288,7 @@ function manage(id){const a=D.accounts.find(x=>x.id===id),c=cfgC;if(!a)return;co
  <div class="sa-pay"><b>Record payment</b><div class="sa-fg sa-payg"><div class="sa-f"><label>Amount</label><input id="p_amt" type="number" min="0" value="${a.fee||''}"></div><div class="sa-f"><label>Months</label><input id="p_mon" type="number" value="1" min="1"></div><div class="sa-f"><label>Reference</label><input id="p_ref" placeholder="e.g. MoMo ID"></div><button class="sa-b g big" onclick="SA.pay('${id}')">Add payment</button></div>
  <small>${(a.payments||[]).length?(a.payments||[]).slice().reverse().map(p=>`${p.date}: ${a.currency} ${Number(p.amount).toLocaleString()} for ${p.months} mo ${esc(p.ref||'')}`).join('<br>'):'No payments yet.'}</small></div>
  <div style="text-align:right;margin-top:.8rem"><button class="sa-b" onclick="SA.close()">Close</button></div></div></div>`}
-return{register,contact,changePassword,showLanding,showLogin,tryLogin,restore,remember,forget,manage,close:()=>{$('saModal').innerHTML=''},
+return{register,contact,changePassword,wipeStore,showLanding,showLogin,tryLogin,restore,remember,forget,manage,close:()=>{$('saModal').innerHTML=''},
  tab:t=>{tab=t;render()},reload:async()=>{await refresh();await render()},
  filter:q=>{q=q.toLowerCase();$('saList').innerHTML=acctTbl(D.accounts.filter(a=>(a.business+a.owner+a.email).toLowerCase().includes(q)),'accounts')},
  set:async(id,s)=>{const a=D.accounts.find(x=>x.id===id);await patch(id,{status:s},`${a.business} → ${s}`);toast(a.business+' → '+s);if($('saModal'))$('saModal').innerHTML=''},
