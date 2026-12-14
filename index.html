@@ -570,6 +570,13 @@
     .aud{border:1px solid var(--border);border-left:5px solid #94a3b8;border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem;background:#fff}.aud.high{border-left-color:#dc2626;background:#fef2f2}.aud.med{border-left-color:#f59e0b;background:#fffbeb}.aud.low{border-left-color:#3b82f6}.aud.ok{border-left-color:#10b981;background:#ecfdf5}
     .aud b{display:block;margin-bottom:.15rem}.aud small{display:block;color:#64748b;line-height:1.5}.aud .chk{color:#0f172a;margin-top:.25rem}
     .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin:.8rem 0}.pf-k{background:#f8fafc;border:1px solid var(--border);border-radius:12px;padding:.65rem .8rem}.pf-k span{font-size:.72rem;color:#64748b;display:block}.pf-k b{font-size:1.05rem}
+    .rc-wrap{display:flex;justify-content:center;background:#e2e8f0;border-radius:12px;padding:14px;margin-bottom:.8rem}
+    .rc{background:#fff;color:#000;font-family:'Courier New',Courier,monospace;font-weight:600;line-height:1.35;box-sizing:border-box;padding:3mm 0;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+    .rc58{width:46mm;font-size:11px}.rc80{width:72mm;font-size:13px}
+    .rc-c{text-align:center;overflow-wrap:anywhere}.rc-b{font-weight:800}.rc-h{font-size:1.2em;margin-bottom:2px}
+    .rc-r{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}.rc-r span:first-child{overflow-wrap:anywhere;min-width:0}.rc-r span:last-child{text-align:right;white-space:nowrap;flex:none}
+    .rc-ln{border-top:1px dashed #000;margin:4px 0}.rc-id{overflow-wrap:anywhere;word-break:break-all;margin-bottom:2px}
+    .rc-i{margin-bottom:3px}.rc-n{overflow-wrap:anywhere}.rc-t{font-size:1.25em;font-weight:800;margin:2px 0}
     .pos-layout {
       display: grid;
       grid-template-columns: 1fr 410px;
@@ -1494,7 +1501,7 @@
         enableTax: false,
         taxInclusivePricing: true,
         defaultTaxRate: 0,
-        receiptPaperWidth: '80mm',
+        receiptPaperWidth: '58mm',
         receiptHeader: '',
         receiptFooter: 'Thank you for shopping with us!',
         autoPrintReceipt: false,
@@ -5207,31 +5214,36 @@
       }
 
       function showReceiptModal(sale, isReprint = true) {
-        const s = LocalDataService.getSettings();
-        const curr = CS();
-        const itemsHtml = sale.items.map(i => `<div class="r-row"><span>${i.name} x${i.qty}</span><span>${curr}${(i.sellingPrice * i.qty).toFixed(2)}</span></div>`).join('');
-        const refundHtml = sale.refunds.length ? `<div class="r-line"></div>${sale.refunds.map(r => `<div class="r-row" style="color:#b91c1c;"><span>REFUND: ${r.reason}</span><span>-${curr}${r.amount.toFixed(2)}</span></div>`).join('')}` : '';
+        const s = LocalDataService.getSettings(), cur = CS().trim(), w58 = s.receiptPaperWidth === '58mm';
+        const fm = n => Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 }), e = esc2, d = new Date(sale.date), p2 = n => String(n).padStart(2, '0');
+        const when = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+        const row = (l, r, cls = '') => `<div class="rc-r ${cls}"><span>${l}</span><span>${r}</span></div>`;
+        const items = sale.items.map(i => `<div class="rc-i"><div class="rc-n">${e(i.name)}</div>${row(`${i.qty} x ${fm(i.sellingPrice)}`, fm(i.sellingPrice * i.qty))}</div>`).join('');
+        const refunds = (sale.refunds || []).map(r => row('Refund: ' + e(r.reason), '-' + fm(r.amount))).join('');
+        const change = sale.paymentDetails?.change > 0 ? row('Change', fm(sale.paymentDetails.change)) : '';
         modalContent.innerHTML = `
           <h3><i class="fas fa-receipt"></i> ${isReprint ? 'Receipt Reprint' : 'Sale Receipt'}</h3>
-          <div class="receipt-preview" style="max-width:${s.receiptPaperWidth === '58mm' ? '260px' : '340px'};">
-            <div class="r-center"><strong>${s.storeName.toUpperCase()}</strong><br>${s.receiptHeader ? `${s.receiptHeader}<br>` : ''}${sale.branch} · ${sale.terminal}<br>${s.taxId ? `Tax ID: ${s.taxId}<br>` : ''}${new Date(sale.date).toLocaleString()}</div>
-            <div class="r-line"></div>
-            <div>Receipt: ${sale.id}</div>
-            ${s.showCashierOnReceipt ? `<div>Cashier: ${sale.cashier}</div>` : ''}
-            <div>Customer: ${sale.customerName}</div>
-            <div class="r-line"></div>
-            ${itemsHtml}
-            <div class="r-line"></div>
-            <div class="r-row"><span>Subtotal</span><span>${curr}${sale.subtotal.toFixed(2)}</span></div>
-            ${sale.discount > 0 ? `<div class="r-row"><span>Discount</span><span>-${curr}${sale.discount.toFixed(2)}</span></div>` : ''}
-            <div class="r-row r-total"><span>TOTAL</span><span>${curr}${sale.total.toFixed(2)}</span></div>
-            <div class="r-row"><span>Paid (${sale.paymentMethod})</span><span>${curr}${(sale.paymentDetails?.tendered || sale.total).toFixed(2)}</span></div>
-            ${sale.paymentDetails?.change > 0 ? `<div class="r-row"><span>Change</span><span>${curr}${sale.paymentDetails.change.toFixed(2)}</span></div>` : ''}
-            ${refundHtml}
-            ${isReprint ? `<div class="r-copy">*** REPRINT COPY ***</div>` : ''}
-            <div class="r-line"></div>
-            <div class="r-center" style="font-size:0.7rem;">${s.receiptFooter}</div>
-          </div>
+          <div class="rc-wrap"><div class="rc ${w58 ? 'rc58' : 'rc80'}">
+            <div class="rc-c rc-b rc-h">${e(s.storeName.toUpperCase())}</div>
+            <div class="rc-c">${s.receiptHeader ? e(s.receiptHeader) + '<br>' : ''}${e(sale.branch)} · ${e(sale.terminal)}${s.taxId ? '<br>Tax ID: ' + e(s.taxId) : ''}</div>
+            <div class="rc-c">${when}</div>
+            <div class="rc-ln"></div>
+            <div>Receipt No:</div><div class="rc-id rc-b">${e(sale.id)}</div>
+            ${s.showCashierOnReceipt ? row('Cashier:', e(sale.cashier)) : ''}
+            ${row('Customer:', e(sale.customerName || 'Walk-in'))}
+            <div class="rc-ln"></div>
+            ${items}
+            <div class="rc-ln"></div>
+            ${row('Subtotal', fm(sale.subtotal))}
+            ${sale.discount > 0 ? row('Discount', '-' + fm(sale.discount)) : ''}
+            ${row('TOTAL (' + e(cur) + ')', fm(sale.total), 'rc-t')}
+            ${row('Paid (' + e(sale.paymentMethod) + ')', fm(sale.paymentDetails?.tendered || sale.total))}
+            ${change}
+            ${refunds ? '<div class="rc-ln"></div>' + refunds : ''}
+            ${isReprint ? '<div class="rc-c rc-b" style="margin-top:3px">** REPRINT COPY **</div>' : ''}
+            <div class="rc-ln"></div>
+            <div class="rc-c">${e(s.receiptFooter || '')}</div>
+          </div></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Close</button><button class="btn-primary" onclick="window.__printReceipt()"><i class="fas fa-print"></i> Print</button></div>`;
         modalOverlay.classList.add('active');
         document.getElementById('modalCancel').onclick = closeModal;
@@ -5929,11 +5941,11 @@
 
       /* ---------- Receipt printing: prints the receipt template directly via a hidden frame ---------- */
       window.__printReceipt = () => {
-        const el = modalContent.querySelector('.receipt-preview'); if (!el) return;
+        const el = modalContent.querySelector('.rc'); if (!el) return;
         document.getElementById('printFrame')?.remove();
         const f = document.createElement('iframe'); f.id = 'printFrame'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-        const w = LocalDataService.getSettings().receiptPaperWidth === '58mm' ? '58mm' : '80mm', css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), d = f.contentWindow.document;
-        d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style>@page{size:${w} auto;margin:0}html,body{background:#fff!important;margin:0;padding:0;display:block!important}.receipt-preview{max-width:none!important;width:${w};margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:3mm!important}</style></head><body>${el.outerHTML}</body></html>`); d.close();
+        const w58 = el.classList.contains('rc58'), css = [...document.querySelectorAll('style')].map(x => x.textContent).join('\n'), d = f.contentWindow.document;
+        d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style><style>@page{size:${w58 ? '58mm' : '80mm'} auto;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;display:block!important;height:auto!important;overflow:visible!important}body{width:${w58 ? '58mm' : '80mm'}}.rc{margin:0 auto!important;box-shadow:none!important;padding:2mm 0 8mm!important;-webkit-print-color-adjust:exact}</style></head><body>${el.outerHTML}</body></html>`); d.close();
         setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); }, 350);
       };
 
