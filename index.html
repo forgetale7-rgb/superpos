@@ -1819,7 +1819,7 @@
         },
         recordSupplierPayment: (data) => {
           const sp = {
-            id: 'SP-00' + (supplierPayments.length + 1),
+            id: 'SP-00' + (Math.max(0, ...supplierPayments.map(p => parseInt(String(p.id).slice(3)) || 0)) + 1),
             date: localISO().slice(0, 10),
             shiftId: data.shiftId || null,
             ...data
@@ -2041,7 +2041,7 @@
           const b = branches.find(x => x.id === data.branchId);
           const total = data.items.reduce((s, i) => s + i.qty * i.cost, 0);
           const po = {
-            id: 'PO-' + (1000 + purchases.length + 1),
+            id: 'PO-' + (Math.max(1000, ...purchases.map(p => parseInt(String(p.id).slice(3)) || 0)) + 1),
             ...data,
             branch: b ? b.name : data.branchId,
             status: 'pending',
@@ -2079,6 +2079,25 @@
           });
           const allRec = po.items.every(i => i.receivedQty >= i.qty);
           po.status = allRec ? 'received' : 'partial';
+        },
+        deletePurchase: (id, opts, reason, user) => {
+          const i = purchases.findIndex(p => p.id === id); if (i < 0) return { removedPayments: 0, stockShort: 0 };
+          const po = purchases[i]; let short = 0, removed = 0;
+          if (opts && opts.reverseStock) po.items.forEach(l => {
+            const have = LocalDataService.getStockForProduct(l.productId, po.branchId)?.quantity || 0, q = Math.min(l.receivedQty || 0, Math.max(0, have));
+            short += (l.receivedQty || 0) - q;
+            if (q > 0) LocalDataService.addStockMovement({ productId: l.productId, branchId: po.branchId, qtyIn: 0, qtyOut: q, reason: `Purchase deleted (${po.id}): ${reason}`, user, reference: po.id });
+          });
+          ((opts && opts.paymentIds) || []).forEach(pid => {
+            const k = supplierPayments.findIndex(x => x.id === pid); if (k < 0) return;
+            const sp = supplierPayments.splice(k, 1)[0]; removed++;
+            const sh = sp.shiftId && shifts.find(x => x.id === sp.shiftId);
+            if (sh) { sh.itemisedPurchasePayments = (sh.itemisedPurchasePayments || []).filter(x => x.id !== sp.id); if ((sp.method || 'cash') === 'cash') sh.cashSupplierPayments = Math.max(0, (sh.cashSupplierPayments || 0) - sp.amount); }
+            logAudit({ module: 'Suppliers', action: 'Supplier Payment Deleted', details: `${sp.id} (${CS()}${sp.amount.toFixed(2)}) deleted with ${po.id}: ${reason}`, severity: 'warning' });
+          });
+          purchases.splice(i, 1);
+          logAudit({ module: 'Purchases', action: 'Purchase Deleted', details: `${po.id} (${po.invoiceNumber}, ${CS()}${po.total.toFixed(2)}) deleted by ${user}: ${reason}`, severity: 'warning' });
+          return { removedPayments: removed, stockShort: short };
         },
         returnPurchase: (id, items, user, reason) => {
           const po = purchases.find(p => p.id === id);
@@ -4401,6 +4420,7 @@
                     <button class="btn-icon" onclick="window.__viewPO('${po.id}')" title="View"><i class="fas fa-eye"></i></button>
                     ${po.status !== 'received' && canManage ? `<button class="btn-secondary btn-sm" onclick="window.__receivePO('${po.id}')"><i class="fas fa-box-open"></i> Receive</button>` : ''}
                     ${po.status !== 'pending' && canManage ? `<button class="btn-secondary btn-sm" onclick="window.__returnPO('${po.id}')"><i class="fas fa-undo"></i> Return</button>` : ''}
+                    ${AuthService.getCurrentUser()?.roleKey === 'admin' ? `<button class="btn-secondary btn-sm" style="color:#dc2626" onclick="window.__deletePO('${po.id}')" title="Delete purchase"><i class="fas fa-trash"></i></button>` : ''}
                   </div></td>
                 </tr>`;
               }).join('')}
@@ -4408,6 +4428,28 @@
           </div>`;
         if (canManage) document.getElementById('newPOBtn')?.addEventListener('click', openNewPOModal);
       }
+
+      window.__deletePO = (id) => {
+        if (AuthService.getCurrentUser()?.roleKey !== 'admin') return;
+        const po = LocalDataService.getPurchase(id); if (!po) return;
+        const sup = LocalDataService.getSupplier(po.supplierId), recd = po.items.reduce((a, l) => a + (l.receivedQty || 0), 0), key = [po.id, po.invoiceNumber].filter(Boolean).map(x => String(x).toLowerCase());
+        const pays = LocalDataService.getSupplierPayments().filter(p => p.supplierId === po.supplierId), shifts = LocalDataService.getShifts();
+        const closed = p => p.shiftId && shifts.find(x => x.id === p.shiftId)?.status === 'closed', hit = p => key.some(k => `${p.reference || ''} ${p.notes || ''}`.toLowerCase().includes(k));
+        modalContent.innerHTML = `<h3 style="color:#b91c1c"><i class="fas fa-trash"></i> Delete purchase ${po.id}</h3>
+          <p style="font-size:.86rem;color:#475569;line-height:1.6">${esc2(sup ? sup.name : 'Supplier')} · invoice ${esc2(po.invoiceNumber || '—')} · ${CS()}${po.total.toFixed(2)} · ${po.status}. The purchase is removed from this device and the server, and from the supplier's ledger and balance. This cannot be undone and is recorded in the audit log.</p>
+          ${recd > 0 ? `<label style="display:flex;gap:.5rem;font-size:.88rem;margin:.6rem 0"><input type="checkbox" id="dpStock" checked> Also remove the ${recd} unit(s) received into stock (only what is still in stock is removed)</label>` : ''}
+          <div style="font-size:.85rem;font-weight:700;margin-top:.6rem">Supplier payments to delete with it</div>
+          <div style="max-height:170px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:.4rem .6rem;margin:.3rem 0 .6rem">${pays.map(p => `<label style="display:flex;gap:.5rem;font-size:.82rem;padding:.2rem 0;${closed(p) ? 'opacity:.55' : ''}"><input type="checkbox" class="dpPay" value="${p.id}" ${hit(p) && !closed(p) ? 'checked' : ''} ${closed(p) ? 'disabled' : ''}> <span>${p.date} · ${CS()}${p.amount.toFixed(2)} · ${esc2(p.method || '')} · ${esc2(p.reference || '')}${closed(p) ? ` · in closed ${p.shiftId} (edit that shift instead)` : ''}</span></label>`).join('') || '<span style="font-size:.82rem;color:#64748b">No payments recorded for this supplier.</span>'}</div>
+          <div class="form-group"><label>Reason (required)</label><input id="dpReason" placeholder="e.g. Entered by mistake"></div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave" style="background:#dc2626">Delete purchase</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => {
+          const reason = document.getElementById('dpReason').value.trim(); if (!reason) return showToast('Please give a reason.', 'error');
+          if (!confirm(`Permanently delete ${po.id}?`)) return;
+          const r = LocalDataService.deletePurchase(id, { reverseStock: !!document.getElementById('dpStock')?.checked, paymentIds: [...document.querySelectorAll('.dpPay:checked')].map(x => x.value) }, reason, AuthService.getCurrentUser()?.name || 'Admin');
+          closeModal(); renderPurchasesModule(); showToast(`${po.id} deleted${r.removedPayments ? ` with ${r.removedPayments} payment(s)` : ''}.${r.stockShort ? ` ${r.stockShort} unit(s) could not be removed from stock because they were already sold.` : ''}`, 'success');
+        };
+      };
 
       function openNewPOModal() {
         const supplierOpts = LocalDataService.getSuppliers().filter(s => s.active).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
@@ -6424,7 +6466,7 @@ window.Engine=(function(){
   q.unshift({id:__uid('SQ'),saleId:m.reference||m.id,productId:m.productId,status:'failed',createdAt:localISO(),retries:0,conflict:`Stock conflict: product #${m.productId} is now ${sr.quantity} after merging updates from ${m.user||'another terminal'}${note||''}. Recount and adjust stock.`})}
  const saveTomb=()=>put('meta',[...tomb],'tomb').catch(()=>{});
  function applyOp(op){
-  if(op.type==='del'){const k=op.kind+':'+op.id,had=tomb.has(k);tomb.add(k);if(!had)saveTomb();const arr=op.kind==='sale'?A().sales:A().shifts,i=arr.findIndex(x=>x.id===op.id);if(i>-1){arr.splice(i,1);return true}return false}
+  if(op.type==='del'){const k=op.kind+':'+op.id,had=tomb.has(k);tomb.add(k);if(!had)saveTomb();const arr=({sale:A().sales,shift:A().shifts,purchase:A().purchases,spay:A().supplierPayments})[op.kind]||[],i=arr.findIndex(x=>x.id===op.id);if(i>-1){arr.splice(i,1);return true}return false}
   if(op.type==='sale'){const s=op.sale;if(tomb.has('sale:'+s.id)||A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus},op.cloud?{offlineSale:false}:{}));return true}
   if(op.type==='stock'){const m=op.mov;if(A().stockMovements.some(x=>x.id===m.id))return false;
    let sr=A().stockRecords.find(r=>r.productId===m.productId&&r.branchId===m.branchId);if(!sr){sr={productId:m.productId,branchId:m.branchId,quantity:0,expiryDate:''};A().stockRecords.push(sr)}
@@ -6441,6 +6483,8 @@ window.Engine=(function(){
   if(rec){tomb.add(kind+':'+id);saveTomb();ob.filter(p=>p.type==='sale'&&p.sale.id===id).forEach(p=>del('outbox',p.opId));ob=ob.filter(p=>!(p.type==='sale'&&p.sale.id===id));
    enqueue({type:'del',kind,id,at:new Date(rec.date||rec.openedAt||Date.now()).getTime()||Date.now()});snapNow()}return r}};
  delWrap('deleteSale','sale',()=>A().sales);delWrap('deleteShift','shift',()=>A().shifts);
+ {const o=LDS.deletePurchase;LDS.deletePurchase=function(id,opts){const po=LDS.getPurchase(id),pids=((opts&&opts.paymentIds)||[]).filter(x=>A().supplierPayments.some(p=>p.id===x)),r=o.apply(this,arguments);
+  if(po){tomb.add('purchase:'+id);pids.forEach(x=>tomb.add('spay:'+x));saveTomb();enqueue({type:'del',kind:'purchase',id,at:Date.now()});pids.forEach(x=>enqueue({type:'del',kind:'spay',id:x,at:Date.now()}));snapNow()}return r}}
  LDS.setIsOnline=v=>{manual=!v;origSet(!!v&&navigator.onLine);refresh();if(LDS.getIsOnline())kick()};
  LDS.processSync=()=>{if(!LDS.getIsOnline())return{error:'Cannot sync while terminal is offline.'};const n=ob.length;kick();return{synced:n,failed:0}};
  LDS.retrySyncQueueItem=(orig=>function(id){orig.apply(this,arguments);const it=LDS.getSyncQueue().find(x=>x.id===id);ob.forEach(o=>{if(it&&o.type==='sale'&&o.sale.id===it.saleId){o.tries=0;o.next=0;put('outbox',o)}});kick()})(LDS.retrySyncQueueItem);
