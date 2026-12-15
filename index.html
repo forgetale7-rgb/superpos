@@ -566,6 +566,10 @@
     .shift-strip{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:.45rem .8rem;margin-bottom:.8rem;width:fit-content}
     .shift-strip .dot{width:8px;height:8px;border-radius:50%;background:#10b981}
 .margin-box{margin:-.2rem 0 .9rem;padding:.55rem .8rem;border-radius:10px;font-size:.82rem;background:#f1f5f9;color:#475569}
+    .po-add{position:relative}.po-add input{width:100%;padding:.65rem .9rem;border:1px solid var(--border);border-radius:12px;font:inherit;font-size:.88rem}
+    .po-results{display:none;position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--border);border-radius:12px;max-height:250px;overflow:auto;box-shadow:0 10px 25px rgba(15,23,42,.15)}
+    .po-res{display:flex;justify-content:space-between;gap:.6rem;padding:.55rem .8rem;cursor:pointer;font-size:.86rem}.po-res:hover{background:#f1f5f9}.po-res small{color:#64748b;white-space:nowrap}
+    .po-head{display:none;font-size:.72rem;font-weight:700;color:#64748b;margin:.7rem 0 .25rem}.po-name{font-size:.86rem;font-weight:600;overflow-wrap:anywhere}.po-name small{display:block;color:#94a3b8;font-weight:500;font-size:.72rem}
     .po-prodwrap{min-width:0;display:flex;flex-direction:column;gap:.3rem}.po-prodwrap .sel-filter{margin-bottom:0}
     .sel-filter{width:100%;margin-bottom:.35rem;padding:.5rem .75rem;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:.82rem}
     .aud{border:1px solid var(--border);border-left:5px solid #94a3b8;border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem;background:#fff}.aud.high{border-left-color:#dc2626;background:#fef2f2}.aud.med{border-left-color:#f59e0b;background:#fffbeb}.aud.low{border-left-color:#3b82f6}.aud.ok{border-left-color:#10b981;background:#ecfdf5}
@@ -4469,40 +4473,43 @@
           <div class="form-group"><label>Purchase Type</label><select id="poType"><option value="credit">Credit Purchase (Increases supplier balance)</option><option value="cash">Cash Purchase (Paid immediately)</option></select></div>
           <div class="form-group">
             <label>Order Items</label>
-            <div id="poLines">
-              <div class="po-line-row"><select class="po-prod">${prodOpts}</select><input type="number" class="po-qty" value="1" min="1"><input type="number" step="0.01" class="po-cost" value="${LocalDataService.getProducts()[0]?.purchaseCost || 0}"><span class="po-line-total" style="font-size:0.8rem;font-weight:600;">$0.00</span><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__recalcPO()"><i class="fas fa-times"></i></button></div>
-            </div>
-            <button type="button" class="po-add-line" id="addPOLine"><i class="fas fa-plus"></i> Add Item</button>
+            <div class="po-add"><input id="poFind" placeholder="Type product name or SKU to add it to the list…" autocomplete="off"><div id="poResults" class="po-results"></div></div>
+            <div class="po-line-row po-head"><span>Product</span><span>Qty</span><span>Cost price</span><span>Total</span><span></span></div>
+            <div id="poLines"></div>
+            <div id="poEmpty" style="text-align:center;color:#94a3b8;font-size:.85rem;padding:.9rem 0">No items yet. Type a product name above and pick it to add it.</div>
           </div>
           <div style="text-align:right;font-size:1.1rem;font-weight:700;margin-top:0.5rem;">Total: <span id="poGrandTotal">$0.00</span></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Create PO</button></div>`;
         modalOverlay.classList.add('active');
 
+        const poProds = LocalDataService.getProducts().filter(p => p.status === 'active').slice().sort((x, y) => x.name.localeCompare(y.name));
         window.__recalcPO = () => {
           let total = 0;
           document.querySelectorAll('#poLines .po-line-row').forEach(r => {
-            const qty = parseInt(r.querySelector('.po-qty').value) || 0;
-            const cost = parseFloat(r.querySelector('.po-cost').value) || 0;
-            const sub = qty * cost; total += sub;
+            const qty = parseInt(r.querySelector('.po-qty').value) || 0, cost = parseFloat(r.querySelector('.po-cost').value) || 0, sub = qty * cost; total += sub;
             r.querySelector('.po-line-total').textContent = CS() + sub.toFixed(2);
           });
           document.getElementById('poGrandTotal').textContent = CS() + total.toFixed(2);
+          const n = document.querySelectorAll('#poLines .po-line-row').length;
+          document.getElementById('poEmpty').style.display = n ? 'none' : 'block'; document.querySelector('.po-head').style.display = n ? 'grid' : 'none';
         };
-        document.getElementById('poLines').addEventListener('change', (e) => {
-          if (e.target.classList.contains('po-prod')) {
-            const opt = e.target.selectedOptions[0];
-            e.target.closest('.po-line-row').querySelector('.po-cost').value = opt ? (opt.dataset.cost || 0) : 0;
-          }
-          window.__recalcPO();
-        });
-        document.getElementById('poLines').addEventListener('input', window.__recalcPO);
-        document.getElementById('addPOLine').onclick = () => {
+        const poFind = document.getElementById('poFind'), poRes = document.getElementById('poResults'), poLines = document.getElementById('poLines');
+        const addPOLine = p => {
+          const ex = poLines.querySelector(`.po-prod[value="${p.id}"]`);
+          if (ex) { const q = ex.closest('.po-line-row').querySelector('.po-qty'); q.value = (parseInt(q.value) || 0) + 1; q.focus(); q.select(); window.__recalcPO(); return; }
           const row = document.createElement('div'); row.className = 'po-line-row';
-          row.innerHTML = `<select class="po-prod">${prodOpts}</select><input type="number" class="po-qty" value="1" min="1"><input type="number" step="0.01" class="po-cost" value="${LocalDataService.getProducts()[0]?.purchaseCost || 0}"><span class="po-line-total" style="font-size:0.8rem;font-weight:600;">$0.00</span><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__recalcPO()"><i class="fas fa-times"></i></button>`;
-          document.getElementById('poLines').appendChild(row); window.__syncPOCost(row); window.__recalcPO();
+          row.innerHTML = `<input type="hidden" class="po-prod" value="${p.id}"><div class="po-name">${esc2(p.name)}<small>${esc2(p.sku || '')}</small></div><input type="number" class="po-qty" value="1" min="1"><input type="number" step="0.01" class="po-cost" value="${p.purchaseCost || 0}" title="Cost price (you can change it)"><span class="po-line-total" style="font-size:0.8rem;font-weight:600;">${CS()}0.00</span><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__recalcPO()"><i class="fas fa-times"></i></button>`;
+          poLines.appendChild(row); window.__recalcPO(); const q = row.querySelector('.po-qty'); q.focus(); q.select();
         };
-        window.__syncPOCost = row => { const o = row.querySelector('.po-prod').selectedOptions[0]; if (o) row.querySelector('.po-cost').value = o.dataset.cost || 0; };
-        document.querySelectorAll('#poLines .po-line-row').forEach(window.__syncPOCost);
+        const showPORes = () => {
+          const q = poFind.value.trim().toLowerCase(), L = poProds.filter(p => !q || p.name.toLowerCase().includes(q) || String(p.sku || '').toLowerCase().includes(q)).slice(0, 30);
+          poRes.innerHTML = L.map(p => `<div class="po-res" data-id="${p.id}"><b>${esc2(p.name)}</b><small>${esc2(p.sku || '')} · ${CS()}${(p.purchaseCost || 0).toFixed(2)}</small></div>`).join('') || '<div class="po-res" style="color:#94a3b8;cursor:default">No product found</div>';
+          poRes.style.display = 'block'; poRes._first = L[0];
+        };
+        poFind.oninput = showPORes; poFind.onfocus = showPORes; poFind.onblur = () => setTimeout(() => { poRes.style.display = 'none'; }, 150);
+        poFind.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (poRes._first) { addPOLine(poRes._first); poFind.value = ''; poRes.style.display = 'none'; } } else if (e.key === 'Escape') poRes.style.display = 'none'; };
+        poRes.onmousedown = e => { const d = e.target.closest('.po-res[data-id]'); if (!d) return; e.preventDefault(); const p = poProds.find(x => String(x.id) === d.dataset.id); if (p) { addPOLine(p); poFind.value = ''; poRes.style.display = 'none'; poFind.focus(); } };
+        poLines.addEventListener('input', window.__recalcPO);
         window.__recalcPO();
         document.getElementById('modalCancel').onclick = closeModal;
         document.getElementById('modalSave').onclick = () => {
