@@ -566,6 +566,7 @@
     .shift-strip{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:.45rem .8rem;margin-bottom:.8rem;width:fit-content}
     .shift-strip .dot{width:8px;height:8px;border-radius:50%;background:#10b981}
 .margin-box{margin:-.2rem 0 .9rem;padding:.55rem .8rem;border-radius:10px;font-size:.82rem;background:#f1f5f9;color:#475569}
+    .po-prodwrap{min-width:0;display:flex;flex-direction:column;gap:.3rem}.po-prodwrap .sel-filter{margin-bottom:0}
     .sel-filter{width:100%;margin-bottom:.35rem;padding:.5rem .75rem;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:.82rem}
     .aud{border:1px solid var(--border);border-left:5px solid #94a3b8;border-radius:12px;padding:.7rem .9rem;margin-bottom:.6rem;background:#fff}.aud.high{border-left-color:#dc2626;background:#fef2f2}.aud.med{border-left-color:#f59e0b;background:#fffbeb}.aud.low{border-left-color:#3b82f6}.aud.ok{border-left-color:#10b981;background:#ecfdf5}
     .aud b{display:block;margin-bottom:.15rem}.aud small{display:block;color:#64748b;line-height:1.5}.aud .chk{color:#0f172a;margin-top:.25rem}
@@ -4411,7 +4412,7 @@
       function openNewPOModal() {
         const supplierOpts = LocalDataService.getSuppliers().filter(s => s.active).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
         const branchOpts = LocalDataService.getBranches().map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-        const prodOpts = LocalDataService.getProducts().filter(p => p.status === 'active').map(p => `<option value="${p.id}" data-cost="${p.purchaseCost}">${p.name} (${CS()}${p.purchaseCost.toFixed(2)})</option>`).join('');
+        const prodOpts = LocalDataService.getProducts().filter(p => p.status === 'active').slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}" data-cost="${p.purchaseCost}">${p.name} (${CS()}${p.purchaseCost.toFixed(2)})</option>`).join('');
 
         modalContent.innerHTML = `
           <h3><i class="fas fa-cart-shopping"></i> New Purchase Order</h3>
@@ -6037,12 +6038,17 @@
       (() => {
         let raf = 0;
         const enhance = () => {
-          document.querySelectorAll('select[id*="upplier"]:not([data-flt])').forEach(sel => {
+          const attach = (sel, ph, wrap) => {
             sel.dataset.flt = 1; if (sel.options.length < 4) return;
-            const inp = document.createElement('input'); inp.type = 'search'; inp.className = 'sel-filter'; inp.placeholder = 'Type to filter suppliers…'; sel.parentNode.insertBefore(inp, sel);
-            const all = [...sel.options].map(o => ({ v: o.value, t: o.textContent }));
-            inp.oninput = () => { const q = inp.value.trim().toLowerCase(), cur = sel.value; sel.innerHTML = ''; all.filter(o => !q || !o.v || o.t.toLowerCase().includes(q)).forEach(o => { const e = document.createElement('option'); e.value = o.v; e.textContent = o.t; if (o.v === cur) e.selected = true; sel.appendChild(e); }); if (q && sel.options.length > 1 && !sel.options[sel.selectedIndex]?.value) sel.selectedIndex = [...sel.options].findIndex(o => o.value); sel.dispatchEvent(new Event('change')); };
-          });
+            const inp = document.createElement('input'); inp.type = 'search'; inp.className = 'sel-filter'; inp.placeholder = ph; inp.autocomplete = 'off';
+            if (wrap) { const w = document.createElement('div'); w.className = 'po-prodwrap'; sel.parentNode.insertBefore(w, sel); w.appendChild(inp); w.appendChild(sel); } else sel.parentNode.insertBefore(inp, sel);
+            const all = [...sel.options].map(o => o.cloneNode(true));
+            const apply = () => { const q = inp.value.trim().toLowerCase(), cur = sel.value; sel.innerHTML = ''; all.filter(o => !q || !o.value || o.textContent.toLowerCase().includes(q)).forEach(o => { const c = o.cloneNode(true); if (c.value === cur) c.selected = true; sel.appendChild(c); });
+              if (q) { const f = [...sel.options].find(o => o.value); if (f) f.selected = true; } sel.dispatchEvent(new Event('change', { bubbles: true })); };
+            inp.oninput = apply; inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); sel.focus(); } };
+          };
+          document.querySelectorAll('select[id*="upplier"]:not([data-flt])').forEach(sel => attach(sel, 'Type to filter suppliers…', false));
+          document.querySelectorAll('select.po-prod:not([data-flt])').forEach(sel => attach(sel, 'Type to find product…', true));
           const m = document.getElementById('pfMargin'); if (m && !m.dataset.b) {
             m.dataset.b = 1; const co = document.getElementById('pfCost'), pr = document.getElementById('pfPrice');
             const upd = () => { const c = parseFloat(co.value) || 0, p = parseFloat(pr.value) || 0, g = p - c; if (!(p > 0)) { m.style.background = '#f1f5f9'; m.style.color = '#475569'; m.textContent = 'Enter cost and selling price to see the margin.'; return; }
