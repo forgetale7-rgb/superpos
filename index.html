@@ -1581,6 +1581,7 @@
       const sessions = [];
       window.__DB = { arrays: { branches, terminals, categories, suppliers, supplierPayments, expenseCategories, paymentPlans, sessions, products, stockRecords, stockMovements, purchases, sales, heldSales, expenses, shifts, cashMovements, auditLogs, supplierReturns }, cfg: () => settings, setCfg: o => Object.assign(settings, o) };
 
+      const nextSeq = (k, ex) => { const n = Math.max((settings.seq && settings.seq[k]) || 0, ex || 0) + 1; settings.seq = Object.assign({}, settings.seq, { [k]: n }); return n; };
       function logAudit({ module, action, details, severity = 'info' }) {
         const u = AuthService.getCurrentUser();
         auditLogs.unshift({
@@ -1783,7 +1784,7 @@
         getSuppliers: () => suppliers.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' })),
         getSupplier: (id) => suppliers.find(s => s.id === id),
         addSupplier: (data) => {
-          const s = { id: suppliers.length ? Math.max(...suppliers.map(x => x.id)) + 1 : 1, active: true, ...data };
+          const s = { id: nextSeq('sup', suppliers.length ? Math.max(...suppliers.map(x => x.id)) : 0), active: true, ...data };
           suppliers.push(s);
           logAudit({ module: 'Suppliers', action: 'Supplier Added', details: `Added supplier ${s.name}` });
           return s;
@@ -1823,7 +1824,7 @@
         },
         recordSupplierPayment: (data) => {
           const sp = {
-            id: 'SP-00' + (Math.max(0, ...supplierPayments.map(p => parseInt(String(p.id).slice(3)) || 0)) + 1),
+            id: 'SP-00' + nextSeq('sp', Math.max(0, ...supplierPayments.map(p => parseInt(String(p.id).slice(3)) || 0))),
             date: localISO().slice(0, 10),
             shiftId: data.shiftId || null,
             ...data
@@ -2045,7 +2046,7 @@
           const b = branches.find(x => x.id === data.branchId);
           const total = data.items.reduce((s, i) => s + i.qty * i.cost, 0);
           const po = {
-            id: 'PO-' + (Math.max(1000, ...purchases.map(p => parseInt(String(p.id).slice(3)) || 0)) + 1),
+            id: 'PO-' + nextSeq('po', Math.max(1000, ...purchases.map(p => parseInt(String(p.id).slice(3)) || 0))),
             ...data,
             branch: b ? b.name : data.branchId,
             status: 'pending',
@@ -2083,6 +2084,38 @@
           });
           const allRec = po.items.every(i => i.receivedQty >= i.qty);
           po.status = allRec ? 'received' : 'partial';
+        },
+        updatePurchase: (id, d, reason, user, opts = {}) => {
+          const po = purchases.find(p => p.id === id); if (!po) throw new Error('Purchase not found.');
+          const oldB = po.branchId, newB = d.branchId, was = po.status;
+          const oldRecv = {}; po.items.forEach(l => { oldRecv[l.productId] = (oldRecv[l.productId] || 0) + (l.receivedQty || 0); });
+          const items = d.items.map(i => { const old = po.items.find(l => l.productId === i.productId), recv = was === 'received' ? i.qty : was === 'partial' ? Math.min(old ? (old.receivedQty || 0) : 0, i.qty) : 0; return { productId: i.productId, qty: i.qty, cost: i.cost, receivedQty: recv }; });
+          const newRecv = {}; items.forEach(l => { newRecv[l.productId] = (newRecv[l.productId] || 0) + l.receivedQty; });
+          let short = 0; const mv = (pid, br, qIn, qOut, why) => { if (qOut > 0) { const have = Math.max(0, LocalDataService.getStockForProduct(pid, br)?.quantity || 0), q = Math.min(qOut, have); short += qOut - q; qOut = q; } if (qIn > 0 || qOut > 0) LocalDataService.addStockMovement({ productId: pid, branchId: br, qtyIn: qIn, qtyOut: qOut, reason: `${why} (${po.id}): ${reason}`, user, reference: po.id }); };
+          new Set([...Object.keys(oldRecv), ...Object.keys(newRecv)].map(Number)).forEach(pid => {
+            const o = oldRecv[pid] || 0, n = newRecv[pid] || 0;
+            if (oldB === newB) { if (n > o) mv(pid, newB, n - o, 0, 'Purchase edited'); else if (o > n) mv(pid, newB, 0, o - n, 'Purchase edited'); }
+            else { mv(pid, oldB, 0, o, 'Purchase moved out'); mv(pid, newB, n, 0, 'Purchase moved in'); }
+          });
+          if (opts.updateCost) items.forEach(l => { const p = products.find(x => x.id === l.productId); if (p && l.cost > 0) p.purchaseCost = l.cost; });
+          const b = branches.find(x => x.id === newB), before = `${po.invoiceNumber}, ${CS()}${po.total.toFixed(2)}, supplier ${po.supplierId}, ${po.type}`;
+          Object.assign(po, { supplierId: d.supplierId, branchId: newB, branch: b ? b.name : newB, invoiceNumber: d.invoiceNumber, date: d.date, type: d.type, items, total: items.reduce((a, l) => a + l.qty * l.cost, 0) });
+          po.status = items.length && items.every(l => l.receivedQty >= l.qty) && was !== 'pending' ? 'received' : items.some(l => l.receivedQty > 0) ? 'partial' : 'pending';
+          logAudit({ module: 'Purchases', action: 'Purchase Edited', details: `${po.id} edited by ${user}: ${reason}. Before: ${before}. After: ${po.invoiceNumber}, ${CS()}${po.total.toFixed(2)}, supplier ${po.supplierId}, ${po.type}`, severity: 'warning' });
+          return { short };
+        },
+        deleteSupplier: (id, cascade, reason, user) => {
+          const i = suppliers.findIndex(x => x.id === id); if (i < 0) return {};
+          const sup = suppliers[i], pos = purchases.filter(p => p.supplierId === id), pays = supplierPayments.filter(p => p.supplierId === id);
+          if ((pos.length || pays.length) && !cascade) throw new Error('This supplier has purchases or payments. Tick the option to delete them together with the supplier.');
+          let short = 0;
+          pos.forEach(po => { short += LocalDataService.deletePurchase(po.id, { reverseStock: true, paymentIds: [] }, `Supplier deleted: ${reason}`, user).stockShort || 0; });
+          pays.forEach(sp => { const k = supplierPayments.findIndex(x => x.id === sp.id); if (k < 0) return; supplierPayments.splice(k, 1);
+            const sh = sp.shiftId && shifts.find(x => x.id === sp.shiftId); if (sh) { sh.itemisedPurchasePayments = (sh.itemisedPurchasePayments || []).filter(x => x.id !== sp.id); if ((sp.method || 'cash') === 'cash') sh.cashSupplierPayments = Math.max(0, (sh.cashSupplierPayments || 0) - sp.amount); } });
+          for (let j = paymentPlans.length - 1; j >= 0; j--) if (paymentPlans[j].supplierId === id) paymentPlans.splice(j, 1);
+          suppliers.splice(suppliers.findIndex(x => x.id === id), 1);
+          logAudit({ module: 'Suppliers', action: 'Supplier Deleted', details: `${sup.name} deleted by ${user}: ${reason} (${pos.length} purchases, ${pays.length} payments removed)`, severity: 'warning' });
+          return { short, purchases: pos.length, payments: pays.length };
         },
         deletePurchase: (id, opts, reason, user) => {
           const i = purchases.findIndex(p => p.id === id); if (i < 0) return { removedPayments: 0, stockShort: 0 };
@@ -2253,6 +2286,36 @@
           logAudit({ module: 'Shifts', action: 'Shift Edited', details: `${id} edited by ${user}: ${reason}. Before: ${before}`, severity: 'warning' });
           return sh;
         },
+        editShiftDetails: (id, d, reason, user) => {
+          const sh = shifts.find(x => x.id === id); if (!sh) throw new Error('Shift not found.');
+          const before = `float ${sh.openingFloat}, cash ${sh.cashSales}, card ${sh.cardSales || 0}, mobile ${sh.mobileSales || 0}, expenses ${sh.cashExpenses || 0}/${sh.mobileExpenses || 0}, supplier ${sh.cashSupplierPayments || 0}/${sh.mobileSupplierPayments || 0}, counted ${sh.physicalCount}, variance ${sh.variance}`;
+          sh.itemisedExpenses = sh.itemisedExpenses || []; sh.itemisedPurchasePayments = sh.itemisedPurchasePayments || [];
+          const hhmm = () => new Date().toTimeString().slice(0, 5), day = (sh.openedAt || '').slice(0, 10) || localISO().slice(0, 10);
+          // expenses: remove deleted rows, update kept rows, add new rows (kept in step with the Expenses module)
+          const keepE = new Set(d.expenses.filter(r => r.id).map(r => r.id));
+          sh.itemisedExpenses.filter(e => !keepE.has(e.id)).forEach(e => { const k = expenses.findIndex(x => x.id === e.id); if (k > -1) expenses.splice(k, 1); });
+          sh.itemisedExpenses = sh.itemisedExpenses.filter(e => keepE.has(e.id));
+          d.expenses.forEach(r => {
+            if (r.id) { const e = sh.itemisedExpenses.find(x => x.id === r.id), ex = expenses.find(x => x.id === r.id); Object.assign(e, { category: r.category, amount: r.amount, method: r.method, description: r.description }); if (ex) Object.assign(ex, { category: r.category, amount: r.amount, paymentMethod: r.method, description: r.description }); }
+            else { const exp = { id: window.__uid('EXP'), branch: sh.branch, date: day, category: r.category, amount: r.amount, paymentMethod: r.method, description: r.description, branchId: sh.branchId, user, shiftId: sh.id }; expenses.unshift(exp); sh.itemisedExpenses.push({ id: exp.id, category: r.category, amount: r.amount, method: r.method, description: r.description, user, time: hhmm() }); }
+          });
+          // supplier payments: same idea, kept in step with the supplier ledger
+          const keepP = new Set(d.payments.filter(r => r.id).map(r => r.id));
+          sh.itemisedPurchasePayments.filter(p => !keepP.has(p.id)).forEach(p => { const k = supplierPayments.findIndex(x => x.id === p.id); if (k > -1) supplierPayments.splice(k, 1); });
+          sh.itemisedPurchasePayments = sh.itemisedPurchasePayments.filter(p => keepP.has(p.id));
+          d.payments.forEach(r => {
+            const sup = suppliers.find(x => x.id === Number(r.supplierId));
+            if (r.id) { const p = sh.itemisedPurchasePayments.find(x => x.id === r.id), sp = supplierPayments.find(x => x.id === r.id); Object.assign(p, { supplierId: Number(r.supplierId), supplierName: sup ? sup.name : p.supplierName, amount: r.amount, method: r.method, reference: r.reference }); if (sp) Object.assign(sp, { supplierId: Number(r.supplierId), amount: r.amount, method: r.method, reference: r.reference }); }
+            else { const sp = LocalDataService.recordSupplierPayment({ supplierId: Number(r.supplierId), amount: r.amount, method: r.method, reference: r.reference || `SHF-${sh.id}`, user, notes: `Added to ${sh.id} by ${user}`, shiftId: sh.id }); sp.date = day; sh.itemisedPurchasePayments.push({ id: sp.id, supplierId: Number(r.supplierId), supplierName: sup ? sup.name : 'Supplier', amount: r.amount, method: r.method, reference: r.reference || sp.id, user, time: hhmm() }); }
+          });
+          const tot = (arr, m) => arr.filter(x => (x.method || 'cash') === m).reduce((a, x) => a + (+x.amount || 0), 0);
+          Object.assign(sh, { openingFloat: d.float, physicalCount: d.counted, countedRaw: null, countDeductMobile: null, expectedDeductsMobile: d.deductMobile, cashSales: d.cash, cardSales: d.card, mobileSales: d.mobile, cashRefunds: d.refunds, notes: d.notes,
+            cashExpenses: tot(sh.itemisedExpenses, 'cash'), mobileExpenses: tot(sh.itemisedExpenses, 'mobile'), cashSupplierPayments: tot(sh.itemisedPurchasePayments, 'cash'), mobileSupplierPayments: tot(sh.itemisedPurchasePayments, 'mobile') });
+          sh.expectedCash = LocalDataService.calculateExpectedCash(sh) - (d.deductMobile ? (d.mobile || 0) : 0);
+          if (sh.status === 'closed' && sh.physicalCount != null) sh.variance = sh.physicalCount - sh.expectedCash;
+          logAudit({ module: 'Shifts', action: 'Shift Edited', details: `${id} edited by ${user}: ${reason}. Before: ${before}. After: float ${sh.openingFloat}, cash ${sh.cashSales}, card ${sh.cardSales}, mobile ${sh.mobileSales}, expenses ${sh.cashExpenses}/${sh.mobileExpenses}, supplier ${sh.cashSupplierPayments}/${sh.mobileSupplierPayments}, counted ${sh.physicalCount}, variance ${sh.variance}`, severity: 'warning' });
+          return sh;
+        },
         deleteShift: (id, reason, user) => {
           const i = shifts.findIndex(x => x.id === id); if (i < 0) return;
           if (shifts[i].status === 'open') throw new Error('Close the shift before deleting it.');
@@ -2265,7 +2328,7 @@
         openShift: ({ cashier, branchId, terminal, openingFloat, user }) => {
           const b = branches.find(x => x.id === branchId);
           const sh = {
-            id: 'SHIFT-00' + (shifts.length + 1),
+            id: 'SHIFT-00' + nextSeq('shift', Math.max(0, ...shifts.map(x => parseInt(String(x.id).slice(8)) || 0))),
             cashier,
             branchId,
             branch: b ? b.name : branchId,
@@ -4033,22 +4096,51 @@
 
       window.__editShift = (id) => {
         const sh = LocalDataService.getShift(id); if (!sh) return;
-        const fld = (k, l) => `<div class="form-group"><label>${l}</label><input type="number" step="0.01" id="esh_${k}" value="${sh[k] ?? 0}"></div>`;
+        const cats = LocalDataService.getExpenseCategories(), sups = LocalDataService.getSuppliers(), num = v => (v == null ? 0 : v);
+        const catOpts = c => [...new Set([...cats, c].filter(Boolean))].map(x => `<option ${x === c ? 'selected' : ''}>${esc2(x)}</option>`).join('');
+        const supOpts = sid => sups.map(x => `<option value="${x.id}" ${x.id === Number(sid) ? 'selected' : ''}>${esc2(x.name)}</option>`).join('');
+        const mOpts = m => `<option value="cash" ${(m || 'cash') === 'cash' ? 'selected' : ''}>Cash drawer</option><option value="mobile" ${m === 'mobile' ? 'selected' : ''}>Mobile money</option>`;
+        const eRow = (e = {}) => `<div class="itemised-row se-exp" data-id="${e.id || ''}" style="grid-template-columns:1.3fr .9fr 1fr 1.5fr auto"><select class="se-cat">${catOpts(e.category || cats[0])}</select><input type="number" step="0.01" min="0" class="se-amt" value="${e.amount ?? ''}" placeholder="0.00"><select class="se-m">${mOpts(e.method)}</select><input type="text" class="se-desc" value="${esc2(e.description || '')}" placeholder="Description / receipt #"><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__seCalc()"><i class="fas fa-times"></i></button></div>`;
+        const pRow = (p = {}) => `<div class="itemised-pay-row se-pay" data-id="${p.id || ''}"><select class="sp-sup">${supOpts(p.supplierId)}</select><input type="number" step="0.01" min="0" class="sp-amt" value="${p.amount ?? ''}" placeholder="0.00"><select class="sp-m">${mOpts(p.method)}</select><input type="text" class="sp-ref" value="${esc2(p.reference || '')}" placeholder="Invoice / ref #"><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__seCalc()"><i class="fas fa-times"></i></button></div>`;
+        const f = (k, l, v) => `<div class="form-group"><label>${l}</label><input type="number" step="0.01" id="se_${k}" value="${v}"></div>`;
+        modalContent.classList.add('wide');
         modalContent.innerHTML = `<h3><i class="fas fa-pen"></i> Edit shift ${sh.id} · ${esc2(sh.cashier)}</h3>
-          <div class="form-row">${fld('openingFloat', 'Opening float')}${fld('physicalCount', 'Counted cash at close')}</div>
-          <div class="form-row">${fld('cashSales', 'Cash sales')}${fld('cardSales', 'Card sales')}</div>
-          <div class="form-row">${fld('mobileSales', 'Mobile money sales')}${fld('cashRefunds', 'Cash refunds')}</div>
-          <div class="form-row">${fld('cashExpenses', 'Cash expenses')}${fld('cashSupplierPayments', 'Cash supplier payments')}</div>
-          <div class="form-group"><label>Notes</label><input type="text" id="esh_notes" value="${esc2(sh.notes || '')}"></div>
-          <div class="form-group"><label>Reason for the change (required)</label><input type="text" id="esh_reason" placeholder="e.g. Counted cash was entered wrongly"></div>
-          <p style="font-size:.78rem;color:#64748b">Expected cash and variance are recalculated automatically. The change is recorded in the audit log.</p>
+          <p style="font-size:.82rem;color:#64748b;margin-top:-.6rem;margin-bottom:.8rem">Change anything the cashier entered, or add items they missed. Expenses and supplier payments stay in step with the Expenses module and the supplier ledger, and expected cash and variance are recalculated.</p>
+          <div class="form-row">${f('float', 'Opening float', num(sh.openingFloat))}${f('counted', 'Counted cash at close', num(sh.countedRaw ?? sh.physicalCount))}</div>
+          <label style="display:flex;gap:.5rem;font-size:.84rem;margin:-.2rem 0 .6rem"><input type="checkbox" id="se_ded" ${sh.expectedDeductsMobile === false ? '' : 'checked'}> Deduct mobile money sales from the expected cash</label>
+          <div class="form-row">${f('cash', 'Cash sales', num(sh.cashSales))}${f('card', 'Card sales', num(sh.cardSales))}${f('mobile', 'Mobile money sales', num(sh.mobileSales))}${f('refunds', 'Cash refunds', num(sh.cashRefunds))}</div>
+          <div class="sub-tabs" style="margin:.4rem 0 .8rem"><button type="button" class="sub-tab active" id="seTabE"><i class="fas fa-receipt"></i> Itemised Expenses</button><button type="button" class="sub-tab" id="seTabP"><i class="fas fa-handshake"></i> Supplier Payments</button></div>
+          <div id="seSecE"><div style="display:grid;grid-template-columns:1.3fr .9fr 1fr 1.5fr auto;gap:.45rem;font-size:.72rem;font-weight:700;color:#64748b;padding:0 .2rem .3rem"><span>CATEGORY</span><span>AMOUNT (${CS()})</span><span>PAID FROM</span><span>DESCRIPTION / RECEIPT #</span><span></span></div>
+            <div id="seRowsE">${(sh.itemisedExpenses || []).map(eRow).join('')}</div><button type="button" class="po-add-line" id="seAddE"><i class="fas fa-plus"></i> Add Expense Line</button></div>
+          <div id="seSecP" style="display:none"><div style="display:grid;grid-template-columns:1.6fr .9fr 1.1fr 1.1fr auto;gap:.45rem;font-size:.72rem;font-weight:700;color:#64748b;padding:0 .2rem .3rem"><span>SUPPLIER</span><span>AMOUNT (${CS()})</span><span>PAID FROM</span><span>INVOICE / REF #</span><span></span></div>
+            <div id="seRowsP">${(sh.itemisedPurchasePayments || []).map(pRow).join('')}</div><button type="button" class="po-add-line" id="seAddP"><i class="fas fa-plus"></i> Add Supplier Payment</button></div>
+          <div id="seSummary" class="margin-box" style="margin:.9rem 0 .6rem;line-height:1.7"></div>
+          <div class="form-group"><label>Notes</label><input type="text" id="se_notes" value="${esc2(sh.notes || '')}"></div>
+          <div class="form-group"><label>Reason for the change (required)</label><input type="text" id="se_reason" placeholder="e.g. Cashier forgot to record fuel expense"></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Save changes</button></div>`;
         modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const val = k => parseFloat(document.getElementById('se_' + k).value) || 0;
+        const rows = () => ({
+          expenses: [...document.querySelectorAll('.se-exp')].map(r => ({ id: r.dataset.id || null, category: r.querySelector('.se-cat').value, amount: parseFloat(r.querySelector('.se-amt').value) || 0, method: r.querySelector('.se-m').value, description: r.querySelector('.se-desc').value.trim() })).filter(r => r.amount > 0 || r.id),
+          payments: [...document.querySelectorAll('.se-pay')].map(r => ({ id: r.dataset.id || null, supplierId: r.querySelector('.sp-sup').value, amount: parseFloat(r.querySelector('.sp-amt').value) || 0, method: r.querySelector('.sp-m').value, reference: r.querySelector('.sp-ref').value.trim() })).filter(r => r.amount > 0 || r.id) });
+        const dedM = () => document.getElementById('se_ded').checked ? val('mobile') : 0;
+        window.__seCalc = () => {
+          if (!document.getElementById('seSummary')) return;
+          const { expenses, payments } = rows(), t = (a, m) => a.filter(x => x.method === m).reduce((s2, x) => s2 + x.amount, 0);
+          const tmp = { ...sh, openingFloat: val('float'), cashSales: val('cash'), cashRefunds: val('refunds'), cashExpenses: t(expenses, 'cash'), cashSupplierPayments: t(payments, 'cash') };
+          const exp = LocalDataService.calculateExpectedCash(tmp) - dedM(), vr = val('counted') - exp;
+          document.getElementById('seSummary').innerHTML = `Expenses: <b>${_f(expenses.reduce((a, x) => a + x.amount, 0))}</b> (cash ${_f(t(expenses, 'cash'))}) · Supplier payments: <b>${_f(payments.reduce((a, x) => a + x.amount, 0))}</b> (cash ${_f(t(payments, 'cash'))})<br>Expected cash: <b>${_f(exp)}</b>${dedM() ? ` (after deducting mobile money <b>${_f(dedM())}</b>)` : ''} · Counted: <b>${_f(val('counted'))}</b> · Variance: <b style="color:${vr < 0 ? '#b91c1c' : '#166534'}">${vr >= 0 ? '+' : ''}${_f(vr)}</b>`;
+        };
+        const tab = e => { document.getElementById('seSecE').style.display = e ? '' : 'none'; document.getElementById('seSecP').style.display = e ? 'none' : ''; document.getElementById('seTabE').classList.toggle('active', e); document.getElementById('seTabP').classList.toggle('active', !e); };
+        document.getElementById('seTabE').onclick = () => tab(true); document.getElementById('seTabP').onclick = () => tab(false);
+        document.getElementById('seAddE').onclick = () => { document.getElementById('seRowsE').insertAdjacentHTML('beforeend', eRow()); };
+        document.getElementById('seAddP').onclick = () => { document.getElementById('seRowsP').insertAdjacentHTML('beforeend', pRow()); };
+        modalContent.addEventListener('input', window.__seCalc); modalContent.addEventListener('change', window.__seCalc); window.__seCalc();
         document.getElementById('modalSave').onclick = () => {
-          const reason = document.getElementById('esh_reason').value.trim(); if (!reason) return showToast('Please give a reason.', 'error');
-          const p = { notes: document.getElementById('esh_notes').value.trim() };
-          ['openingFloat', 'physicalCount', 'cashSales', 'cardSales', 'mobileSales', 'cashRefunds', 'cashExpenses', 'cashSupplierPayments'].forEach(k => p[k] = parseFloat(document.getElementById('esh_' + k).value) || 0);
-          try { LocalDataService.updateShift(id, p, reason, AuthService.getCurrentUser()?.name || 'Manager'); showToast('Shift updated.', 'success'); closeModal(); renderShiftsModule(); } catch (e) { showToast(e.message, 'error'); }
+          const reason = document.getElementById('se_reason').value.trim(); if (!reason) return showToast('Please give a reason for the change.', 'error');
+          const r = rows(); if (r.payments.some(x => !x.supplierId)) return showToast('Choose a supplier for every payment line.', 'error');
+          try { LocalDataService.editShiftDetails(id, { float: val('float'), counted: val('counted'), deductMobile: document.getElementById('se_ded').checked, cash: val('cash'), card: val('card'), mobile: val('mobile'), refunds: val('refunds'), notes: document.getElementById('se_notes').value.trim(), expenses: r.expenses.filter(x => x.amount > 0), payments: r.payments.filter(x => x.amount > 0) }, reason, AuthService.getCurrentUser()?.name || 'Manager');
+            showToast('Shift updated. Expenses, supplier ledger and variance recalculated.', 'success'); closeModal(); renderShiftsModule(); } catch (e) { showToast(e.message, 'error'); }
         };
       };
       window.__delShift = (id) => {
@@ -4422,6 +4514,7 @@
                   <td class="price-cell">${CS()}${po.total.toFixed(2)}</td>
                   <td><div class="table-actions">
                     <button class="btn-icon" onclick="window.__viewPO('${po.id}')" title="View"><i class="fas fa-eye"></i></button>
+                    ${canManage ? `<button class="btn-secondary btn-sm" onclick="window.__editPO('${po.id}')"><i class="fas fa-pen"></i> Edit</button>` : ''}
                     ${po.status !== 'received' && canManage ? `<button class="btn-secondary btn-sm" onclick="window.__receivePO('${po.id}')"><i class="fas fa-box-open"></i> Receive</button>` : ''}
                     ${po.status !== 'pending' && canManage ? `<button class="btn-secondary btn-sm" onclick="window.__returnPO('${po.id}')"><i class="fas fa-undo"></i> Return</button>` : ''}
                     ${AuthService.getCurrentUser()?.roleKey === 'admin' ? `<button class="btn-secondary btn-sm" style="color:#dc2626" onclick="window.__deletePO('${po.id}')" title="Delete purchase"><i class="fas fa-trash"></i></button>` : ''}
@@ -4455,20 +4548,22 @@
         };
       };
 
-      function openNewPOModal() {
-        const supplierOpts = LocalDataService.getSuppliers().filter(s => s.active).map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-        const branchOpts = LocalDataService.getBranches().map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      window.__editPO = id => openNewPOModal(id);
+      function openNewPOModal(editId) {
+        const cur = typeof editId === 'string' ? LocalDataService.getPurchase(editId) : null;
+        const supplierOpts = LocalDataService.getSuppliers().filter(s => s.active || (cur && cur.supplierId === s.id)).map(s => `<option value="${s.id}" ${cur && cur.supplierId === s.id ? 'selected' : ''}>${s.name}</option>`).join('');
+        const branchOpts = LocalDataService.getBranches().map(b => `<option value="${b.id}" ${cur && cur.branchId === b.id ? 'selected' : ''}>${b.name}</option>`).join('');
         const prodOpts = LocalDataService.getProducts().filter(p => p.status === 'active').slice().sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${p.id}" data-cost="${p.purchaseCost}">${p.name} (${CS()}${p.purchaseCost.toFixed(2)})</option>`).join('');
 
         modalContent.innerHTML = `
-          <h3><i class="fas fa-cart-shopping"></i> New Purchase Order</h3>
+          <h3><i class="fas fa-cart-shopping"></i> ${cur ? 'Edit purchase ' + cur.id : 'New Purchase Order'}</h3>
           <div class="form-row">
             <div class="form-group"><label>Supplier</label><select id="poSupplier">${supplierOpts}</select></div>
             <div class="form-group"><label>Branch</label><select id="poBranch">${branchOpts}</select></div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label>Supplier Invoice #</label><input type="text" id="poInvoice" placeholder="INV-0000"></div>
-            <div class="form-group"><label>Date</label><input type="date" id="poDate" value="${localISO().slice(0,10)}"></div>
+            <div class="form-group"><label>Supplier Invoice #</label><input type="text" id="poInvoice" placeholder="INV-0000" value="${cur ? esc2(cur.invoiceNumber || '') : ''}"></div>
+            <div class="form-group"><label>Date</label><input type="date" id="poDate" value="${cur ? cur.date : localISO().slice(0,10)}"></div>
           </div>
           <div class="form-group"><label>Purchase Type</label><select id="poType"><option value="credit">Credit Purchase (Increases supplier balance)</option><option value="cash">Cash Purchase (Paid immediately)</option></select></div>
           <div class="form-group">
@@ -4478,6 +4573,7 @@
             <div id="poLines"></div>
             <div id="poEmpty" style="text-align:center;color:#94a3b8;font-size:.85rem;padding:.9rem 0">No items yet. Type a product name above and pick it to add it.</div>
           </div>
+          ${cur ? `<div class="form-group"><label>Reason for the change (required)</label><input id="poReason" placeholder="e.g. Wrong supplier / quantity corrected"></div><label style="display:flex;gap:.5rem;font-size:.84rem;margin-bottom:.6rem"><input type="checkbox" id="poUpdCost"> Also update each product's saved cost price to the cost entered here</label><p style="font-size:.78rem;color:#64748b">Received quantities, stock, the supplier ledger and balance update automatically to match.</p>` : ''}
           <div style="text-align:right;font-size:1.1rem;font-weight:700;margin-top:0.5rem;">Total: <span id="poGrandTotal">$0.00</span></div>
           <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Create PO</button></div>`;
         modalOverlay.classList.add('active');
@@ -4494,11 +4590,11 @@
           document.getElementById('poEmpty').style.display = n ? 'none' : 'block'; document.querySelector('.po-head').style.display = n ? 'grid' : 'none';
         };
         const poFind = document.getElementById('poFind'), poRes = document.getElementById('poResults'), poLines = document.getElementById('poLines');
-        const addPOLine = p => {
+        const addPOLine = (p, q0, c0) => {
           const ex = poLines.querySelector(`.po-prod[value="${p.id}"]`);
           if (ex) { const q = ex.closest('.po-line-row').querySelector('.po-qty'); q.value = (parseInt(q.value) || 0) + 1; q.focus(); q.select(); window.__recalcPO(); return; }
           const row = document.createElement('div'); row.className = 'po-line-row';
-          row.innerHTML = `<input type="hidden" class="po-prod" value="${p.id}"><div class="po-name">${esc2(p.name)}<small>${esc2(p.sku || '')}</small></div><input type="number" class="po-qty" value="1" min="1"><input type="number" step="0.01" class="po-cost" value="${p.purchaseCost || 0}" title="Cost price (you can change it)"><span class="po-line-total" style="font-size:0.8rem;font-weight:600;">${CS()}0.00</span><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__recalcPO()"><i class="fas fa-times"></i></button>`;
+          row.innerHTML = `<input type="hidden" class="po-prod" value="${p.id}"><div class="po-name">${esc2(p.name)}<small>${esc2(p.sku || '')}</small></div><input type="number" class="po-qty" value="${q0 || 1}" min="1"><input type="number" step="0.01" class="po-cost" value="${c0 ?? (p.purchaseCost || 0)}" title="Cost price (you can change it)"><span class="po-line-total" style="font-size:0.8rem;font-weight:600;">${CS()}0.00</span><button type="button" class="remove-line" onclick="this.parentElement.remove();window.__recalcPO()"><i class="fas fa-times"></i></button>`;
           poLines.appendChild(row); window.__recalcPO(); const q = row.querySelector('.po-qty'); q.focus(); q.select();
         };
         const showPORes = () => {
@@ -4510,6 +4606,7 @@
         poFind.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (poRes._first) { addPOLine(poRes._first); poFind.value = ''; poRes.style.display = 'none'; } } else if (e.key === 'Escape') poRes.style.display = 'none'; };
         poRes.onmousedown = e => { const d = e.target.closest('.po-res[data-id]'); if (!d) return; e.preventDefault(); const p = poProds.find(x => String(x.id) === d.dataset.id); if (p) { addPOLine(p); poFind.value = ''; poRes.style.display = 'none'; poFind.focus(); } };
         poLines.addEventListener('input', window.__recalcPO);
+        if (cur) { document.getElementById('poType').value = cur.type; cur.items.forEach(l => { const p = LocalDataService.getProducts().find(x => x.id === l.productId); if (p) addPOLine(p, l.qty, l.cost); }); poFind.blur(); }
         window.__recalcPO();
         document.getElementById('modalCancel').onclick = closeModal;
         document.getElementById('modalSave').onclick = () => {
@@ -4521,6 +4618,12 @@
             if (qty > 0) items.push({ productId, qty, cost });
           });
           if (!items.length) { showToast('Add at least one item.', 'error'); return; }
+          if (cur) {
+            const reason = document.getElementById('poReason').value.trim(); if (!reason) { showToast('Please give a reason for the change.', 'error'); return; }
+            try { const r = LocalDataService.updatePurchase(cur.id, { supplierId: Number(document.getElementById('poSupplier').value), branchId: document.getElementById('poBranch').value, invoiceNumber: document.getElementById('poInvoice').value.trim() || cur.invoiceNumber, date: document.getElementById('poDate').value, type: document.getElementById('poType').value, items }, reason, AuthService.getCurrentUser()?.name || 'User', { updateCost: document.getElementById('poUpdCost').checked });
+              closeModal(); renderPurchasesModule(); showToast(`${cur.id} updated; stock and supplier ledger adjusted.${r.short ? ` ${r.short} unit(s) could not be removed from stock because they were already sold.` : ''}`, 'success'); } catch (e) { showToast(e.message, 'error'); }
+            return;
+          }
           const po = LocalDataService.createPurchase({
             supplierId: Number(document.getElementById('poSupplier').value),
             branchId: document.getElementById('poBranch').value,
@@ -4623,6 +4726,22 @@
          SUPPLIERS
          ============================================================ */
       let activeSupplierSubTab = 'directory';
+      window.__deleteSupplier = id => {
+        if (AuthService.getCurrentUser()?.roleKey !== 'admin') return;
+        const sup = LocalDataService.getSupplier(id); if (!sup) return;
+        const np = LocalDataService.getPurchases().filter(p => p.supplierId === id).length, ny = LocalDataService.getSupplierPayments().filter(p => p.supplierId === id).length;
+        modalContent.innerHTML = `<h3 style="color:#b91c1c"><i class="fas fa-trash"></i> Delete supplier</h3><p style="font-size:.88rem;color:#475569;line-height:1.6"><b>${esc2(sup.name)}</b> will be removed from this device and the server.${np || ny ? ` This supplier has <b>${np}</b> purchase(s) and <b>${ny}</b> payment(s).` : ' This supplier has no purchases or payments.'}</p>
+          ${np || ny ? `<label style="display:flex;gap:.5rem;font-size:.86rem;margin:.6rem 0"><input type="checkbox" id="dsCascade"> Also delete all of their purchases (stock received from them is removed) and payments</label>` : ''}
+          <div class="form-group"><label>Reason (required)</label><input id="dsReason" placeholder="e.g. Added by mistake"></div><div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave" style="background:#dc2626">Delete supplier</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        document.getElementById('modalSave').onclick = () => {
+          const reason = document.getElementById('dsReason').value.trim(); if (!reason) return showToast('Please give a reason.', 'error');
+          if ((np || ny) && !document.getElementById('dsCascade').checked) return showToast('Tick the option to delete their purchases and payments too, or remove them first.', 'error');
+          if (!confirm(`Permanently delete ${sup.name}?`)) return;
+          try { const r = LocalDataService.deleteSupplier(id, !!document.getElementById('dsCascade')?.checked, reason, AuthService.getCurrentUser()?.name || 'Admin'); closeModal(); renderSuppliersModule(); showToast(`${sup.name} deleted.${r.short ? ` ${r.short} unit(s) could not be removed from stock because they were already sold.` : ''}`, 'success'); } catch (e) { showToast(e.message, 'error'); }
+        };
+      };
+
       function renderSuppliersModule() {
         if (!AuthService.can(AuthService.PERMISSIONS.VIEW_SUPPLIERS)) {
           pageContent.innerHTML = `<div class="page-header"><div><h2>Access restricted</h2><p class="sub">You do not have permission to view suppliers.</p></div></div>
@@ -4694,6 +4813,7 @@
                 <div style="display:flex;gap:0.4rem;margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid #f1f5f9;flex-wrap:wrap;">
                   ${canManage ? `<button class="btn-secondary btn-sm" onclick="window.__editSupplier(${s.id})"><i class="fas fa-pen"></i> Edit</button>
                   <button class="btn-secondary btn-sm" onclick="window.__toggleSupplier(${s.id})"><i class="fas ${s.active ? 'fa-ban' : 'fa-check'}"></i> ${s.active ? 'Deactivate' : 'Activate'}</button>` : ''}
+                  ${AuthService.getCurrentUser()?.roleKey === 'admin' ? `<button class="btn-secondary btn-sm" style="color:#dc2626" onclick="window.__deleteSupplier(${s.id})" title="Delete supplier"><i class="fas fa-trash"></i></button>` : ''}
                   ${canBalances ? `<button class="btn-secondary btn-sm" onclick="window.__viewSupplierStatement(${s.id})"><i class="fas fa-file-alt"></i> Statement</button>` : ''}
                   ${canManage && canBalances ? `<button class="btn-primary btn-sm" onclick="window.__paySupplier(${s.id})"><i class="fas fa-dollar-sign"></i> Pay</button>` : ''}
                 </div>
@@ -5490,11 +5610,14 @@
       window.__ppSkip = id => { const p = LocalDataService.getPaymentPlans().find(x => x.id === id); LocalDataService.updatePaymentPlan(id, { status: p.status === 'skipped' ? 'planned' : 'skipped' }); renderPaymentPlanModule(); };
       window.__ppDel = id => { if (!confirm('Remove this planned payment?')) return; LocalDataService.deletePaymentPlan(id); renderPaymentPlanModule(); };
       window.__ppSuggest = () => {
-        const L = LocalDataService, [from, to] = _ppRange(), today = _isoD(new Date()); let n = 0;
+        const L = LocalDataService, [from, to] = _ppRange(), today = _isoD(new Date());
+        const start = today > from && today <= to ? today : from, days = []; for (let d = new Date(start + 'T00:00:00'); _isoD(d) <= to; d.setDate(d.getDate() + 1)) days.push(_isoD(d));
+        let n = 0, sup = 0; if (!days.length) days.push(from);
         L.getSuppliers().forEach(s => { const ag = _aging(s.id), planned = L.getPaymentPlans().filter(p => p.supplierId === s.id && p.status === 'planned').reduce((a, p) => a + p.amount, 0);
-          const due = ag.open.filter(i => !i.due || i.due <= to); let amt = due.reduce((a, i) => a + i.remaining, 0) - planned; if (amt <= 0.005) return;
-          const first = due.map(i => i.due).filter(Boolean).sort()[0] || from; let d = first < from ? from : first; if (d < today && today <= to && today >= from) d = today; L.addPaymentPlan({ supplierId: s.id, amount: Math.round(amt * 100) / 100, dueDate: d, method: 'cash', note: 'Auto-suggested from due invoices', createdBy: AuthService.getCurrentUser()?.name || '' }); n++; });
-        showToast(n ? `${n} payment${n > 1 ? 's' : ''} suggested.` : 'No unplanned due invoices for this period.', n ? 'success' : 'info'); renderPaymentPlanModule();
+          const due = ag.open.filter(i => !i.due || i.due <= to), amt = due.reduce((a, i) => a + i.remaining, 0) - planned; if (amt <= 0.005) return;
+          const N = Math.min(days.length, Math.max(1, Math.floor(amt))), base = Math.floor(amt / N * 100) / 100; let left = Math.round(amt * 100) / 100;
+          days.slice(0, N).forEach((d, k) => { const part = k === N - 1 ? Math.round(left * 100) / 100 : base; left -= part; L.addPaymentPlan({ supplierId: s.id, amount: part, dueDate: d, method: 'cash', note: `Auto-suggested: equal part ${k + 1} of ${N}`, createdBy: AuthService.getCurrentUser()?.name || '' }); n++; }); sup++; });
+        showToast(n ? `${n} payments suggested for ${sup} supplier${sup > 1 ? 's' : ''}, spread equally across the period.` : 'No unplanned due invoices for this period.', n ? 'success' : 'info'); renderPaymentPlanModule();
       };
 
       window.renderAuditModule = renderAuditModule;
@@ -6473,7 +6596,7 @@ window.Engine=(function(){
   q.unshift({id:__uid('SQ'),saleId:m.reference||m.id,productId:m.productId,status:'failed',createdAt:localISO(),retries:0,conflict:`Stock conflict: product #${m.productId} is now ${sr.quantity} after merging updates from ${m.user||'another terminal'}${note||''}. Recount and adjust stock.`})}
  const saveTomb=()=>put('meta',[...tomb],'tomb').catch(()=>{});
  function applyOp(op){
-  if(op.type==='del'){const k=op.kind+':'+op.id,had=tomb.has(k);tomb.add(k);if(!had)saveTomb();const arr=({sale:A().sales,shift:A().shifts,purchase:A().purchases,spay:A().supplierPayments})[op.kind]||[],i=arr.findIndex(x=>x.id===op.id);if(i>-1){arr.splice(i,1);return true}return false}
+  if(op.type==='del'){const k=op.kind+':'+op.id,had=tomb.has(k);tomb.add(k);if(!had)saveTomb();const arr=({sale:A().sales,shift:A().shifts,purchase:A().purchases,spay:A().supplierPayments,supplier:A().suppliers,expense:A().expenses})[op.kind]||[],i=arr.findIndex(x=>x.id===op.id);if(i>-1){arr.splice(i,1);return true}return false}
   if(op.type==='sale'){const s=op.sale;if(tomb.has('sale:'+s.id)||A().sales.some(x=>x.id===s.id))return false;A().sales.unshift(Object.assign(clone(s),{syncStatus:op.synced?'synced':s.syncStatus},op.cloud?{offlineSale:false}:{}));return true}
   if(op.type==='stock'){const m=op.mov;if(A().stockMovements.some(x=>x.id===m.id))return false;
    let sr=A().stockRecords.find(r=>r.productId===m.productId&&r.branchId===m.branchId);if(!sr){sr={productId:m.productId,branchId:m.branchId,quantity:0,expiryDate:''};A().stockRecords.push(sr)}
@@ -6490,6 +6613,9 @@ window.Engine=(function(){
   if(rec){tomb.add(kind+':'+id);saveTomb();ob.filter(p=>p.type==='sale'&&p.sale.id===id).forEach(p=>del('outbox',p.opId));ob=ob.filter(p=>!(p.type==='sale'&&p.sale.id===id));
    enqueue({type:'del',kind,id,at:new Date(rec.date||rec.openedAt||Date.now()).getTime()||Date.now()});snapNow()}return r}};
  delWrap('deleteSale','sale',()=>A().sales);delWrap('deleteShift','shift',()=>A().shifts);
+ {const o3=LDS.editShiftDetails;LDS.editShiftDetails=function(id){const sh=A().shifts.find(x=>x.id===id),pb=((sh&&sh.itemisedPurchasePayments)||[]).map(x=>x.id),eb=((sh&&sh.itemisedExpenses)||[]).map(x=>x.id),r=o3.apply(this,arguments),pa=(sh.itemisedPurchasePayments||[]).map(x=>x.id),ea=(sh.itemisedExpenses||[]).map(x=>x.id);
+  pb.filter(x=>!pa.includes(x)).forEach(x=>{tomb.add('spay:'+x);enqueue({type:'del',kind:'spay',id:x,at:Date.now()})});eb.filter(x=>!ea.includes(x)).forEach(x=>{tomb.add('expense:'+x);enqueue({type:'del',kind:'expense',id:x,at:Date.now()})});saveTomb();snapNow();return r}}
+ {const o2=LDS.deleteSupplier;LDS.deleteSupplier=function(id){const pids=A().supplierPayments.filter(p=>p.supplierId===id).map(p=>p.id),had=A().suppliers.some(x=>x.id===id),r=o2.apply(this,arguments);if(had){tomb.add('supplier:'+id);pids.forEach(x=>tomb.add('spay:'+x));saveTomb();enqueue({type:'del',kind:'supplier',id,at:Date.now()});pids.forEach(x=>enqueue({type:'del',kind:'spay',id:x,at:Date.now()}));snapNow()}return r}}
  {const o=LDS.deletePurchase;LDS.deletePurchase=function(id,opts){const po=LDS.getPurchase(id),pids=((opts&&opts.paymentIds)||[]).filter(x=>A().supplierPayments.some(p=>p.id===x)),r=o.apply(this,arguments);
   if(po){tomb.add('purchase:'+id);pids.forEach(x=>tomb.add('spay:'+x));saveTomb();enqueue({type:'del',kind:'purchase',id,at:Date.now()});pids.forEach(x=>enqueue({type:'del',kind:'spay',id:x,at:Date.now()}));snapNow()}return r}}
  LDS.setIsOnline=v=>{manual=!v;origSet(!!v&&navigator.onLine);refresh();if(LDS.getIsOnline())kick()};
