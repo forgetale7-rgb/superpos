@@ -3906,7 +3906,7 @@
             <div class="dz-sec"><i class="fas fa-chart-column"></i><b>Today</b></div><p class="dz-note">All branches, since midnight in your shop's time.</p>
             <div class="dz-cards">
               <div class="dz-card hero"><div class="dz-lbl"><span class="dz-ic dark"><i class="fas fa-wallet"></i></span>TOTAL SALES</div><div class="dz-big">${M(tNet)}</div><div class="dz-foot">${delta(tNet, yNet)}</div><div class="dz-sm">This month: ${M(metrics.monthSales)}</div></div>
-              <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-receipt"></i></span>TODAY'S SALES</div><div class="dz-big">${T.length}</div><div class="dz-foot">${delta(T.length, Y.length)}</div></div>
+              <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-receipt"></i></span>TODAY'S TRANSACTIONS</div><div class="dz-big">${T.length}</div><div class="dz-foot">${delta(T.length, Y.length)}</div></div>
               <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-scale-balanced"></i></span>AVERAGE SALE</div><div class="dz-big">${M(tAvg)}</div><div class="dz-foot">${delta(tAvg, yAvg)}</div></div>
               ${showProfit ? `<div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-arrow-trend-up"></i></span>GROSS PROFIT</div><div class="dz-big">${M(tGP)}</div><div class="dz-sm">Margin ${(tNet > 0 ? tGP / tNet * 100 : 0).toFixed(2)} %<br>Net profit ${M(tGP - tExp)} after expenses</div></div>` : ''}
               <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-money-bill-wave"></i></span>TODAY'S EXPENSES</div><div class="dz-big">${M(tExp)}</div><div class="dz-foot">${delta(tExp, yExp, true)}</div></div>
