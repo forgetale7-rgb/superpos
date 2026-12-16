@@ -4575,7 +4575,7 @@
           </div>
           ${cur ? `<div class="form-group"><label>Reason for the change (required)</label><input id="poReason" placeholder="e.g. Wrong supplier / quantity corrected"></div><label style="display:flex;gap:.5rem;font-size:.84rem;margin-bottom:.6rem"><input type="checkbox" id="poUpdCost"> Also update each product's saved cost price to the cost entered here</label><p style="font-size:.78rem;color:#64748b">Received quantities, stock, the supplier ledger and balance update automatically to match.</p>` : ''}
           <div style="text-align:right;font-size:1.1rem;font-weight:700;margin-top:0.5rem;">Total: <span id="poGrandTotal">$0.00</span></div>
-          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Create PO</button></div>`;
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">${cur ? 'Save changes' : 'Create PO'}</button></div>`;
         modalOverlay.classList.add('active');
 
         const poProds = LocalDataService.getProducts().filter(p => p.status === 'active').slice().sort((x, y) => x.name.localeCompare(y.name));
