@@ -4893,6 +4893,7 @@
             const paid = LocalDataService.getSupplierPayments().filter(p => p.supplierId === s.id).reduce((a, p) => a + p.amount, 0);
             return { s, credit, atPurchase, paid, bal: st.closingBalance, ag: window.__aging(s.id) };
           });
+          rows.sort((a, b) => b.bal - a.bal || a.s.name.localeCompare(b.s.name)); // highest balance owed first
           window.__ledOpen = id => { window.__ledSup = id; renderSuppliersModule(); };
           const owed = rows.reduce((a, r) => a + Math.max(0, r.bal), 0);
           const st = sel ? LocalDataService.getSupplierStatement(Number(sel)) : null;
