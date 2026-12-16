@@ -9,7 +9,7 @@
   <title>SuperPOS · Enterprise Multi-Branch Point of Sale & Retail ERP</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     :root {
@@ -36,7 +36,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
@@ -498,7 +498,7 @@
     .data-table tr:last-child td { border-bottom: none; }
     .data-table tr:hover td { background: #fafbfc; }
 
-    .sku-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-muted); }
+    .sku-mono { font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;font-variant-numeric:tabular-nums; font-size: 0.78rem; color: var(--text-muted); }
     .price-cell { font-weight: 700; color: var(--text); }
     .cost-cell { font-weight: 600; color: var(--text-muted); }
     .table-actions { display: flex; justify-content: flex-end; gap: 0.35rem; }
@@ -637,7 +637,7 @@
       min-width: 0;
     }
     .pos-product-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-    .pp-sku { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--text-muted); }
+    .pp-sku { font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;font-variant-numeric:tabular-nums; font-size: 0.68rem; color: var(--text-muted); }
     .pp-name { font-weight: 700; font-size: 0.86rem; line-height: 1.3; margin: 0.25rem 0 0.4rem; color: var(--text); flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
     .pp-price { font-weight: 800; font-size: 1rem; color: var(--primary); }
     .pp-stock { font-size: 0.72rem; margin-top: 0.2rem; }
@@ -905,7 +905,7 @@
     }
     .pay-method-btn.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
     .receipt-preview {
-      font-family: 'JetBrains Mono', monospace;
+      font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;font-variant-numeric:tabular-nums;
       background: #f8fafc;
       border: 1px dashed #94a3b8;
       padding: 1.25rem;
@@ -945,7 +945,7 @@
     .denom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; background: #f8fafc; padding: 0.75rem; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 0.75rem; }
     .denom-item { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 0.35rem 0.55rem; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.78rem; font-weight: 600; }
     .denom-item input { width: 52px; padding: 0.25rem 0.35rem; text-align: center; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 0.8rem; }
-    .z-report-box { font-family: 'JetBrains Mono', monospace; background: #f8fafc; border: 1px dashed #64748b; padding: 1.15rem; border-radius: 12px; font-size: 0.8rem; }
+    .z-report-box { font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;font-variant-numeric:tabular-nums; background: #f8fafc; border: 1px dashed #64748b; padding: 1.15rem; border-radius: 12px; font-size: 0.8rem; }
     .recon-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.18rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
     .recon-badge.approved { background: #ecfdf5; color: #059669; }
     .recon-badge.pending { background: #fffbeb; color: #d97706; }
@@ -1187,6 +1187,48 @@
 .sa-f textarea{width:100%;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:10px;font:inherit;box-sizing:border-box;resize:vertical}.sa-f textarea:focus{outline:none;border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.15)}.sa-md h3{margin-bottom:.2rem}
 @media(max-width:600px){.sa-payg{grid-template-columns:1fr!important}}
 #saToast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:.7rem 1.2rem;border-radius:10px;z-index:99999;display:none;font-size:.88rem}
+
+    /* ===== Modern card system (all cards in the app) ===== */
+    :root{--cardline:#e4e8ee;--cardacc:#0f766e}
+    .metric-card,.chart-card,.settings-card,.stock-alert-card,.perm-matrix-card,.shift-status-card,.supplier-card,.bk-card,.io-card,.sh-card,.branch-card,.terminal-card,.lp-card{background:#fff!important;border:1px solid var(--cardline)!important;border-radius:12px!important;box-shadow:0 1px 2px rgba(16,24,40,.05),0 6px 16px -10px rgba(16,24,40,.12)!important;position:relative;overflow:hidden}
+    .metric-card::before,.chart-card::before,.settings-card::before,.supplier-card::before,.bk-card::before,.shift-status-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--cardacc),#34d399)}
+    .metric-card,.supplier-card,.bk-card,.settings-card,.chart-card{padding-left:calc(1.25rem + 4px)}
+    .metric-card:hover,.supplier-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px -12px rgba(16,24,40,.25)!important}
+    .metric-label{text-transform:uppercase;letter-spacing:.06em;font-size:.68rem!important}
+    .metric-value{font-weight:700!important;font-variant-numeric:tabular-nums}
+    /* ===== Dashboard ===== */
+    h1,h2,h3,.page-header h2{font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em}
+    .dz{--ink:#0f172a;--mut:#64748b;--g:#0f766e;font-family:'Plus Jakarta Sans',sans-serif;color:var(--ink);background:#f1f4f8;margin:-1.5rem;padding:1.6rem 1.8rem 2rem;min-height:100%}
+    .dz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
+    .dz h1{font-size:1.9rem;font-weight:800;letter-spacing:-.03em}
+    .dz-actions{display:flex;gap:.5rem}.dz-btn{font:600 .78rem 'Plus Jakarta Sans',sans-serif;background:#fff;border:1px solid var(--cardline);border-radius:10px;padding:.5rem .85rem;cursor:pointer;color:var(--ink)}
+    .dz-sec{display:flex;align-items:center;gap:.5rem;font-size:.95rem;font-weight:700}.dz-sec i{color:var(--g)}.dz-note{font-size:.74rem;color:var(--mut);margin:.1rem 0 .9rem}
+    .dz-cards{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:.9rem;margin-bottom:.9rem}
+    .dz-card,.dz-panel{background:#fff;border:1px solid var(--cardline);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 8px 20px -14px rgba(16,24,40,.2)}
+    .dz-card{padding:1.05rem 1.15rem;position:relative;overflow:hidden;min-width:0;border-top:3px solid var(--g)}
+    .dz-card:nth-child(3){border-top-color:#6366f1}.dz-card:nth-child(4){border-top-color:#f59e0b}.dz-card:nth-child(5){border-top-color:#ef4444}.dz-card:nth-child(2){border-top-color:#0ea5e9}
+    .dz-card.hero{background:linear-gradient(135deg,#0b2b26,#0f766e);color:#fff;border:0}.dz-card.hero .dz-lbl,.dz-card.hero .dz-foot,.dz-card.hero .dz-sm,.dz-card.hero .dz-vs{color:#bfe9df}
+    .dz-lbl{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;font-size:.66rem;font-weight:700;letter-spacing:.08em;color:var(--mut)}
+    .dz-ic{width:30px;height:30px;border-radius:50%;background:#f1f5f9;display:grid;place-items:center;font-size:.75rem;color:var(--ink);flex:none}.dz-ic.dark{background:rgba(255,255,255,.18);color:#fff}
+    .dz-big{font-size:1.45rem;font-weight:800;letter-spacing:-.03em;margin:.7rem 0 .5rem;white-space:nowrap;font-variant-numeric:tabular-nums}.dz-card.hero .dz-big{font-size:1.75rem}
+    .dz-foot{font-size:.68rem;color:var(--mut);display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}.dz-sm{font-size:.7rem;color:var(--mut);line-height:1.5;margin-top:.15rem}
+    .dz-delta{font-size:.68rem;font-weight:700;padding:.15rem .45rem;border-radius:999px}.dz-delta.up{background:#dcfce7;color:#166534}.dz-delta.down{background:#fee2e2;color:#b91c1c}.dz-delta.flat{background:#f1f5f9;color:var(--mut);font-weight:500}
+    .dz-card.hero .dz-delta.up{background:rgba(255,255,255,.2);color:#fff}
+    .dz-row{display:grid;gap:.9rem;margin-bottom:.9rem}.dz-row.a{grid-template-columns:1.55fr 1fr}.dz-row.b{grid-template-columns:1fr 1.4fr}
+    .dz-panel{padding:1.1rem 1.25rem;min-width:0}.dz-ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:1rem;gap:.5rem}.dz-ph h3{font-size:.9rem;font-weight:700;margin:0}.dz-ph span{font-size:.7rem;color:var(--mut)}
+    .dz-chart{display:grid;grid-template-columns:42px 1fr;grid-template-rows:200px 30px;column-gap:10px}
+    .dz-y,.dz-area{position:relative}.dz-y span{position:absolute;right:0;transform:translateY(50%);font-size:.62rem;color:var(--mut);font-variant-numeric:tabular-nums}
+    .dz-grid{position:absolute;left:0;right:0;border-top:1px dashed #dfe4ec}.dz-grid:first-child{border-top:1px solid #cbd5e1}
+    .dz-bars{position:absolute;inset:0;display:flex;align-items:flex-end}.dz-col{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center}
+    .dz-bar{width:58%;max-width:44px;background:linear-gradient(180deg,#14b8a6,#0f766e);border-radius:6px 6px 0 0;position:relative}.dz-bar em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:3px;font-style:normal;font-size:.6rem;font-weight:600;color:var(--mut);white-space:nowrap}
+    .dz-xl{display:flex}.dz-xl span{flex:1;text-align:center;font-size:.66rem;color:var(--mut);padding-top:.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dz-prod{margin-bottom:.85rem}.dz-prow{display:flex;align-items:center;gap:.6rem;font-size:.8rem}.dz-rank{width:22px;height:22px;border-radius:7px;background:#f1f5f9;display:grid;place-items:center;font-size:.66rem;font-weight:700;flex:none}.dz-rank.first{background:var(--g);color:#fff}
+    .dz-pname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}.dz-pval{font-size:.74rem;font-weight:700;font-variant-numeric:tabular-nums}.dz-track{height:6px;border-radius:3px;background:#eef2f6;margin-top:.4rem}.dz-track div{height:100%;border-radius:3px;background:#5eead4}.dz-track div.first{background:var(--g)}
+    .dz-ft{border-top:1px dashed #d8dee8;margin-top:1rem;padding-top:.7rem;font-size:.7rem;color:var(--mut)}.dz-empty{padding:2rem 0;text-align:center;font-size:.8rem;color:var(--mut)}
+    .dz-seg{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#eef2f6;margin-bottom:1rem}.dz-pay{display:flex;align-items:center;gap:.6rem;font-size:.82rem;padding:.45rem 0;border-bottom:1px solid #eef2f6}.dz-pay span:nth-child(2){flex:1}.dz-pay b{font-size:.78rem;font-weight:700}.dz-pay em{font-size:.72rem;color:var(--mut);font-style:normal;min-width:34px;text-align:right}.dz-dot{width:10px;height:10px;border-radius:50%}
+    @media(max-width:1100px){.dz-cards{grid-template-columns:1fr 1fr}.dz-card.hero{grid-column:1/-1}.dz-row.a,.dz-row.b{grid-template-columns:1fr}}
+    @media(max-width:700px){.dz{margin:-.85rem -.75rem;padding:1rem .8rem 1.5rem}.dz h1{font-size:1.5rem}.dz-big{font-size:1.15rem}.dz-card.hero .dz-big{font-size:1.45rem}}
+    @media print{.dz-actions{display:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -2325,6 +2367,8 @@
         },
         getOpenShift: (cashier, terminal) => (LocalDataService.getShifts(), shifts).find(s => s.status === 'open' && (s.cashier === cashier || s.terminal === terminal)),
         calculateExpectedCash: (s) => s.openingFloat + s.cashSales - s.cashRefunds - s.cashExpenses - (s.cashSupplierPayments || 0) + s.cashAdditions - s.cashWithdrawals,
+        // Cash that should physically be in the drawer: never includes mobile money, even if a shift's 'cash sales' figure was typed in including it
+        expectedDrawerCash: (s) => LocalDataService.calculateExpectedCash(s) - (s.expectedDeductsMobile === true ? (s.mobileSales || 0) : 0),
         openShift: ({ cashier, branchId, terminal, openingFloat, user }) => {
           const b = branches.find(x => x.id === branchId);
           const sh = {
@@ -3806,38 +3850,52 @@
         const showVariance = AuthService.can(AuthService.PERMISSIONS.VIEW_CASH_VARIANCE);
         const showSupplierBalances = AuthService.can(AuthService.PERMISSIONS.VIEW_SUPPLIER_BALANCES);
 
+        const D = __DB.arrays, net = x => x.total - x.refunds.reduce((a, r) => a + r.amount, 0), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
+        const now = localISO(), td = now.slice(0, 10), hm = now.slice(11, 16), yd = localISO(new Date(Date.now() - 864e5)).slice(0, 10);
+        const T = D.sales.filter(x => x.date.slice(0, 10) === td), Y = D.sales.filter(x => x.date.slice(0, 10) === yd && x.date.slice(11, 16) <= hm);
+        const tNet = sum(T, net), yNet = sum(Y, net), tAvg = T.length ? tNet / T.length : 0, yAvg = Y.length ? yNet / Y.length : 0;
+        const tGP = sum(T, x => x.grossProfit || 0), yGP = sum(Y, x => x.grossProfit || 0);
+        const tExp = sum(D.expenses.filter(e => String(e.date).slice(0, 10) === td), e => e.amount), yExp = sum(D.expenses.filter(e => String(e.date).slice(0, 10) === yd), e => e.amount);
+        const returned = sum(D.sales, x => sum(x.refunds.filter(r => String(r.date).slice(0, 10) === td), r => r.amount));
+        const f0 = n => Math.round(n || 0).toLocaleString('en-US'), M = n => `${CS()}${f0(n)}`;
+        const delta = (a, b, inv) => { if (!b) return `<span class="dz-delta flat">no data yesterday</span>`; const p = (a - b) / b * 100, good = inv ? p <= 0 : p >= 0; return `<span class="dz-delta ${good ? 'up' : 'down'}"><i class="fas fa-arrow-${p >= 0 ? 'trend-up' : 'trend-down'}"></i> ${Math.abs(p).toFixed(0)} %</span> <span class="dz-vs">vs this time yesterday</span>`; };
+        const me = AuthService.getCurrentUser(), hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening', first = String((me && me.name) || '').split(' ')[0];
+        const nice = v => { const e = Math.pow(10, Math.floor(Math.log10(Math.max(v, 1)))), m = v / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; };
+        const shortN = n => n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : String(Math.round(n));
+        const dzChart = data => { const top = nice(Math.max(...data.map(d => d.value), 1)), st = [0, 1, 2, 3, 4];
+          return `<div class="dz-chart"><div class="dz-y">${st.map(i => `<span style="bottom:${i * 25}%">${shortN(top / 4 * i)}</span>`).join('')}</div>
+            <div class="dz-area">${st.map(i => `<i class="dz-grid" style="bottom:${i * 25}%"></i>`).join('')}<div class="dz-bars">${data.map(d => `<div class="dz-col" title="${esc2(d.label)}: ${M(d.value)}"><div class="dz-bar" style="height:${d.value ? Math.max(1.5, d.value / top * 100) : 0}%">${d.value ? `<em>${shortN(d.value)}</em>` : ''}</div></div>`).join('')}</div></div>
+            <i></i><div class="dz-xl">${data.map(d => `<span title="${esc2(d.label)}">${esc2(d.label)}</span>`).join('')}</div></div>`; };
+        const byDay = charts.dailySales.some(d => d.value) ? dzChart(charts.dailySales) : `<div class="dz-empty">No sales in the last 7 days</div>`;
+        const byBranch = charts.byBranch.some(d => d.value) ? dzChart(charts.byBranch) : `<div class="dz-empty">No branch sales this month</div>`;
+        const mo = td.slice(0, 7), MS = D.sales.filter(x => x.date.slice(0, 7) === mo), pd = new Date(); pd.setDate(1); pd.setMonth(pd.getMonth() - 1);
+        const LM = D.sales.filter(x => x.date.slice(0, 7) === localISO(pd).slice(0, 7) && +x.date.slice(8, 10) <= +td.slice(8, 10)), lmNet = sum(LM, net);
+        const prod = {}; MS.forEach(x => x.items.forEach(i => { prod[i.name] = (prod[i.name] || 0) + i.sellingPrice * i.qty; }));
+        const ranked = Object.entries(prod).sort((a, b) => b[1] - a[1]).slice(0, 5), pmax = ranked.length ? ranked[0][1] : 1;
+        const topHtml = ranked.length ? ranked.map(([n, v], i) => `<div class="dz-prod"><div class="dz-prow"><span class="dz-rank ${i ? '' : 'first'}">${i + 1}</span><span class="dz-pname">${esc2(n)}</span><span class="dz-pval">${M(v)}</span></div><div class="dz-track"><div class="${i ? '' : 'first'}" style="width:${Math.max(4, v / pmax * 100)}%;opacity:${1 - i * 0.12}"></div></div></div>`).join('') : `<div class="dz-empty">No products sold yet this month</div>`;
+        const pcol = ['#0f766e', '#f59e0b', '#6366f1', '#ec4899'], pay = charts.byPayment, ptot = sum(pay, x => x.value) || 1;
+        const payHtml = pay.length && pay.some(x => x.value) ? `<div class="dz-seg">${pay.map((x, i) => `<i style="width:${x.value / ptot * 100}%;background:${pcol[i % 4]}"></i>`).join('')}</div>${pay.map((x, i) => `<div class="dz-pay"><span class="dz-dot" style="background:${pcol[i % 4]}"></span><span>${x.label}</span><b>${M(x.value)}</b><em>${(x.value / ptot * 100).toFixed(0)}%</em></div>`).join('')}` : `<div class="dz-empty">No payments recorded this month</div>`;
+        const tile = (l, v) => `<div class="dz-tile"><span>${l}</span><b>${v}</b></div>`;
         pageContent.innerHTML = `
-          <div class="page-header">
-            <div><h2>Management Dashboard</h2><p class="sub">Performance overview · ${new Date().toLocaleDateString('en',{weekday:'long', year:'numeric', month:'long', day:'numeric'})}</p></div>
-            <div style="display:flex;gap:0.5rem;">
-              <button class="btn-secondary btn-sm" onclick="window.__exportDashboardCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
-              <button class="btn-primary btn-sm" onclick="window.print()"><i class="fas fa-print"></i> Print</button>
+          <div class="dz">
+            <div class="dz-top"><div><h1>${greet}${first ? ', ' + esc2(first) : ''}</h1></div>
+              <div class="dz-actions"><button class="dz-btn" onclick="window.__exportDashboardCSV()"><i class="fas fa-file-csv"></i> Export CSV</button><button class="dz-btn" onclick="window.print()"><i class="fas fa-print"></i> Print</button></div></div>
+            <div class="dz-sec"><i class="fas fa-chart-column"></i><b>Today</b></div><p class="dz-note">All branches, since midnight in your shop's time.</p>
+            <div class="dz-cards">
+              <div class="dz-card hero"><div class="dz-lbl"><span class="dz-ic dark"><i class="fas fa-wallet"></i></span>TOTAL SALES</div><div class="dz-big">${M(tNet)}</div><div class="dz-foot">${delta(tNet, yNet)}</div><div class="dz-sm">This month: ${M(metrics.monthSales)}</div></div>
+              <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-receipt"></i></span>TODAY'S SALES</div><div class="dz-big">${T.length}</div><div class="dz-foot">${delta(T.length, Y.length)}</div></div>
+              <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-scale-balanced"></i></span>AVERAGE SALE</div><div class="dz-big">${M(tAvg)}</div><div class="dz-foot">${delta(tAvg, yAvg)}</div></div>
+              ${showProfit ? `<div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-arrow-trend-up"></i></span>GROSS PROFIT</div><div class="dz-big">${M(tGP)}</div><div class="dz-sm">Margin ${(tNet > 0 ? tGP / tNet * 100 : 0).toFixed(2)} %<br>Net profit ${M(tGP - tExp)} after expenses</div></div>` : ''}
+              <div class="dz-card"><div class="dz-lbl"><span class="dz-ic"><i class="fas fa-money-bill-wave"></i></span>TODAY'S EXPENSES</div><div class="dz-big">${M(tExp)}</div><div class="dz-foot">${delta(tExp, yExp, true)}</div></div>
             </div>
-          </div>
-          <div class="metrics-grid">
-            <div class="metric-card"><div class="metric-label"><i class="fas fa-sack-dollar"></i> Today's Sales</div><div class="metric-value">${CS()}${metrics.todaySales.toFixed(2)}</div></div>
-            <div class="metric-card"><div class="metric-label"><i class="fas fa-calendar"></i> Monthly Sales</div><div class="metric-value">${CS()}${metrics.monthSales.toFixed(2)}</div></div>
-            ${showProfit ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-chart-simple"></i> Gross Profit</div><div class="metric-value">${CS()}${metrics.grossProfit.toFixed(2)}</div><div class="metric-trend"><i class="fas fa-percent"></i> ${metrics.grossMargin.toFixed(1)}% margin</div></div>` : ''}
-            ${showProfit ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-chart-line"></i> Est. Operating Profit</div><div class="metric-value">${CS()}${metrics.estimatedOpProfit.toFixed(2)}</div></div>` : ''}
-            <div class="metric-card"><div class="metric-label"><i class="fas fa-receipt"></i> Transactions</div><div class="metric-value">${metrics.transactions}</div><div class="metric-trend">Avg ${CS()}${metrics.avgTransaction.toFixed(2)}</div></div>
-            <div class="metric-card"><div class="metric-label"><i class="fas fa-money-bill-wave"></i> Expenses</div><div class="metric-value">${CS()}${metrics.expenses.toFixed(2)}</div></div>
-            ${showProfit ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-cubes"></i> Stock Valuation</div><div class="metric-value">${CS()}${metrics.stockValuation.toFixed(2)}</div></div>` : ''}
-            <div class="metric-card"><div class="metric-label"><i class="fas fa-exclamation-triangle"></i> Low Stock Items</div><div class="metric-value">${metrics.lowStockItems}</div></div>
-            ${showSupplierBalances ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-truck"></i> Supplier Liabilities</div><div class="metric-value">${CS()}${metrics.supplierLiabilities.toFixed(2)}</div></div>` : ''}
-            ${showClosingCash ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-vault"></i> Expected Closing Cash</div><div class="metric-value">${CS()}${LocalDataService.getShifts().filter(s => s.status === 'open').reduce((sum, s) => sum + LocalDataService.calculateExpectedCash(s), 0).toFixed(2)}</div></div>` : ''}
-            ${showVariance ? `<div class="metric-card"><div class="metric-label"><i class="fas fa-scale-balanced"></i> Cash Variance</div><div class="metric-value">${CS()}${metrics.cashVariance.toFixed(2)}</div></div>` : ''}
-          </div>
-          <div class="chart-row">
-            <div class="chart-card"><h3>Daily Sales <span>Last 7 days</span></h3>${renderBarChart(charts.dailySales)}</div>
-            <div class="chart-card"><h3>Sales by Payment Method</h3>${renderPieChart(charts.byPayment)}</div>
-          </div>
-          <div class="chart-row">
-            <div class="chart-card"><h3>Monthly Sales <span>Last 6 months</span></h3>${renderBarChart(charts.monthlySales)}</div>
-            <div class="chart-card"><h3>Sales by Branch</h3>${renderBarChart(charts.byBranch)}</div>
-          </div>
-          <div class="chart-row">
-            <div class="chart-card"><h3>Top Selling Products</h3>${renderBarChart(charts.topProducts, 'units')}</div>
-            ${showProfit ? `<div class="chart-card"><h3>Profit Trend <span>Last 7 days</span></h3>${renderLineChart(charts.profitTrend)}</div>` : `<div class="chart-card"><h3>Expense Trend <span>Last 7 days</span></h3>${renderLineChart(charts.expenseTrend)}</div>`}
+            <div class="dz-row a">
+              <div class="dz-panel"><div class="dz-ph"><h3>Sales by day</h3><span>Last 7 days${returned ? ` · ${M(returned)} returned today` : ''}</span></div>${byDay}</div>
+              <div class="dz-panel"><div class="dz-ph"><h3>Top products</h3><span>This month</span></div>${topHtml}<div class="dz-ft">Last month, same period: ${M(lmNet)}</div></div>
+            </div>
+            <div class="dz-row b">
+              <div class="dz-panel"><div class="dz-ph"><h3>Sales by payment method</h3><span>This month</span></div>${payHtml}</div>
+              <div class="dz-panel"><div class="dz-ph"><h3>Sales by branch</h3><span>This month</span></div>${byBranch}</div>
+            </div>
           </div>`;
       }
 
@@ -4373,7 +4431,7 @@
       function openCloseShiftModal(shift) {
         const isCashier = AuthService.isCashier();
         const canViewExpected = AuthService.can(AuthService.PERMISSIONS.VIEW_CLOSING_CASH);
-        const expected = LocalDataService.calculateExpectedCash(shift);
+        const expected = LocalDataService.expectedDrawerCash(shift);
         const mobAuto = LocalDataService.getShiftMobileSalesBreakdown(shift.id);
         const denoms = [100, 50, 20, 10, 5, 1, 0.25, 0.10, 0.05];
 
@@ -4457,7 +4515,7 @@
         const me = AuthService.getCurrentUser(), P = AuthService.PERMISSIONS;
         if (me?.roleKey === AuthService.ROLES.CASHIER) { showToast('Shift reports are available to managers and administrators only.', 'error'); return; }
         const canExp = AuthService.can(P.VIEW_CLOSING_CASH), canSales = AuthService.can(P.VIEW_CLOSING_SALES), open = s.status === 'open';
-        const expected = LocalDataService.calculateExpectedCash(s), mobAuto = LocalDataService.getShiftMobileSalesBreakdown(id), mob = open ? mobAuto.total : (s.mobileSales || mobAuto.total), card = s.cardSales || 0;
+        const expected = LocalDataService.expectedDrawerCash(s), mobAuto = LocalDataService.getShiftMobileSalesBreakdown(id), mob = open ? mobAuto.total : (s.mobileSales || mobAuto.total), card = s.cardSales || 0;
         const ss = LocalDataService.getSales().filter(x => x.shift === id), refunds = ss.reduce((a, x) => a + x.refunds.reduce((r, y) => r + y.amount, 0), 0), disc = ss.reduce((a, x) => a + (x.discount || 0), 0);
         const itemExp = s.itemisedExpenses || [], itemSup = s.itemisedPurchasePayments || [], cashSup = s.cashSupplierPayments || 0, mobSup = s.mobileSupplierPayments || 0, moves = LocalDataService.getShiftCashMovements(id);
         const m = n => `${CS()}${Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, neg = n => n ? `−${m(n)}` : m(0);
@@ -4470,7 +4528,7 @@
         rows += row(`Expenses paid (${itemExp.length})`, neg(s.cashExpenses)) + row(`Purchases paid from till (${itemSup.filter(p => p.method === 'cash').length})`, neg(cashSup));
         if (mobSup) rows += row('Supplier payments by mobile money', neg(mobSup));
         if (s.cashWithdrawals) rows += row('Safe drops / withdrawals', neg(s.cashWithdrawals));
-        if (canExp) rows += row('Cash expected', m(expected), 'strong');
+        if (canExp) rows += row('Cash expected in drawer (excl. mobile money)', m(expected), 'strong');
         if (!open) rows += row('Cash counted', m(s.physicalCount || 0), 'strong');
         let verdict = '';
         if (open) verdict = `<div class="rr-verdict info"><b>Shift in progress</b><span>Figures update live until the shift is closed</span></div>`;
@@ -6355,7 +6413,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyC03RCU2uDyNUObG95V2aTuDcpGSwlIWwQ",
   authDomain: "superpos-9b879.firebaseapp.com",
@@ -6373,6 +6431,7 @@ window.__fbResolve({
   get: async p => { const s = await getDoc(P(p)); return s.exists() ? s.data() : null; },
   set: (p, d, merge) => setDoc(P(p), d, { merge: !!merge }),
   del: p => deleteDoc(P(p)),
+  tx: (p, fn) => runTransaction(db, async t => { const sn = await t.get(P(p)); const o = fn(sn.exists() ? sn.data() : null); if (o && o.doc) t.set(P(p), o.doc); return o; }),
   list: async c => (await getDocs(collection(db, ...c.split('/')))).docs.map(d => ({ id: d.id, ...d.data() }))
 });
 </script>
@@ -6402,21 +6461,59 @@ function toast(m,t){const e=$('saToast');e.textContent=m;e.style.background=t===
 
 /* ===== Cloud sync (per-store data in Firestore) ===== */
 window.Sync=(function(){
- let sid=null,last={},timer=null,busy=false,def=null;
- const A=()=>__DB.arrays,keys=()=>[...Object.keys(A()),'settings','roles'],bar=t=>{const e=$('networkStatusText');if(e)e.textContent=t};
+
+ let sid=null,timer=null,ptimer=null,busy=false,def=null,S={};
+ const A=()=>__DB.arrays,SPECIAL=['settings','roles'],NOPULL=['stockRecords'],keys=()=>[...Object.keys(A()),...SPECIAL],bar=t=>{const e=$('networkStatusText');if(e)e.textContent=t};
+ const isMap=k=>SPECIAL.includes(k),obj=k=>k==='settings'?__DB.cfg():__ROLES;
  const cur=k=>k==='settings'?JSON.stringify(__DB.cfg()):k==='roles'?JSON.stringify(__ROLES):JSON.stringify(A()[k]);
  function snap(){if(def)return;def={};keys().forEach(k=>def[k]=cur(k))}
  function reset(){snap();Object.keys(A()).forEach(k=>{const a=A()[k];a.splice(0,a.length,...JSON.parse(def[k]))});const s=__DB.cfg();Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,JSON.parse(def.settings));const d=JSON.parse(def.roles);Object.keys(d).forEach(r=>__ROLES[r]=d[r])}
+ /* ---- record-by-record merge: every record has an identity, and only records that CHANGED on this terminal are written ---- */
+ const rid=(k,r)=>{if(r==null||typeof r!=='object')return 's:'+r;if(k==='stockRecords')return r.productId+':'+r.branchId;
+  if(k==='auditLogs')return r.id+'|'+r.timestamp+'|'+r.user;if(k==='sessions')return r.id+'|'+r.loginAt+'|'+r.email;return r.id!=null?String(r.id):'h:'+JSON.stringify(r)};
+ function localMap(k){const m=new Map();if(isMap(k)){const o=obj(k);Object.keys(o).forEach(x=>m.set(x,JSON.stringify(o[x])))}else A()[k].forEach(r=>m.set(rid(k,r),JSON.stringify(r)));return m}
+ function parse(k,d){const R={recs:new Map(),order:[],del:{},upd:0};if(!d||!d.json)return R;R.upd=d.updatedAt||0;try{R.del=JSON.parse(d.delJson||'{}')}catch(e){}
+  const v=JSON.parse(d.json);if(isMap(k))Object.keys(v).forEach(x=>{R.recs.set(x,JSON.stringify(v[x]));R.order.push(x)});else v.forEach(x=>{const i=rid(k,x);if(!R.recs.has(i))R.order.push(i);R.recs.set(i,JSON.stringify(x))});return R}
+ const ser=(k,recs,order)=>isMap(k)?'{'+order.map(i=>JSON.stringify(i)+':'+recs.get(i)).join(',')+'}':'['+order.map(i=>recs.get(i)).join(',')+']';
+ /* pure: merges this terminal's changes into the cloud copy (runs inside a Firestore transaction) */
+ function mergeUp(k,d,c,st){const R=parse(k,d),now=Date.now(),recs=R.recs,del=R.del,added=[];
+  st.base.forEach((j,i)=>{if(!c.has(i)){recs.delete(i);del[i]=now}});
+  c.forEach((j,i)=>{if(st.base.get(i)===j)return;if(del[i]&&st.base.has(i))return;if(!recs.has(i))added.push(i);recs.set(i,j);delete del[i]});
+  Object.keys(del).forEach(i=>{if(now-del[i]>60*864e5)delete del[i]});
+  const order=[...added,...R.order.filter(i=>recs.has(i))];
+  return{doc:{json:ser(k,recs,order),delJson:JSON.stringify(del),updatedAt:now},R:{recs,order,del,upd:now}}}
+ /* brings the cloud copy into local state without touching records this terminal has changed and not yet saved */
+ function applyRemote(k,R,st){const c=localMap(k),B=st.base,pend=i=>c.has(i)&&c.get(i)!==B.get(i);
+  const fin=[...[...c.keys()].filter(i=>!R.recs.has(i)&&!B.has(i)),...R.order.filter(i=>R.recs.has(i))],js=i=>pend(i)?c.get(i):R.recs.get(i);
+  let ch=fin.length!==c.size;fin.forEach(i=>{if(c.get(i)!==js(i))ch=true});
+  if(ch){if(isMap(k)){const o=obj(k),keep=new Set(fin);Object.keys(o).forEach(x=>{if(!keep.has(x))delete o[x]});fin.forEach(i=>{if(c.get(i)!==js(i))o[i]=JSON.parse(js(i))})}
+   else{const a=A()[k],om=new Map();a.forEach(r=>om.set(rid(k,r),r));a.splice(0,a.length,...fin.map(i=>c.get(i)===js(i)&&om.has(i)?om.get(i):JSON.parse(js(i))))}}
+  st.base=new Map(R.recs);st.seen=Math.max(st.seen||0,R.upd||0);return ch}
+ const changed=()=>{try{window.Engine&&Engine.refreshView&&Engine.refreshView()}catch(e){}};
  async function load(id,init){const f=await fb();if(!f)return false;snap();reset();sid=id;
-  const ks=keys(),docs=await Promise.all(ks.map(k=>f.get(`stores/${id}/data/${k}`)));
-  ks.forEach((k,i)=>{const d=docs[i];if(!d||!d.json)return;const v=JSON.parse(d.json);if(k==='settings')Object.assign(__DB.cfg(),v);else if(k==='roles')Object.keys(v).forEach(r=>__ROLES[r]=v[r]);else A()[k].splice(0,A()[k].length,...v)});
+  const ks=keys(),docs=await Promise.all(ks.map(k=>f.get(`stores/${id}/data/${k}`)));S={};
+  ks.forEach((k,i)=>{const d=docs[i];S[k]={base:new Map(),seen:0};if(!d||!d.json)return;const v=JSON.parse(d.json);if(k==='settings')Object.assign(__DB.cfg(),v);else if(k==='roles')Object.keys(v).forEach(r=>__ROLES[r]=v[r]);else A()[k].splice(0,A()[k].length,...v);
+   const R=parse(k,d);S[k].base=R.recs;S[k].seen=R.upd});
   if(!docs[ks.indexOf('settings')])Object.assign(__DB.cfg(),init||{});
   {const s=__DB.cfg();if((s.permsV||0)<2){const d=JSON.parse(def.roles),N=['view_closing_sales','view_cash_book','edit_sale','delete_sale','manage_payment_plan'];Object.keys(d).forEach(r=>{d[r].forEach(p=>{if(N.includes(p)&&!__ROLES[r].includes(p))__ROLES[r].push(p)})});s.permsV=2}}
   window.__cur=__DB.cfg().currencyCode||'UGX';try{localStorage.setItem('spos_currency',window.__cur)}catch(e){}
-  ks.forEach(k=>last[k]=cur(k));timer=setInterval(flush,4000);bar('Cloud synced');return true}
- async function flush(){if(!sid||busy)return;const f=await fb();if(!f)return;busy=true;
-  try{for(const k of keys()){const c=cur(k);if(c!==last[k]){bar('Saving…');await f.set(`stores/${sid}/data/${k}`,{json:c,updatedAt:Date.now()});last[k]=c}}bar('Cloud synced')}catch(e){bar('Sync error · retrying');console.error(e)}busy=false}
- async function stop(){try{await flush()}catch(e){}clearInterval(timer);timer=null;sid=null;if(def)reset()}
+  clearInterval(timer);clearInterval(ptimer);timer=setInterval(flush,4000);ptimer=setInterval(pull,15000);bar('Cloud synced');return true}
+ async function flush(){if(!sid||busy)return;const f=await fb();if(!f)return;busy=true;let n=0;
+  try{for(const k of keys()){const st=S[k];if(!st)continue;const c=localMap(k);let dirty=false;c.forEach((j,i)=>{if(st.base.get(i)!==j)dirty=true});st.base.forEach((j,i)=>{if(!c.has(i))dirty=true});if(!dirty)continue;bar('Saving…');
+    const o=await f.tx(`stores/${sid}/data/${k}`,d=>mergeUp(k,d,c,st));
+    f.set(`stores/${sid}/meta/dataHead`,{u:{[k]:o.doc.updatedAt}},true).catch(()=>{});
+    if(NOPULL.includes(k)){st.base=c;st.seen=o.doc.updatedAt}else if(applyRemote(k,o.R,st))n++}
+   bar('Cloud synced')}catch(e){bar('Sync error · retrying');console.error(e)}busy=false;if(n)changed()}
+ /* every 15 s: read one tiny "head" document; only collections that changed on another terminal are downloaded and merged */
+ async function pull(force){if(!sid||busy||(!force&&document.hidden))return;const f=await fb();if(!f)return;busy=true;let n=0;
+  try{const h=await f.get(`stores/${sid}/meta/dataHead`),u=(h&&h.u)||{};
+   const todo=keys().filter(k=>S[k]&&!NOPULL.includes(k)&&(force||(u[k]||0)>(S[k].seen||0)));
+   const docs=await Promise.all(todo.map(k=>f.get(`stores/${sid}/data/${k}`)));
+   todo.forEach((k,i)=>{if(docs[i]&&docs[i].json&&applyRemote(k,parse(k,docs[i]),S[k]))n++})}
+  catch(e){console.warn('pull',e)}busy=false;if(n)changed();return n}
+ async function stop(){try{await flush()}catch(e){}clearInterval(timer);clearInterval(ptimer);timer=ptimer=null;sid=null;S={};if(def)reset()}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sid)flush().then(()=>pull(true))});
+ window.addEventListener('online',()=>{if(sid)flush().then(()=>pull(true))});
  const LID=u=>String(u.username||u.email||'').trim().toLowerCase();
  async function loginTaken(lid,oldLid){if(!lid||lid===oldLid)return false;const f=await fb();if(!f||!window.__acct)return false;try{return !!(await f.get('logins/'+KEY(lid))||await f.get('accounts/'+KEY(lid)))}catch(e){return false}}
  async function saveLogin(u,pw,oldLid){const f=await fb();if(!f||!window.__acct)return;const lid=LID(u);let hash=pw?hashPw(pw,lid):null;
@@ -6426,7 +6523,7 @@ window.Sync=(function(){
  window.addEventListener('beforeunload',()=>{flush()});
  function exportAll(){const d={};Object.keys(A()).forEach(k=>d[k]=JSON.parse(JSON.stringify(A()[k])));return{app:'superpos',version:1,exportedAt:new Date().toISOString(),store:__DB.cfg().storeName,data:d,settings:JSON.parse(cur('settings')),roles:JSON.parse(cur('roles'))}}
  function importAll(o){if(!o||o.app!=='superpos'||!o.data)throw new Error('This is not a SuperPOS backup file.');Object.keys(A()).forEach(k=>{if(Array.isArray(o.data[k]))A()[k].splice(0,A()[k].length,...o.data[k])});if(o.settings)Object.assign(__DB.cfg(),o.settings);if(o.roles)Object.keys(o.roles).forEach(r=>__ROLES[r]=o.roles[r]);window.__cur=__DB.cfg().currencyCode||window.__cur}
- return{load,stop,flush,saveLogin,loginTaken,exportAll,importAll}})();
+ return{load,stop,flush,pull,saveLogin,loginTaken,exportAll,importAll}})();
 
 /* ===== Landing, login and Super Admin ===== */
 window.SA=(function(){
@@ -6458,7 +6555,7 @@ const subErr=(a,c)=>{if(a.plan!=='paid'||!a.paidUntil)return'';return today()>ad
 const SK='spos_session',SESS_TTL=12*3600*1000;let lastAuth=null;
 function forget(){try{localStorage.removeItem(SK);localStorage.removeItem('spos_last_mod')}catch(e){}lastAuth=null}
 function remember(sessId){if(!lastAuth)return;try{localStorage.setItem(SK,JSON.stringify({email:lastAuth.email,hash:lastAuth.hash,t:lastAuth.t,sessId:sessId||null}))}catch(e){}}
-function splash(on){let e=$('sessSplash');if(!e){if(!on)return;e=document.createElement('div');e.id='sessSplash';e.style.cssText='position:fixed;inset:0;z-index:99999;background:#f8fafc;display:flex;align-items:center;justify-content:center;gap:.7rem;font:600 1rem Inter,system-ui,sans-serif;color:#475569';e.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Restoring your session…';document.body.appendChild(e)}e.style.display=on?'flex':'none'}
+function splash(on){let e=$('sessSplash');if(!e){if(!on)return;e=document.createElement('div');e.id='sessSplash';e.style.cssText='position:fixed;inset:0;z-index:99999;background:#f8fafc;display:flex;align-items:center;justify-content:center;gap:.7rem;font:600 1rem Plus Jakarta Sans,system-ui,sans-serif;color:#475569';e.innerHTML='<i class="fas fa-circle-notch fa-spin"></i> Restoring your session…';document.body.appendChild(e)}e.style.display=on?'flex':'none'}
 /* Verifies credentials (hash) and loads the store; shared by sign-in and session restore */
 async function enter(email,h){
  const f=await fb();if(!f)return{err:'Cannot reach the server. Check your internet connection.',net:true};
@@ -6667,7 +6764,7 @@ window.Engine=(function(){
  window.addEventListener('pageshow',()=>{if(db)put('meta',{dev:DEV,at:Date.now(),clean:false},'run')});
  const st=document.createElement('style');st.textContent='.network-toggle-btn.pending{background:#fef3c7!important;color:#92400e!important;border-color:#fcd34d!important}.network-toggle-btn.failed{background:#fee2e2!important;color:#b91c1c!important;border-color:#fca5a5!important}';document.head.appendChild(st);
  if(!navigator.onLine)origSet(false);
- return{kick,offlineRestore,status:()=>({pending:ob.length,online:LDS.getIsOnline()})}})();
+ return{kick,refreshView,offlineRestore,status:()=>({pending:ob.length,online:LDS.getIsOnline()})}})();
 
 (async()=>{Sync.stop();let r=null;try{r=await SA.restore()}catch(e){console.error(e)}
  if(r&&r.user&&window.__enterApp)window.__enterApp(r.user,true);else SA.showLanding()})();
