@@ -4917,8 +4917,8 @@
           document.getElementById('supStatusFilter')?.addEventListener('change', renderCards);
         } else if (activeSupplierSubTab === 'balances' && canBalances) {
           const f = n => CS() + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          const sups = LocalDataService.getSuppliers();
-          const sel = window.__ledSup || (sups[0] && sups[0].id);
+          const sups = LocalDataService.getSuppliers().filter(x => !/^\s*cash\s*purchase/i.test(x.name)); // cash purchases are paid on the spot, so they are not a supplier ledger
+          const sel = (sups.some(x => x.id === window.__ledSup) ? window.__ledSup : null) || (sups[0] && sups[0].id);
           const rows = sups.map(s => {
             const st = LocalDataService.getSupplierStatement(s.id);
             const t = st.transactions;
