@@ -6495,7 +6495,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, runTransaction } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyC03RCU2uDyNUObG95V2aTuDcpGSwlIWwQ",
   authDomain: "superpos-9b879.firebaseapp.com",
@@ -6513,6 +6513,7 @@ window.__fbResolve({
   get: async p => { const s = await getDoc(P(p)); return s.exists() ? s.data() : null; },
   set: (p, d, merge) => setDoc(P(p), d, { merge: !!merge }),
   del: p => deleteDoc(P(p)),
+  watch: (p, cb, err) => onSnapshot(collection(db, ...p.split('/')), sn => { const ch = []; sn.docChanges().forEach(c => { if (c.type !== 'removed' && !c.doc.metadata.hasPendingWrites) ch.push({ id: c.doc.id, u: (c.doc.data() || {}).updatedAt || 0 }); }); if (ch.length) cb(ch); }, err || (() => {})),
   getFull: async p => { const d = await getDoc(P(p)); if (!d.exists()) return null; const x = d.data(); if (x.parts > 1) { const r = await Promise.all(Array.from({ length: x.parts - 1 }, (_, i) => getDoc(P(p + '__p' + (i + 2))))); x.json = (x.json || '') + r.map(y => y.exists() ? y.data().json : '').join(''); } return x; },
   tx: (p, fn) => runTransaction(db, async t => {
     const sn = await t.get(P(p)), d = sn.exists() ? sn.data() : null, old = (d && d.parts) || 1;
@@ -6549,16 +6550,17 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 function toast(m,t){const e=$('saToast');e.textContent=m;e.style.background=t==='error'?'#b91c1c':'#0f172a';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3600)}
 
 /* ===== Cloud sync (per-store data in Firestore) ===== */
-const BUILD=32;
+const BUILD=33;
 window.Sync=(function(){
 
- let sid=null,timer=null,ptimer=null,busy=false,def=null,S={};
+ let sid=null,timer=null,ptimer=null,busy=false,def=null,S={},unwatch=null;
  const A=()=>__DB.arrays,SPECIAL=['settings','roles'],NOPULL=['stockRecords'],keys=()=>[...Object.keys(A()),...SPECIAL],bar=t=>{const e=$('networkStatusText');if(e)e.textContent=t};
  const isMap=k=>SPECIAL.includes(k),obj=k=>k==='settings'?__DB.cfg():__ROLES;
  const cur=k=>k==='settings'?JSON.stringify(__DB.cfg()):k==='roles'?JSON.stringify(__ROLES):JSON.stringify(A()[k]);
  function snap(){if(def)return;def={};keys().forEach(k=>def[k]=cur(k))}
  function reset(){snap();Object.keys(A()).forEach(k=>{const a=A()[k];a.splice(0,a.length,...JSON.parse(def[k]))});const s=__DB.cfg();Object.keys(s).forEach(k=>delete s[k]);Object.assign(s,JSON.parse(def.settings));const d=JSON.parse(def.roles);Object.keys(d).forEach(r=>__ROLES[r]=d[r])}
  /* ---- record-by-record merge: every record has an identity, and only records that CHANGED on this terminal are written ---- */
+ const UNIQ=['shifts','purchases','supplierPayments','expenses','cashMovements'],nm=v=>String(v||'').trim().toLowerCase();
  const rid=(k,r)=>{if(r==null||typeof r!=='object')return 's:'+r;if(k==='stockRecords')return r.productId+':'+r.branchId;
   if(k==='auditLogs')return r.id+'|'+r.timestamp+'|'+r.user;if(k==='sessions')return r.id+'|'+r.loginAt+'|'+r.email;return r.id!=null?String(r.id):'h:'+JSON.stringify(r)};
  /* 3-way merge of one record: fields THIS terminal changed (vs the version it started from) are applied on top of the newest cloud copy; every other field is taken from the cloud */
@@ -6571,6 +6573,7 @@ window.Sync=(function(){
  const ser=(k,recs,order)=>isMap(k)?'{'+order.map(i=>JSON.stringify(i)+':'+recs.get(i)).join(',')+'}':'['+order.map(i=>recs.get(i)).join(',')+']';
  /* pure: merges this terminal's changes into the cloud copy (runs inside a Firestore transaction) */
  function mergeUp(k,d,c,st){const R=parse(k,d),now=Date.now(),recs=R.recs,del=R.del,added=[];
+  if(UNIQ.includes(k)){const col=[];c.forEach((j,i)=>{if(!st.base.has(i)&&recs.has(i)&&recs.get(i)!==j)col.push(i)});if(col.length)return{collide:col}}
   st.base.forEach((j,i)=>{if(!c.has(i)){recs.delete(i);if(k!=='auditLogs')del[i]=now}});
   if(k==='auditLogs')Object.keys(del).forEach(i=>delete del[i]);
   c.forEach((j,i)=>{const b=st.base.get(i);if(b===j)return;if(del[i]&&st.base.has(i))return;const r=recs.get(i);let out=j;
@@ -6590,20 +6593,23 @@ window.Sync=(function(){
   st.seen=Math.max(st.seen||0,R.upd||0);return ch}
  const changed=()=>{try{window.Engine&&Engine.refreshView&&Engine.refreshView()}catch(e){}};
  async function load(id,init){const f=await fb();if(!f)return false;snap();reset();sid=id;
-  const ks=keys(),docs=await Promise.all(ks.map(k=>f.getFull(`stores/${id}/data/${k}`)));S={};
+  const ks=keys(),docs=await Promise.all(ks.map(async k=>{const P2=`stores/${id}/data2/${k}`,n=await f.getFull(P2);if(n&&n.json)return n;const o=await f.getFull(`stores/${id}/data/${k}`);if(o&&o.json){await f.tx(P2,x=>x&&x.json?null:{doc:{json:o.json,delJson:'{}',updatedAt:Date.now()}});return(await f.getFull(P2))||o}return n}));S={};
   ks.forEach((k,i)=>{const d=docs[i];S[k]={base:new Map(),seen:0};if(!d||!d.json)return;const v=JSON.parse(d.json);if(k==='settings')Object.assign(__DB.cfg(),v);else if(k==='roles')Object.keys(v).forEach(r=>__ROLES[r]=v[r]);else A()[k].splice(0,A()[k].length,...v);
-   const R=parse(k,d);S[k].base=R.recs;S[k].seen=R.upd});
+   const R=parse(k,d);S[k].base=d.legacy?new Map():R.recs;S[k].seen=d.legacy?0:R.upd;S[k].mig=!!d.legacy});
   if(!docs[ks.indexOf('settings')])Object.assign(__DB.cfg(),init||{});
   await gate(f,id);
-  replay();
+  fixDupes();replay();
   {const s=__DB.cfg();if((s.permsV||0)<2){const d=JSON.parse(def.roles),N=['view_closing_sales','view_cash_book','edit_sale','delete_sale','manage_payment_plan'];Object.keys(d).forEach(r=>{d[r].forEach(p=>{if(N.includes(p)&&!__ROLES[r].includes(p))__ROLES[r].push(p)})});s.permsV=2}}
   window.__cur=__DB.cfg().currencyCode||'UGX';try{localStorage.setItem('spos_currency',window.__cur)}catch(e){}
-  clearInterval(timer);clearInterval(ptimer);timer=setInterval(flush,4000);ptimer=setInterval(pull,15000);bar('Cloud synced');return true}
+  clearInterval(timer);clearInterval(ptimer);timer=setInterval(flush,4000);ptimer=setInterval(pull,15000);
+  /* live link: the moment ANY terminal saves, every other terminal merges it (no waiting for the 15 s poll) */
+  try{if(unwatch)unwatch();const q=new Set();let tm=null;unwatch=f.watch(`stores/${id}/data2`,ch=>{ch.forEach(c=>{if(!/__p\d+$/.test(c.id)&&S[c.id]&&!NOPULL.includes(c.id)&&c.u>(S[c.id].seen||0))q.add(c.id)});if(q.size){clearTimeout(tm);tm=setTimeout(()=>{const ks=[...q];q.clear();const go=()=>busy?setTimeout(go,400):pull(true,ks);go()},350)}})}catch(e){console.warn('watch',e)}
+  bar('Cloud synced');return true}
 
  /* ---- never lose an edit: changes are saved ~1 s after any action, and un-saved changes are journaled locally so a refresh re-applies them ---- */
  const NOJ=['sales','stockRecords','stockMovements'],ordered=()=>{const L=['auditLogs','sessions','stockMovements'],ks=keys();return[...ks.filter(k=>!L.includes(k)),...ks.filter(k=>L.includes(k))]};
  function diff(k){const st=S[k],c=localMap(k),set={},bases={},gone=[];c.forEach((j,i)=>{if(st.base.get(i)!==j){set[i]=j;if(st.base.has(i))bases[i]=st.base.get(i)}});st.base.forEach((j,i)=>{if(!c.has(i))gone.push(i)});return{c,set,bases,gone,dirty:gone.length>0||Object.keys(set).length>0}}
- function jwrite(ds){if(!sid)return;try{const J={};ds.forEach(([k,d])=>{if(!NOJ.includes(k)&&d.dirty)J[k]={set:d.set,gone:d.gone,bases:d.bases}});const key='spos_pend_'+sid;if(Object.keys(J).length)localStorage.setItem(key,JSON.stringify(J));else localStorage.removeItem(key)}catch(e){}}
+ function jwrite(ds){if(!sid)return;try{const J={};ds.forEach(([k,d])=>{if(!NOJ.includes(k)&&d.dirty&&!(S[k]&&S[k].mig))J[k]={set:d.set,gone:d.gone,bases:d.bases}});const key='spos_pend_'+sid;if(Object.keys(J).length)localStorage.setItem(key,JSON.stringify(J));else localStorage.removeItem(key)}catch(e){}}
  function journal(){if(!sid)return;const w=[];ordered().forEach(k=>{if(S[k])w.push([k,diff(k)])});jwrite(w)}
  function replay(){let J=null;try{J=JSON.parse(localStorage.getItem('spos_pend_'+sid)||'null')}catch(e){}if(!J)return;
   Object.keys(J).forEach(k=>{if(!S[k]||NOJ.includes(k))return;const{set,gone,bases}=J[k];
@@ -6614,11 +6620,22 @@ window.Sync=(function(){
      if(jb!=null&&cl!=null&&cl!==jb){const m=m3s(json,jb,cl);if(m){json=m.loc;S[k].base.set(i,m.bas)}else return}
      const r=JSON.parse(json),x=a.findIndex(q=>rid(k,q)===i);if(x>-1)a[x]=r;else a.unshift(r)});
     gone.forEach(i=>{const x=a.findIndex(q=>rid(k,q)===i);if(x>-1)a.splice(x,1)})}})}
+ /* gives a record a new unique id (a clash = two terminals created the same id, e.g. SHIFT-001) and re-points the records that belong to it */
+ function renameRec(k,r,keep){const old=r.id,nid=old+'-'+Math.random().toString(36).slice(2,5);r.id=nid;
+  if(k==='shifts'){const mine=x=>keep?nm(x.cashier||x.user)===nm(r.cashier)&&nm(keep.cashier)!==nm(r.cashier):!(S.sales&&S.sales.base.has(rid('sales',x)));
+   A().sales.forEach(x=>{if(x.shift===old&&(keep?mine(x):!S.sales.base.has(rid('sales',x))))x.shift=nid});
+   A().cashMovements.forEach(x=>{if(x.shiftId===old&&(keep?mine(x):!S.cashMovements.base.has(rid('cashMovements',x))))x.shiftId=nid});
+   A().supplierPayments.forEach(x=>{if(x.shiftId===old&&(r.itemisedPurchasePayments||[]).some(q=>q.id===x.id))x.shiftId=nid})}
+  console.warn('ID clash fixed:',k,old,'->',nid);return nid}
+ function fixDupes(){UNIQ.forEach(k=>{const a=A()[k],seen=new Map();for(let x=0;x<a.length;x++){const r=a[x];if(!r||r.id==null)continue;const j=JSON.stringify(r);if(!seen.has(r.id)){seen.set(r.id,{j,r});continue}
+   const f=seen.get(r.id);if(f.j===j){a.splice(x,1);x--;continue}renameRec(k,r,f.r)}})}
  let fl=null;const soon=ms=>{clearTimeout(fl);fl=setTimeout(flush,ms||900)};
  async function flush(){if(!sid||window.__stale)return;if(busy){soon(600);return}const f=await fb();if(!f)return;busy=true;let n=0;const bad=[];
   try{const work=[];for(const k of ordered()){if(!S[k])continue;const d=diff(k);if(d.dirty)work.push([k,d])}
    jwrite(work);if(work.length)bar('Saving…');
-   for(const[k,d]of work){try{const o=await f.tx(`stores/${sid}/data/${k}`,x=>mergeUp(k,x,d.c,S[k]));
+   for(const[k,d]of work){try{const o=await f.tx(`stores/${sid}/data2/${k}`,x=>mergeUp(k,x,d.c,S[k]));
+     if(o.collide){o.collide.forEach(i=>{const r=A()[k].find(x=>rid(k,x)===i);if(r)renameRec(k,r)});soon(300);continue}
+     S[k].mig=false;
      f.set(`stores/${sid}/meta/dataHead`,{u:{[k]:o.doc.updatedAt}},true).catch(()=>f.set(`stores/${sid}/meta/dataHead`,{u:{[k]:o.doc.updatedAt}},true).catch(()=>{}));
      if(NOPULL.includes(k)){S[k].base=d.c;S[k].seen=o.doc.updatedAt}else if(applyRemote(k,o.R,S[k],d.set))n++}
     catch(e){bad.push(k);console.error('Sync failed for '+k,e)}}
@@ -6629,13 +6646,13 @@ window.Sync=(function(){
  function stale(){if(window.__stale)return;window.__stale=true;try{journal()}catch(e){}let b=document.getElementById('staleBar');if(!b){b=document.createElement('div');b.id='staleBar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:100000;background:#b91c1c;color:#fff;padding:.7rem 1rem;text-align:center;font:600 .9rem system-ui,sans-serif';b.innerHTML='A newer version of the app is available. Saving is paused on this device so your data is not overwritten. <u style="cursor:pointer" onclick="location.reload(true)">Refresh now</u> (or press Ctrl+F5).';document.body.appendChild(b)}}
  async function gate(f,id){try{const c=await f.get(`stores/${id}/meta/client`);if(c&&c.min>BUILD){stale();return}if(!c||c.min<BUILD)f.set(`stores/${id}/meta/client`,{min:BUILD}).catch(()=>{})}catch(e){}}
  let pn=0;
- async function pull(force){if(!sid||busy||(!force&&document.hidden))return;const f=await fb();if(!f)return;busy=true;let n=0;
-  try{const h=await f.get(`stores/${sid}/meta/dataHead`),u=(h&&h.u)||{};
-   const all=force||(++pn%8===0);if(all)await gate(f,sid);const todo=keys().filter(k=>S[k]&&!NOPULL.includes(k)&&(all||(u[k]||0)>(S[k].seen||0)));
-   const docs=await Promise.all(todo.map(k=>f.getFull(`stores/${sid}/data/${k}`)));
+ async function pull(force,only){if(!sid||busy||(!force&&document.hidden&&!only))return;const f=await fb();if(!f)return;busy=true;let n=0;
+  try{const h=only?null:await f.get(`stores/${sid}/meta/dataHead`),u=(h&&h.u)||{};
+   const all=!only&&(force||(++pn%8===0));if(all)await gate(f,sid);const todo=keys().filter(k=>S[k]&&!NOPULL.includes(k)&&(only?only.includes(k):(all||(u[k]||0)>(S[k].seen||0))));
+   const docs=await Promise.all(todo.map(k=>f.getFull(`stores/${sid}/data2/${k}`)));
    todo.forEach((k,i)=>{if(docs[i]&&docs[i].json&&applyRemote(k,parse(k,docs[i]),S[k]))n++})}
   catch(e){console.warn('pull',e)}busy=false;if(n)changed();return n}
- async function stop(){try{await flush()}catch(e){}clearInterval(timer);clearInterval(ptimer);timer=ptimer=null;sid=null;S={};if(def)reset()}
+ async function stop(){try{await flush()}catch(e){}clearInterval(timer);clearInterval(ptimer);timer=ptimer=null;try{if(unwatch)unwatch()}catch(e){}unwatch=null;sid=null;S={};if(def)reset()}
  document.addEventListener('visibilitychange',()=>{if(document.hidden){journal();flush()}else if(sid)flush().then(()=>pull(true))});
  window.addEventListener('pagehide',journal);
  ['click','change','keyup'].forEach(e=>document.addEventListener(e,()=>{if(sid)soon(e==='keyup'?2500:1200)},true));
@@ -6721,7 +6738,7 @@ async function contact(){const v=i=>($(i)||{}).value||'',n=v('ctName').trim(),e=
 async function wipeStore(lids){const a=window.__acct;if(!a)throw new Error('Not connected to the account.');const f=await fb();if(!f)throw new Error('Cannot reach the server. Connect to the internet and try again.');
  const id=a.id;await Sync.stop();
  for(const l of lids||[])try{await f.del('logins/'+KEY(l))}catch(e){}
- for(const d of await f.list(`stores/${id}/data`))await f.del(`stores/${id}/data/${d.id}`);
+ for(const c of ['data','data2'])for(const d of await f.list(`stores/${id}/${c}`))await f.del(`stores/${id}/${c}/${d.id}`);
  const days=[];for(let i=0;i<150;i++)days.push(new Date(Date.now()-i*864e5).toISOString().slice(0,10).replace(/-/g,''));
  for(let i=0;i<days.length;i+=10)await Promise.all(days.slice(i,i+10).map(async d=>{let l=[];try{l=await f.list(`stores/${id}/ops_${d}`)}catch(e){}for(const o of l)await f.del(`stores/${id}/ops_${d}/${o.id}`)}));
  try{await f.del(`stores/${id}/meta/head`)}catch(e){}
@@ -6796,6 +6813,7 @@ return{register,contact,changePassword,wipeStore,showLanding,showLogin,tryLogin,
  delLogin:async id=>{if(!confirm('Remove this login? They will no longer be able to sign in.'))return;const f=await fb();await f.del('logins/'+id);log('Removed login '+id);await refresh();render()},
  del:async id=>{const a=D.accounts.find(x=>x.id===id);if(!confirm(`Delete ${a.business} and ALL its data permanently?`))return;const f=await fb();
   for(const k of ['branches','terminals','categories','suppliers','supplierPayments','products','stockRecords','stockMovements','purchases','sales','heldSales','expenses','shifts','cashMovements','auditLogs','expenseCategories','paymentPlans','sessions','users','settings','roles'])await f.del(`stores/${id}/data/${k}`);
+  for(const d of await f.list(`stores/${id}/data2`))await f.del(`stores/${id}/data2/${d.id}`);
   for(const l of D.logins.filter(x=>x.storeId===id))await f.del('logins/'+l.id);await f.del('accounts/'+id);log('Deleted account '+a.business);await refresh();SA.close();render()},
  saveSettings:async()=>{const p={};document.querySelectorAll('.sa-set [data-k]').forEach(e=>{const k=e.dataset.k;p[k]=e.type==='checkbox'?e.checked:e.type==='number'?+e.value||0:e.value});await saveCfg(p);log('Changed app settings');toast('Settings saved')},
  pass:async()=>{const p=$('saPw').value;if(p.length<6)return toast('Min 6 characters','error');await saveCfg({saHash:hashPw(p,'superadmin')});log('Changed super admin password');toast('Password updated')},
