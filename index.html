@@ -1321,7 +1321,7 @@
         <div class="sidebar-logo"><i class="fas fa-bolt"></i></div>
         <div>
           <div class="sidebar-title">SuperPOS</div>
-          <span class="sidebar-sub">Enterprise Retail v3.0</span>
+          <span class="sidebar-sub">Enterprise Retail v3.2</span>
         </div>
       </div>
 
@@ -2416,6 +2416,18 @@
           shifts.unshift(sh);
           logAudit({ module: 'Shifts', action: 'Shift Opened', details: `${sh.id} opened by ${user} with ${CS()}${openingFloat.toFixed(2)}` });
           return sh;
+        },
+        createShiftManual: (d, user) => {
+          const b = branches.find(x => x.id === d.branchId), openedAt = `${d.date} ${d.from}`, closedAt = `${d.date} ${d.to}`, nm = v => String(v || '').trim().toLowerCase(), at = v => String(v || '').slice(0, 16).replace('T', ' ');
+          const ids = new Set(shifts.map(x => x.id)), mine = sales.filter(x => nm(x.cashier) === nm(d.cashier) && at(x.date) >= openedAt && at(x.date) <= closedAt && (!x.shift || !ids.has(x.shift)));
+          let c = 0, k = 0, m = 0; mine.forEach(x => { if (x.paymentMethod === 'cash') c += x.total; else if (x.paymentMethod === 'card') k += x.total; else m += x.total; });
+          const sh = { id: 'SHIFT-00' + nextSeq('shift', Math.max(0, ...shifts.map(x => parseInt(String(x.id).slice(8)) || 0))), cashier: d.cashier, branchId: d.branchId, branch: b ? b.name : d.branchId, terminal: d.terminal, openedAt, closedAt, status: 'closed',
+            openingFloat: 0, cashSales: c, cardSales: k, mobileSales: m, cashRefunds: 0, cashExpenses: 0, mobileExpenses: 0, cashSupplierPayments: 0, mobileSupplierPayments: 0, itemisedExpenses: [], itemisedPurchasePayments: [], cashAdditions: 0, cashWithdrawals: 0,
+            expectedCash: 0, physicalCount: 0, variance: 0, notes: `Created manually by ${user}`, reconciledStatus: 'pending', reconciledBy: null, reconciledAt: null, reconNotes: '' };
+          sh.expectedCash = LocalDataService.calculateExpectedCash(sh); sh.physicalCount = sh.expectedCash;
+          shifts.unshift(sh); mine.forEach(x => { x.shift = sh.id; });
+          logAudit({ module: 'Shifts', action: 'Shift Created Manually', details: `${sh.id} for ${d.cashier} (${openedAt} to ${closedAt}) created by ${user}; ${mine.length} sales linked, total ${CS()}${(c + k + m).toFixed(2)}`, severity: 'warning' });
+          return { shift: sh, sales: mine.length };
         },
         closeShift: (shiftId, physicalCount, notes, user) => {
           const sh = shifts.find(s => s.id === shiftId);
@@ -4183,8 +4195,32 @@
           </tbody></table></div>`;
           const su = document.getElementById('shfUser'); if (su) su.onchange = e => { f.user = e.target.value; renderShiftsModule(); };
           _bindChips(f, renderShiftsModule);
+          if (canManageShift) { const tb = container.querySelector('.users-toolbar'); if (tb) { tb.insertAdjacentHTML('beforeend', '<button class="btn-primary" id="shfNew"><i class="fas fa-plus"></i> Create Shift</button>'); document.getElementById('shfNew').onclick = () => window.__createShift(); } }
         }
       }
+
+      window.__createShift = () => {
+        const L = LocalDataService, names = _userNames(), brs = L.getBranches(), terms = L.getTerminals().map(t => t.id), at = v => String(v || '').slice(0, 16).replace('T', ' '), nm = v => String(v || '').trim().toLowerCase();
+        const unassigned = who => { const ids = new Set(L.getShifts().map(x => x.id)); return L.getSales().filter(x => nm(x.cashier) === nm(who) && (!x.shift || !ids.has(x.shift))); };
+        modalContent.innerHTML = `<h3><i class="fas fa-plus"></i> Create a shift</h3>
+          <p style="font-size:.84rem;color:#64748b;margin-top:-.6rem">For a cashier who sold without a shift. The sales made in the period below are linked to the new shift; then you can add expenses, supplier payments and the counted cash.</p>
+          <div class="form-row"><div class="form-group"><label>Cashier</label><select id="csUser">${names.map(n => `<option>${esc2(n)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Branch</label><select id="csBranch">${brs.map(b => `<option value="${b.id}">${esc2(b.name)}</option>`).join('')}</select></div>
+            <div class="form-group"><label>Terminal</label><select id="csTerm">${terms.map(t => `<option>${t}</option>`).join('')}</select></div></div>
+          <div class="form-row"><div class="form-group"><label>Date</label><input type="date" id="csDate"></div><div class="form-group"><label>From</label><input type="time" id="csFrom" value="00:00"></div><div class="form-group"><label>To</label><input type="time" id="csTo" value="23:59"></div></div>
+          <div id="csInfo" class="margin-box" style="line-height:1.7"></div>
+          <div class="modal-actions"><button class="btn-secondary" id="modalCancel">Cancel</button><button class="btn-primary" id="modalSave">Create &amp; edit details</button></div>`;
+        modalOverlay.classList.add('active'); document.getElementById('modalCancel').onclick = closeModal;
+        const g = id => document.getElementById(id).value, setDay = () => { const u = unassigned(g('csUser')).sort((a, b) => String(b.date).localeCompare(String(a.date))); document.getElementById('csDate').value = u.length ? at(u[0].date).slice(0, 10) : localISO().slice(0, 10); const me = users.find(x => x.name === g('csUser')); if (me) { if (brs.some(b => b.id === me.branchId)) document.getElementById('csBranch').value = me.branchId; if (terms.includes(me.terminal)) document.getElementById('csTerm').value = me.terminal; } };
+        const info = () => { const o = `${g('csDate')} ${g('csFrom')}`, e = `${g('csDate')} ${g('csTo')}`, m = unassigned(g('csUser')).filter(x => at(x.date) >= o && at(x.date) <= e), t = f => m.filter(f).reduce((a, x) => a + x.total, 0);
+          document.getElementById('csInfo').innerHTML = m.length ? `<b>${m.length}</b> sale(s) without a shift will be linked: total <b>${_f(t(() => true))}</b> (cash ${_f(t(x => x.paymentMethod === 'cash'))}, card ${_f(t(x => x.paymentMethod === 'card'))}, mobile ${_f(t(x => x.paymentMethod !== 'cash' && x.paymentMethod !== 'card'))})` : 'No unassigned sales by this cashier in this period. You can still create the shift and enter the figures yourself.'; };
+        document.getElementById('csUser').onchange = () => { setDay(); info(); }; ['csDate', 'csFrom', 'csTo'].forEach(i => { document.getElementById(i).onchange = info; }); setDay(); info();
+        document.getElementById('modalSave').onclick = () => {
+          if (!g('csDate') || g('csTo') <= g('csFrom')) return showToast('Choose a date and a valid time range.', 'error');
+          const r = L.createShiftManual({ cashier: g('csUser'), branchId: g('csBranch'), terminal: g('csTerm'), date: g('csDate'), from: g('csFrom'), to: g('csTo') }, AuthService.getCurrentUser()?.name || 'Admin');
+          closeModal(); renderShiftsModule(); showToast(`${r.shift.id} created with ${r.sales} sale(s). Add the details now.`, 'success'); setTimeout(() => window.__editShift(r.shift.id), 250);
+        };
+      };
 
       window.__editShift = (id) => {
         const sh = LocalDataService.getShift(id); if (!sh) return;
@@ -6513,6 +6549,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 function toast(m,t){const e=$('saToast');e.textContent=m;e.style.background=t==='error'?'#b91c1c':'#0f172a';e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3600)}
 
 /* ===== Cloud sync (per-store data in Firestore) ===== */
+const BUILD=32;
 window.Sync=(function(){
 
  let sid=null,timer=null,ptimer=null,busy=false,def=null,S={};
@@ -6524,6 +6561,10 @@ window.Sync=(function(){
  /* ---- record-by-record merge: every record has an identity, and only records that CHANGED on this terminal are written ---- */
  const rid=(k,r)=>{if(r==null||typeof r!=='object')return 's:'+r;if(k==='stockRecords')return r.productId+':'+r.branchId;
   if(k==='auditLogs')return r.id+'|'+r.timestamp+'|'+r.user;if(k==='sessions')return r.id+'|'+r.loginAt+'|'+r.email;return r.id!=null?String(r.id):'h:'+JSON.stringify(r)};
+ /* 3-way merge of one record: fields THIS terminal changed (vs the version it started from) are applied on top of the newest cloud copy; every other field is taken from the cloud */
+ const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+ function m3s(jL,jB,jR){try{const L=JSON.parse(jL),B=JSON.parse(jB),R=JSON.parse(jR);if(!isObj(L)||!isObj(B)||!isObj(R))return null;const loc={},bas={};
+  new Set([...Object.keys(L),...Object.keys(B),...Object.keys(R)]).forEach(f=>{if(JSON.stringify(L[f])!==JSON.stringify(B[f])){if(f in L)loc[f]=L[f];if(f in B)bas[f]=B[f]}else if(f in R){loc[f]=R[f];bas[f]=R[f]}});return{loc:JSON.stringify(loc),bas:JSON.stringify(bas)}}catch(e){return null}}
  function localMap(k){const m=new Map();if(isMap(k)){const o=obj(k);Object.keys(o).forEach(x=>m.set(x,JSON.stringify(o[x])))}else A()[k].forEach(r=>m.set(rid(k,r),JSON.stringify(r)));return m}
  function parse(k,d){const R={recs:new Map(),order:[],del:{},upd:0};if(!d||!d.json)return R;R.upd=d.updatedAt||0;try{R.del=JSON.parse(d.delJson||'{}')}catch(e){}
   const v=JSON.parse(d.json);if(isMap(k))Object.keys(v).forEach(x=>{R.recs.set(x,JSON.stringify(v[x]));R.order.push(x)});else v.forEach(x=>{const i=rid(k,x);if(!R.recs.has(i))R.order.push(i);R.recs.set(i,JSON.stringify(x))});return R}
@@ -6532,23 +6573,28 @@ window.Sync=(function(){
  function mergeUp(k,d,c,st){const R=parse(k,d),now=Date.now(),recs=R.recs,del=R.del,added=[];
   st.base.forEach((j,i)=>{if(!c.has(i)){recs.delete(i);if(k!=='auditLogs')del[i]=now}});
   if(k==='auditLogs')Object.keys(del).forEach(i=>delete del[i]);
-  c.forEach((j,i)=>{if(st.base.get(i)===j)return;if(del[i]&&st.base.has(i))return;if(!recs.has(i))added.push(i);recs.set(i,j);delete del[i]});
+  c.forEach((j,i)=>{const b=st.base.get(i);if(b===j)return;if(del[i]&&st.base.has(i))return;const r=recs.get(i);let out=j;
+   if(r!=null&&b!=null&&r!==b&&!isMap(k)){const m=m3s(j,b,r);if(m)out=m.loc}
+   if(!recs.has(i))added.push(i);recs.set(i,out);delete del[i]});
   Object.keys(del).forEach(i=>{if(now-del[i]>60*864e5)delete del[i]});
   const order=[...added,...R.order.filter(i=>recs.has(i))];
   return{doc:{json:ser(k,recs,order),delJson:JSON.stringify(del),updatedAt:now},R:{recs,order,del,upd:now}}}
  /* brings the cloud copy into local state without touching records this terminal has changed and not yet saved */
- function applyRemote(k,R,st){const c=localMap(k),B=st.base,pend=i=>c.has(i)&&c.get(i)!==B.get(i);
-  const fin=[...[...c.keys()].filter(i=>!R.recs.has(i)&&!B.has(i)),...R.order.filter(i=>R.recs.has(i))],js=i=>pend(i)?c.get(i):R.recs.get(i);
+ function applyRemote(k,R,st,written){const c=localMap(k),B=st.base,pend=i=>c.has(i)&&c.get(i)!==B.get(i)&&!(written&&written[i]===c.get(i)),mg={};
+  if(!isMap(k))c.forEach((j,i)=>{if(!pend(i))return;const r=R.recs.get(i),b=B.get(i);if(r==null||b==null||r===b)return;const m=m3s(j,b,r);if(m)mg[i]=m});
+  const fin=[...[...c.keys()].filter(i=>!R.recs.has(i)&&!B.has(i)),...R.order.filter(i=>R.recs.has(i))],js=i=>pend(i)?(mg[i]?mg[i].loc:c.get(i)):R.recs.get(i);
   let ch=fin.length!==c.size;fin.forEach(i=>{if(c.get(i)!==js(i))ch=true});
   if(ch){if(isMap(k)){const o=obj(k),keep=new Set(fin);Object.keys(o).forEach(x=>{if(!keep.has(x))delete o[x]});fin.forEach(i=>{if(c.get(i)!==js(i))o[i]=JSON.parse(js(i))})}
    else{const a=A()[k],om=new Map();a.forEach(r=>om.set(rid(k,r),r));a.splice(0,a.length,...fin.map(i=>c.get(i)===js(i)&&om.has(i)?om.get(i):JSON.parse(js(i))))}}
-  st.base=new Map(R.recs);st.seen=Math.max(st.seen||0,R.upd||0);return ch}
+  st.base=new Map(R.recs);c.forEach((j,i)=>{if(pend(i)){if(mg[i])st.base.set(i,mg[i].bas);else if(B.has(i))st.base.set(i,B.get(i));else st.base.delete(i)}});
+  st.seen=Math.max(st.seen||0,R.upd||0);return ch}
  const changed=()=>{try{window.Engine&&Engine.refreshView&&Engine.refreshView()}catch(e){}};
  async function load(id,init){const f=await fb();if(!f)return false;snap();reset();sid=id;
   const ks=keys(),docs=await Promise.all(ks.map(k=>f.getFull(`stores/${id}/data/${k}`)));S={};
   ks.forEach((k,i)=>{const d=docs[i];S[k]={base:new Map(),seen:0};if(!d||!d.json)return;const v=JSON.parse(d.json);if(k==='settings')Object.assign(__DB.cfg(),v);else if(k==='roles')Object.keys(v).forEach(r=>__ROLES[r]=v[r]);else A()[k].splice(0,A()[k].length,...v);
    const R=parse(k,d);S[k].base=R.recs;S[k].seen=R.upd});
   if(!docs[ks.indexOf('settings')])Object.assign(__DB.cfg(),init||{});
+  await gate(f,id);
   replay();
   {const s=__DB.cfg();if((s.permsV||0)<2){const d=JSON.parse(def.roles),N=['view_closing_sales','view_cash_book','edit_sale','delete_sale','manage_payment_plan'];Object.keys(d).forEach(r=>{d[r].forEach(p=>{if(N.includes(p)&&!__ROLES[r].includes(p))__ROLES[r].push(p)})});s.permsV=2}}
   window.__cur=__DB.cfg().currencyCode||'UGX';try{localStorage.setItem('spos_currency',window.__cur)}catch(e){}
@@ -6556,27 +6602,36 @@ window.Sync=(function(){
 
  /* ---- never lose an edit: changes are saved ~1 s after any action, and un-saved changes are journaled locally so a refresh re-applies them ---- */
  const NOJ=['sales','stockRecords','stockMovements'],ordered=()=>{const L=['auditLogs','sessions','stockMovements'],ks=keys();return[...ks.filter(k=>!L.includes(k)),...ks.filter(k=>L.includes(k))]};
- function diff(k){const st=S[k],c=localMap(k),set={},gone=[];c.forEach((j,i)=>{if(st.base.get(i)!==j)set[i]=j});st.base.forEach((j,i)=>{if(!c.has(i))gone.push(i)});return{c,set,gone,dirty:gone.length>0||Object.keys(set).length>0}}
- function jwrite(ds){if(!sid)return;try{const J={};ds.forEach(([k,d])=>{if(!NOJ.includes(k)&&d.dirty)J[k]={set:d.set,gone:d.gone}});const key='spos_pend_'+sid;if(Object.keys(J).length)localStorage.setItem(key,JSON.stringify(J));else localStorage.removeItem(key)}catch(e){}}
+ function diff(k){const st=S[k],c=localMap(k),set={},bases={},gone=[];c.forEach((j,i)=>{if(st.base.get(i)!==j){set[i]=j;if(st.base.has(i))bases[i]=st.base.get(i)}});st.base.forEach((j,i)=>{if(!c.has(i))gone.push(i)});return{c,set,bases,gone,dirty:gone.length>0||Object.keys(set).length>0}}
+ function jwrite(ds){if(!sid)return;try{const J={};ds.forEach(([k,d])=>{if(!NOJ.includes(k)&&d.dirty)J[k]={set:d.set,gone:d.gone,bases:d.bases}});const key='spos_pend_'+sid;if(Object.keys(J).length)localStorage.setItem(key,JSON.stringify(J));else localStorage.removeItem(key)}catch(e){}}
  function journal(){if(!sid)return;const w=[];ordered().forEach(k=>{if(S[k])w.push([k,diff(k)])});jwrite(w)}
  function replay(){let J=null;try{J=JSON.parse(localStorage.getItem('spos_pend_'+sid)||'null')}catch(e){}if(!J)return;
-  Object.keys(J).forEach(k=>{if(!S[k]||NOJ.includes(k))return;const{set,gone}=J[k];
+  Object.keys(J).forEach(k=>{if(!S[k]||NOJ.includes(k))return;const{set,gone,bases}=J[k];
    if(isMap(k)){const o=obj(k);Object.keys(set).forEach(i=>o[i]=JSON.parse(set[i]));gone.forEach(i=>delete o[i])}
-   else{const a=A()[k];Object.keys(set).forEach(i=>{const r=JSON.parse(set[i]),x=a.findIndex(q=>rid(k,q)===i);if(x>-1)a[x]=r;else a.unshift(r)});gone.forEach(i=>{const x=a.findIndex(q=>rid(k,q)===i);if(x>-1)a.splice(x,1)})}})}
+   else{const a=A()[k];Object.keys(set).forEach(i=>{let json=set[i];const jb=bases&&bases[i],cl=S[k].base.get(i);
+     /* an old journaled edit is re-applied only for the fields it really changed, on top of the CURRENT cloud copy */
+     if(jb!=null&&cl==null)return;
+     if(jb!=null&&cl!=null&&cl!==jb){const m=m3s(json,jb,cl);if(m){json=m.loc;S[k].base.set(i,m.bas)}else return}
+     const r=JSON.parse(json),x=a.findIndex(q=>rid(k,q)===i);if(x>-1)a[x]=r;else a.unshift(r)});
+    gone.forEach(i=>{const x=a.findIndex(q=>rid(k,q)===i);if(x>-1)a.splice(x,1)})}})}
  let fl=null;const soon=ms=>{clearTimeout(fl);fl=setTimeout(flush,ms||900)};
- async function flush(){if(!sid)return;if(busy){soon(600);return}const f=await fb();if(!f)return;busy=true;let n=0;const bad=[];
+ async function flush(){if(!sid||window.__stale)return;if(busy){soon(600);return}const f=await fb();if(!f)return;busy=true;let n=0;const bad=[];
   try{const work=[];for(const k of ordered()){if(!S[k])continue;const d=diff(k);if(d.dirty)work.push([k,d])}
    jwrite(work);if(work.length)bar('Saving…');
    for(const[k,d]of work){try{const o=await f.tx(`stores/${sid}/data/${k}`,x=>mergeUp(k,x,d.c,S[k]));
-     f.set(`stores/${sid}/meta/dataHead`,{u:{[k]:o.doc.updatedAt}},true).catch(()=>{});
-     if(NOPULL.includes(k)){S[k].base=d.c;S[k].seen=o.doc.updatedAt}else if(applyRemote(k,o.R,S[k]))n++}
+     f.set(`stores/${sid}/meta/dataHead`,{u:{[k]:o.doc.updatedAt}},true).catch(()=>f.set(`stores/${sid}/meta/dataHead`,{u:{[k]:o.doc.updatedAt}},true).catch(()=>{}));
+     if(NOPULL.includes(k)){S[k].base=d.c;S[k].seen=o.doc.updatedAt}else if(applyRemote(k,o.R,S[k],d.set))n++}
     catch(e){bad.push(k);console.error('Sync failed for '+k,e)}}
    if(work.length&&!bad.length)journal()}catch(e){bad.push('?');console.error(e)}
   bar(bad.length?'Sync error · '+bad.join(', ')+' · retrying':'Cloud synced');busy=false;if(bad.length)soon(5000);if(n)changed()}
  /* every 15 s: read one tiny "head" document; only collections that changed on another terminal are downloaded and merged */
+ /* build guard: when any terminal runs a newer version, older pages stop saving (so they can never overwrite newer data) and ask for a refresh */
+ function stale(){if(window.__stale)return;window.__stale=true;try{journal()}catch(e){}let b=document.getElementById('staleBar');if(!b){b=document.createElement('div');b.id='staleBar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:100000;background:#b91c1c;color:#fff;padding:.7rem 1rem;text-align:center;font:600 .9rem system-ui,sans-serif';b.innerHTML='A newer version of the app is available. Saving is paused on this device so your data is not overwritten. <u style="cursor:pointer" onclick="location.reload(true)">Refresh now</u> (or press Ctrl+F5).';document.body.appendChild(b)}}
+ async function gate(f,id){try{const c=await f.get(`stores/${id}/meta/client`);if(c&&c.min>BUILD){stale();return}if(!c||c.min<BUILD)f.set(`stores/${id}/meta/client`,{min:BUILD}).catch(()=>{})}catch(e){}}
+ let pn=0;
  async function pull(force){if(!sid||busy||(!force&&document.hidden))return;const f=await fb();if(!f)return;busy=true;let n=0;
   try{const h=await f.get(`stores/${sid}/meta/dataHead`),u=(h&&h.u)||{};
-   const todo=keys().filter(k=>S[k]&&!NOPULL.includes(k)&&(force||(u[k]||0)>(S[k].seen||0)));
+   const all=force||(++pn%8===0);if(all)await gate(f,sid);const todo=keys().filter(k=>S[k]&&!NOPULL.includes(k)&&(all||(u[k]||0)>(S[k].seen||0)));
    const docs=await Promise.all(todo.map(k=>f.getFull(`stores/${sid}/data/${k}`)));
    todo.forEach((k,i)=>{if(docs[i]&&docs[i].json&&applyRemote(k,parse(k,docs[i]),S[k]))n++})}
   catch(e){console.warn('pull',e)}busy=false;if(n)changed();return n}
